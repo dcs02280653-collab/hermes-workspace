@@ -42,7 +42,7 @@ function buildSyntheticActiveSession(
   if (!activeFriendlyId || activeFriendlyId === 'new') return null
 
   const derivedTitle =
-    stored?.title ?? (activeFriendlyId === 'main' ? 'Hermes' : 'New Session')
+    stored?.title ?? (activeFriendlyId === 'main' ? 'Hermes' : '新建对话')
 
   return {
     key: forcedSessionKey || activeFriendlyId,

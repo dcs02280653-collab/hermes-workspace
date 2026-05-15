@@ -980,7 +980,7 @@ export function DashboardScreen() {
       >
         <button
           type="button"
-          aria-label="Open navigation menu"
+          aria-label="打开导航菜单"
           onClick={openHamburgerMenu}
           className="flex items-center justify-center w-11 h-11 rounded-xl active:bg-white/10 transition-colors touch-manipulation"
         >
@@ -1002,7 +1002,7 @@ export function DashboardScreen() {
         </button>
         <button
           type="button"
-          aria-label="Toggle theme"
+          aria-label="切换主题"
           onClick={() => {
             const LIGHT_DARK_PAIRS: Record<string, string> = {
               'claude-nous': 'claude-nous-light',

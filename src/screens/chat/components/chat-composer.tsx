@@ -2394,7 +2394,7 @@ function ChatComposerComponent({
                               />
                             </span>
                             <span className="text-sm font-medium text-neutral-800 dark:text-neutral-100">
-                              New Session
+                              新建对话
                             </span>
                           </button>
                         ) : null}
