@@ -449,62 +449,111 @@ type WeChatXAbility = {
   prompt: string
 }
 
+type WeChatXRuntimeAbility = {
+  id: string
+  nameZh?: string
+  description?: string
+  backingAgents?: Array<{ id?: string; available?: boolean; runtime?: string }>
+  riskLevel?: 'low' | 'medium' | 'high' | string
+  requiresApproval?: boolean
+  status?: 'available' | 'advisory' | 'needs-setup' | string
+  primaryAction?: { label?: string; endpoint?: string }
+  evidenceEndpoint?: string
+  stats?: { recent?: number; pending?: number; lastUsedAt?: string }
+}
+
+type WeChatXCoordinatorStatus = {
+  ok?: boolean
+  checkedAt?: number
+  source?: string
+  data?: {
+    status?: {
+      ok?: boolean
+      now?: string
+      errorCount?: number
+      historicalErrorCount?: number
+      blockedManualOnlyCount?: number
+      health?: { ok?: boolean; phaseReadinessOk?: boolean; note?: string }
+      abilities?: Array<WeChatXRuntimeAbility>
+      agentRunDistribution?: Record<string, number>
+      visibleContextHealth?: { total?: number; useful?: number }
+      waitingNoise?: { actionableWaiting?: number; suppressedWaiting?: number }
+      stabilityGate?: { ok?: boolean }
+      phaseReadiness?: { ok?: boolean }
+    }
+  }
+}
+
 const WECHATX_ABILITY_LANES = [
   {
     id: 'impact-scan',
     name: '影响面扫描',
-    status: 'ready',
-    route: 'project-codex + knowledge',
-    summary: '开发/重构前先扫真实入口、影响文件和风险边界。',
+    runtimeIds: ['impact-scan'],
+    fallbackStatus: 'needs-setup',
+    fallbackRoute: 'project-codex + knowledge',
+    fallbackSummary: '开发/重构前先扫真实入口、影响文件和风险边界。',
     prompt:
       '托管：先做影响面扫描，确认真实入口、相关文件、运行链路和风险边界；只提出最小可执行切片，并在执行后自审计。',
   },
   {
     id: 'link-trust',
     name: '链接真实性分析',
-    status: 'ready',
-    route: 'knowledge',
-    summary: '按授权登录态复用边界分析内容平台链接。',
+    runtimeIds: ['link-trust-analysis'],
+    fallbackStatus: 'needs-setup',
+    fallbackRoute: 'knowledge',
+    fallbackSummary: '按授权登录态复用边界分析内容平台链接。',
     prompt:
       '托管：分析我提供的内容平台链接。先做 HTTP 快速预检，失败时升级真实浏览器可见页面；不要保存 cookie/token；最后提取正文、元信息和可复用结论。',
   },
   {
     id: 'knowledge-capture',
     name: '知识库沉淀',
-    status: 'ready',
-    route: 'knowledge + Research KB',
-    summary: '原文进知识库，结论/偏好/坑点进 Engram。',
+    runtimeIds: ['research-kb-capture'],
+    fallbackStatus: 'needs-setup',
+    fallbackRoute: 'knowledge + Research KB',
+    fallbackSummary: '原文进知识库，结论/偏好/坑点进 Engram。',
     prompt:
       '托管：把当前资料沉淀为知识库条目。原文/截图/长资料进入 Research KB，只有可复用决策、规则、偏好和坑点进入 Engram，并给我摘要。',
   },
   {
     id: 'codex-execution',
     name: 'Codex 项目执行',
-    status: 'ready',
-    route: 'project-codex',
-    summary: '按最小切片执行项目任务并自审计提交。',
+    runtimeIds: ['codex-project-execution'],
+    fallbackStatus: 'needs-setup',
+    fallbackRoute: 'project-codex',
+    fallbackSummary: '按最小切片执行项目任务并自审计提交。',
     prompt:
       '托管：继续当前项目开发。先验证真实入口和当前 git 状态，按最小切片执行，完成后运行相关验证、真实页面验收，并精确 stage/commit/push。',
   },
   {
     id: 'approval-gate',
     name: '高风险审批',
-    status: 'advisory',
-    route: 'router policy',
-    summary: '只做风险识别和确认点整理，不自动执行高风险动作。',
+    runtimeIds: ['approval-gate'],
+    fallbackStatus: 'advisory',
+    fallbackRoute: 'router policy',
+    fallbackSummary: '只做风险识别和确认点整理，不自动执行高风险动作。',
     prompt:
       '托管：检查当前任务是否涉及 push、发布、权限、密钥、群发、删除或生产变更。低风险继续执行；高风险先列出证据、影响和需要我确认的单一决策点。',
   },
   {
     id: 'stability-gate',
     name: '长期稳定门禁',
-    status: 'advisory',
-    route: 'router + project-codex',
-    summary: '验证真实进程、页面、API 和日志，形成上线前门禁意见。',
+    runtimeIds: ['stability-gate'],
+    fallbackStatus: 'advisory',
+    fallbackRoute: 'router + project-codex',
+    fallbackSummary: '验证真实进程、页面、API 和日志，形成上线前门禁意见。',
     prompt:
       '托管：按长期稳定标准自审计当前项目。验证真实进程、端口、页面、关键 API、日志和用户可见结果；不要把启动日志或 HTTP 200 当作充分证据。',
   },
-] as const satisfies ReadonlyArray<WeChatXAbility>
+] as const satisfies ReadonlyArray<{
+  id: string
+  name: string
+  runtimeIds: Array<string>
+  fallbackStatus: WeChatXAbilityStatus
+  fallbackRoute: string
+  fallbackSummary: string
+  prompt: string
+}>
 
 async function fetchAvailableModels(): Promise<
   Array<{ id: string; name: string; provider: string }>
@@ -550,6 +599,71 @@ async function fetchMissions(): Promise<Array<SwarmMissionSummary>> {
   if (!res.ok) throw new Error(`Missions request failed: ${res.status}`)
   const data = (await res.json()) as SwarmMissionsResponse
   return Array.isArray(data.missions) ? data.missions : []
+}
+
+async function fetchWeChatXCoordinatorStatus(): Promise<WeChatXCoordinatorStatus> {
+  const res = await fetch('/api/wechatx/coordinator-status')
+  if (!res.ok) {
+    const text = await res.text().catch(() => '')
+    throw new Error(text || `WeChatX coordinator request failed: ${res.status}`)
+  }
+  return res.json()
+}
+
+function mapWeChatXRuntimeStatus(
+  status: WeChatXRuntimeAbility['status'] | undefined,
+  requiresApproval?: boolean,
+): WeChatXAbilityStatus {
+  if (status === 'available') return requiresApproval ? 'advisory' : 'ready'
+  if (status === 'advisory') return 'advisory'
+  return 'needs-setup'
+}
+
+function buildWeChatXAbilityLanes(
+  coordinatorStatus: WeChatXCoordinatorStatus | undefined,
+): Array<WeChatXAbility> {
+  const runtimeAbilities =
+    coordinatorStatus?.data?.status?.abilities?.filter(
+      (ability) => ability.id,
+    ) ?? []
+  const runtimeById = new Map(
+    runtimeAbilities.map((ability) => [ability.id, ability]),
+  )
+
+  return WECHATX_ABILITY_LANES.map((ability) => {
+    const runtime = ability.runtimeIds
+      .map((id) => runtimeById.get(id))
+      .find(Boolean)
+    const backingAgents = runtime?.backingAgents
+      ?.map((agent) => agent.id)
+      .filter((id): id is string => Boolean(id))
+    const route = backingAgents?.length
+      ? backingAgents.join(' + ')
+      : ability.fallbackRoute
+    const status = runtime
+      ? mapWeChatXRuntimeStatus(runtime.status, runtime.requiresApproval)
+      : ability.fallbackStatus
+    const pending = runtime?.stats?.pending
+    const recent = runtime?.stats?.recent
+    const evidence = [
+      runtime?.evidenceEndpoint ? `证据：${runtime.evidenceEndpoint}` : '',
+      typeof recent === 'number' ? `最近 ${recent}` : '',
+      typeof pending === 'number' ? `待处理 ${pending}` : '',
+    ]
+      .filter(Boolean)
+      .join(' · ')
+
+    return {
+      id: ability.id,
+      name: runtime?.nameZh ?? ability.name,
+      status,
+      route,
+      summary: [runtime?.description ?? ability.fallbackSummary, evidence]
+        .filter(Boolean)
+        .join('｜'),
+      prompt: ability.prompt,
+    }
+  })
 }
 
 function useUpdatedAgo(fetchedAt: number | null): string {
@@ -1440,6 +1554,16 @@ export function Swarm2Screen() {
     queryFn: fetchMissions,
     refetchInterval: 30_000,
   })
+  const wechatXCoordinatorQuery = useQuery({
+    queryKey: ['swarm2', 'wechatx-coordinator-status'],
+    queryFn: fetchWeChatXCoordinatorStatus,
+    refetchInterval: 30_000,
+    retry: 1,
+  })
+  const wechatXAbilities = useMemo(
+    () => buildWeChatXAbilityLanes(wechatXCoordinatorQuery.data),
+    [wechatXCoordinatorQuery.data],
+  )
 
   const startAgentSession = useCallback(
     async (workerId: string) => {
@@ -2116,7 +2240,14 @@ export function Swarm2Screen() {
         </header>
 
         <div className="grid min-h-0 grid-cols-1 gap-3">
-          <WeChatXCoordinatorMap onAbilitySelect={openWeChatXAbility} />
+          <WeChatXCoordinatorMap
+            abilities={wechatXAbilities}
+            coordinatorStatus={wechatXCoordinatorQuery.data}
+            isLoading={wechatXCoordinatorQuery.isLoading}
+            isError={wechatXCoordinatorQuery.isError}
+            onRefresh={() => void wechatXCoordinatorQuery.refetch()}
+            onAbilitySelect={openWeChatXAbility}
+          />
 
           <ControlPlaneStage
             members={members}
@@ -2399,10 +2530,32 @@ export function Swarm2Screen() {
 }
 
 function WeChatXCoordinatorMap({
+  abilities,
+  coordinatorStatus,
+  isLoading,
+  isError,
+  onRefresh,
   onAbilitySelect,
 }: {
+  abilities: Array<WeChatXAbility>
+  coordinatorStatus?: WeChatXCoordinatorStatus
+  isLoading: boolean
+  isError: boolean
+  onRefresh: () => void
   onAbilitySelect: (ability: WeChatXAbility) => void
 }) {
+  const status = coordinatorStatus?.data?.status
+  const liveLabel = isLoading
+    ? '正在读取 doctor/API'
+    : isError
+      ? 'doctor/API 不可用'
+      : status?.health?.ok
+        ? 'doctor/API 已接入'
+        : 'doctor/API 需检查'
+  const liveMeta = status
+    ? `当前错误 ${status.errorCount ?? 0} · agent runs ${Object.values(status.agentRunDistribution ?? {}).reduce((sum, count) => sum + count, 0)}`
+    : '读取 WeChatX coordinator status'
+
   return (
     <section className="rounded-2xl border border-[var(--theme-border)] bg-primary-50/80 p-4 shadow-sm">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
@@ -2418,12 +2571,27 @@ function WeChatXCoordinatorMap({
             / project-codex 作为可替换专职能力接入 Hermes。
           </p>
         </div>
-        <a
-          href="/docs/agent-architecture/wechatx-thin-coordinator.html"
-          className="rounded-full border border-[var(--theme-border)] bg-[var(--theme-card)] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--theme-muted)] shadow-sm transition-colors hover:border-[var(--theme-border2)] hover:text-primary-900"
-        >
-          查看决策文档
-        </a>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={onRefresh}
+            className={cn(
+              'rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] shadow-sm transition-colors',
+              isError
+                ? 'border-amber-200 bg-amber-50 text-amber-700 hover:border-amber-300'
+                : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:border-emerald-300',
+            )}
+            title={liveMeta}
+          >
+            {liveLabel}
+          </button>
+          <a
+            href="/docs/agent-architecture/wechatx-thin-coordinator.html"
+            className="rounded-full border border-[var(--theme-border)] bg-[var(--theme-card)] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--theme-muted)] shadow-sm transition-colors hover:border-[var(--theme-border2)] hover:text-primary-900"
+          >
+            查看决策文档
+          </a>
+        </div>
       </div>
 
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
@@ -2450,13 +2618,18 @@ function WeChatXCoordinatorMap({
       </div>
 
       <div className="mt-3 flex flex-wrap gap-1.5">
-        {WECHATX_ABILITY_LANES.map((ability) => (
+        {abilities.map((ability) => (
           <WeChatXAbilityButton
             key={ability.id}
             ability={ability}
             onSelect={onAbilitySelect}
           />
         ))}
+      </div>
+      <div className="mt-2 text-[11px] text-primary-500">
+        {liveMeta}
+        {status?.phaseReadiness?.ok ? ' · phase readiness ok' : ''}
+        {status?.stabilityGate?.ok ? ' · stability gate ok' : ''}
       </div>
     </section>
   )
