@@ -7,7 +7,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
 } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -17,19 +16,17 @@ import {
   MessageMultiple01Icon,
   UserMultipleIcon,
 } from '@hugeicons/core-free-icons'
-import type { CrewMember } from '@/hooks/use-crew-status'
-import { getOnlineStatus, useCrewStatus } from '@/hooks/use-crew-status'
-import { toast } from '@/components/ui/toast'
 import { OperationalWorkerCard } from './operational-worker-card'
 import { Swarm2OrchestratorCard } from './swarm2-orchestrator-card'
 import { Swarm2Wires } from './swarm2-wires'
 import { Swarm2ActivityFeed } from './swarm2-activity-feed'
 import { Swarm2KanbanBoard } from './swarm2-kanban-board'
-import {
-  Swarm2ReportsView,
-  buildSwarm2InboxLanes,
-  type Swarm2InboxItem,
-} from './swarm2-reports-view'
+import { Swarm2ReportsView, buildSwarm2InboxLanes } from './swarm2-reports-view'
+import type { CSSProperties } from 'react'
+import type { Swarm2InboxItem } from './swarm2-reports-view'
+import type { CrewMember } from '@/hooks/use-crew-status'
+import { toast } from '@/components/ui/toast'
+import { getOnlineStatus, useCrewStatus } from '@/hooks/use-crew-status'
 import { RouterChat } from '@/components/swarm/router-chat'
 import { SwarmTerminal } from '@/components/swarm/swarm-terminal'
 import { WorkflowHelpModal } from '@/components/workflow-help-modal'
@@ -379,6 +376,77 @@ const ROLE_PRESETS: ReadonlyArray<RolePreset> = [
 
 const ROLE_NAMES = ROLE_PRESETS.map((p) => p.role)
 
+const WECHATX_COORDINATOR_LANES = [
+  {
+    id: 'router',
+    name: 'router',
+    role: '路由 / 风险判断',
+    policy: '保留在薄协调器',
+    evidence: '421 runs · current errors 0',
+    tone: 'policy',
+  },
+  {
+    id: 'approval-gate',
+    name: 'approval-gate',
+    role: '高风险阻断',
+    policy: '共享策略层，不拆',
+    evidence: 'manual-only safety evidence',
+    tone: 'policy',
+  },
+  {
+    id: 'visible-context',
+    name: 'visible-context',
+    role: '结果追问上下文',
+    policy: '共享短期上下文',
+    evidence: '303 visible contexts',
+    tone: 'policy',
+  },
+  {
+    id: 'stability-gate',
+    name: 'stability-gate',
+    role: '长期稳定门禁',
+    policy: '统一验收门禁',
+    evidence: 'phase readiness ok',
+    tone: 'policy',
+  },
+] as const
+
+const WECHATX_SPECIALIST_LANES = [
+  {
+    id: 'knowledge',
+    name: 'knowledge',
+    role: '内容分析 / 分类 / 知识沉淀',
+    policy: '可独立专职 Agent',
+    evidence: '77 runs · link trust / Research KB',
+    tone: 'specialist',
+  },
+  {
+    id: 'project-codex',
+    name: 'project-codex',
+    role: '项目分析 / Codex 执行交接',
+    policy: '可独立专职 Agent',
+    evidence: '306 runs · SDD bridge',
+    tone: 'specialist',
+  },
+  {
+    id: 'general',
+    name: 'general',
+    role: '低频兜底处理',
+    policy: '暂保留，不主动扩张',
+    evidence: '2 runs · fallback only',
+    tone: 'fallback',
+  },
+] as const
+
+const WECHATX_ABILITY_LANES = [
+  '影响面扫描',
+  '链接真实性分析',
+  '知识库沉淀',
+  'Codex 项目执行',
+  '高风险审批',
+  '长期稳定门禁',
+] as const
+
 async function fetchAvailableModels(): Promise<
   Array<{ id: string; name: string; provider: string }>
 > {
@@ -415,7 +483,7 @@ async function fetchRoster(): Promise<Array<SwarmRosterWorker>> {
   const res = await fetch('/api/swarm-roster')
   if (!res.ok) throw new Error(`Roster request failed: ${res.status}`)
   const data = (await res.json()) as SwarmRosterResponse
-  return Array.isArray(data.roster?.workers) ? data.roster!.workers! : []
+  return Array.isArray(data.roster?.workers) ? data.roster.workers : []
 }
 
 async function fetchMissions(): Promise<Array<SwarmMissionSummary>> {
@@ -557,7 +625,7 @@ function scrollNodeToTop(node: HTMLElement | null) {
 function withInstantScroll<T>(anchor: HTMLElement | null, fn: () => T): T {
   if (typeof window === 'undefined') return fn()
 
-  const targets: HTMLElement[] = []
+  const targets: Array<HTMLElement> = []
   if (document.documentElement instanceof HTMLElement)
     targets.push(document.documentElement)
   if (document.body instanceof HTMLElement) targets.push(document.body)
@@ -628,8 +696,8 @@ function scheduleScrollContextToTop(anchor: HTMLElement | null) {
   if (typeof window === 'undefined') return () => {}
 
   let cancelled = false
-  const timers: number[] = []
-  const frames: number[] = []
+  const timers: Array<number> = []
+  const frames: Array<number> = []
 
   const run = () => {
     if (cancelled) return
@@ -675,8 +743,7 @@ function progressForRuntime(runtime: RuntimeEntry | undefined): number {
   )
     return 100
   if (!runtime.currentTask?.trim()) return 0
-  const text =
-    `${runtime.phase ?? ''} ${runtime.currentTask ?? ''}`.toLowerCase()
+  const text = `${runtime.phase ?? ''} ${runtime.currentTask}`.toLowerCase()
   if (text.includes('review')) return 72
   if (text.includes('test') || text.includes('qa')) return 78
   if (
@@ -1338,7 +1405,7 @@ export function Swarm2Screen() {
           } else {
             toast(`启动 ${workerId} 失败：${msg}`, { type: 'error' })
           }
-          // eslint-disable-next-line no-console
+
           console.error('[swarm2] start session failed:', res.status, text)
         }
       } catch (err) {
@@ -1369,7 +1436,7 @@ export function Swarm2Screen() {
         })
         if (!res.ok) {
           const text = await res.text().catch(() => '')
-          // eslint-disable-next-line no-console
+
           console.error('[swarm2] stop session failed:', res.status, text)
         }
       } finally {
@@ -1398,11 +1465,10 @@ export function Swarm2Screen() {
         })
         if (!res.ok) {
           const text = await res.text().catch(() => '')
-          // eslint-disable-next-line no-console
+
           console.error('[swarm2] tmux scroll failed:', res.status, text)
         }
       } catch (error) {
-        // eslint-disable-next-line no-console
         console.error('[swarm2] tmux scroll exception:', error)
       }
     },
@@ -1971,6 +2037,8 @@ export function Swarm2Screen() {
         </header>
 
         <div className="grid min-h-0 grid-cols-1 gap-3">
+          <WeChatXCoordinatorMap />
+
           <ControlPlaneStage
             members={members}
             selectedId={selectedId}
@@ -2247,6 +2315,104 @@ export function Swarm2Screen() {
           void missionsQuery.refetch()
         }}
       />
+    </div>
+  )
+}
+
+function WeChatXCoordinatorMap() {
+  return (
+    <section className="rounded-2xl border border-[var(--theme-border)] bg-primary-50/80 p-4 shadow-sm">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--theme-muted)]">
+            Coordinator map
+          </div>
+          <h2 className="mt-1 text-lg font-semibold text-primary-900">
+            WeChatX：薄协调器 + 专职 Agent
+          </h2>
+          <p className="mt-1 max-w-3xl text-sm text-[var(--theme-muted-2)]">
+            共享策略层继续集中，避免路由、审批、上下文和稳定门禁分裂；knowledge
+            / project-codex 作为可替换专职能力接入 Hermes。
+          </p>
+        </div>
+        <a
+          href="/docs/agent-architecture/wechatx-thin-coordinator.md"
+          className="rounded-full border border-[var(--theme-border)] bg-[var(--theme-card)] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--theme-muted)] shadow-sm transition-colors hover:border-[var(--theme-border2)] hover:text-primary-900"
+        >
+          查看决策文档
+        </a>
+      </div>
+
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3">
+          <div className="mb-2 text-xs font-semibold text-emerald-900">
+            保留在协调器里的共享策略层
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {WECHATX_COORDINATOR_LANES.map((item) => (
+              <WeChatXLaneCard key={item.id} item={item} />
+            ))}
+          </div>
+        </div>
+        <div className="rounded-2xl border border-cyan-200 bg-cyan-50/70 p-3">
+          <div className="mb-2 text-xs font-semibold text-cyan-900">
+            可独立但不急拆的专职 Agent
+          </div>
+          <div className="space-y-2">
+            {WECHATX_SPECIALIST_LANES.map((item) => (
+              <WeChatXLaneCard key={item.id} item={item} />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {WECHATX_ABILITY_LANES.map((name) => (
+          <span
+            key={name}
+            className="rounded-full border border-[var(--theme-border)] bg-white/70 px-2.5 py-1 text-[11px] text-[var(--theme-muted)]"
+          >
+            能力卡 · {name}
+          </span>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function WeChatXLaneCard({
+  item,
+}: {
+  item: {
+    id: string
+    name: string
+    role: string
+    policy: string
+    evidence: string
+    tone: 'policy' | 'specialist' | 'fallback'
+  }
+}) {
+  return (
+    <div
+      className={cn(
+        'rounded-xl border bg-white/80 px-3 py-2.5 shadow-sm',
+        item.tone === 'specialist'
+          ? 'border-cyan-200 text-cyan-950'
+          : item.tone === 'fallback'
+            ? 'border-amber-200 text-amber-950'
+            : 'border-emerald-200 text-emerald-950',
+      )}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <div className="font-semibold text-primary-950">{item.name}</div>
+        <span className="rounded-full border border-black/10 px-2 py-0.5 text-[10px] text-primary-700">
+          {item.policy}
+        </span>
+      </div>
+      <div className="mt-1 text-xs text-primary-700">{item.role}</div>
+      <div className="mt-2 text-[11px] text-primary-500">
+        证据：{item.evidence}
+      </div>
     </div>
   )
 }
