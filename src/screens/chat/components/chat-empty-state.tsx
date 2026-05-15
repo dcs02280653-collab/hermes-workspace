@@ -86,7 +86,7 @@ export function ChatEmptyState({
 
         {/* Editorial micro-label */}
         <p className="micro-label mb-2" style={{ color: 'var(--theme-muted)' }}>
-          Hermes Workspace
+          托管工作台
         </p>
 
         {/* Editorial display title */}

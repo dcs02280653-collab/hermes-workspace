@@ -523,8 +523,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
                 setTimeout(function(){ el.remove(); }, 500);
               }, 300);
             };
-            // Fallback: always dismiss after 5s
-            setTimeout(function(){ window.__dismissSplash && window.__dismissSplash(); }, 5000);
+            // Fallback: never let the brand splash block the daily workbench.
+            setTimeout(function(){ window.__dismissSplash && window.__dismissSplash(); }, 2500);
             // Fast dismiss: returning users skip quickly
             try {
               if (localStorage.getItem('claude-claude-url') || localStorage.getItem('claude-url')) {
@@ -545,10 +545,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             function check() {
               var el = document.querySelector('nav, aside, .workspace-shell, [data-testid]');
               var elapsed = Date.now() - start;
-              if (el && elapsed > 2500) { window.__dismissSplash && window.__dismissSplash(); }
+              if (el && elapsed > 900) { window.__dismissSplash && window.__dismissSplash(); }
               else { setTimeout(check, 200); }
             }
-            setTimeout(check, 2500);
+            setTimeout(check, 900);
           })()
         `),
           }}

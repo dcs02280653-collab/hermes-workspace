@@ -549,19 +549,19 @@ function getStatusBubble(
   progress: number,
 ): AgentStatusBubble {
   if (status === 'thinking') {
-    return { type: 'thinking', text: 'Reasoning through next step' }
+    return { type: 'thinking', text: '正在推理下一步' }
   }
   if (status === 'failed') {
-    return { type: 'error', text: 'Execution failed, awaiting retry' }
+    return { type: 'error', text: '执行失败，等待重试' }
   }
   if (status === 'complete') {
-    return { type: 'checkpoint', text: 'Checkpoint complete' }
+    return { type: 'checkpoint', text: '检查点已完成' }
   }
   if (status === 'queued') {
-    return { type: 'question', text: 'Queued for dispatch' }
+    return { type: 'question', text: '等待分派' }
   }
   const clampedProgress = Math.max(0, Math.min(100, Math.round(progress)))
-  return { type: 'checkpoint', text: `${clampedProgress}% complete` }
+  return { type: 'checkpoint', text: `已完成 ${clampedProgress}%` }
 }
 
 export function AgentViewPanel() {
@@ -922,7 +922,7 @@ export function AgentViewPanel() {
                   {/* Centered Agents pill */}
                   <div className="mb-1 flex justify-center">
                     <span className="rounded-full bg-primary-200/30 px-3 py-0.5 text-[10px] font-medium uppercase tracking-wider text-primary-500">
-                      Agents
+                      智能体
                     </span>
                   </div>
 
@@ -935,7 +935,7 @@ export function AgentViewPanel() {
                       ) : null}
                       <p className="text-[10px] text-primary-600 tabular-nums">
                         {isLoading
-                          ? 'syncing...'
+                          ? '同步中…'
                           : statusCounts.running === 0 &&
                               statusCounts.thinking === 0 &&
                               statusCounts.failed === 0 &&
@@ -943,13 +943,13 @@ export function AgentViewPanel() {
                             ? ''
                             : [
                                 statusCounts.running > 0 &&
-                                  `${statusCounts.running} running`,
+                                  `${statusCounts.running} 运行中`,
                                 statusCounts.thinking > 0 &&
-                                  `${statusCounts.thinking} thinking`,
+                                  `${statusCounts.thinking} 思考中`,
                                 statusCounts.failed > 0 &&
-                                  `${statusCounts.failed} failed`,
+                                  `${statusCounts.failed} 失败`,
                                 statusCounts.complete > 0 &&
-                                  `${statusCounts.complete} complete`,
+                                  `${statusCounts.complete} 已完成`,
                               ]
                                 .filter(Boolean)
                                 .join(' · ')}
@@ -1319,16 +1319,16 @@ export function AgentViewPanel() {
                   <section className="rounded-2xl bg-primary-200/15 p-1">
                     <div className="mb-1 flex justify-center">
                       <span className="rounded-full bg-primary-200/30 px-3 py-0.5 text-[10px] font-medium uppercase tracking-wider text-primary-500">
-                        Agents
+                        智能体
                       </span>
                     </div>
                     <div className="mb-1 flex items-center justify-between px-1">
                       <p className="text-[10px] text-primary-600 tabular-nums">
                         {isLoading
-                          ? 'syncing...'
+                          ? '同步中…'
                           : activeNodes.length === 0 && queuedNodes.length === 0
                             ? ''
-                            : `${activeNodes.length} active · ${queuedNodes.length} queued`}
+                            : `${activeNodes.length} 活跃 · ${queuedNodes.length} 排队`}
                       </p>
                     </div>
                     {activeNodes.length > 0 ? (
@@ -1451,7 +1451,7 @@ export function AgentViewPanel() {
         open={selectedAgentChat !== null}
         sessionKey={selectedAgentChat?.sessionKey ?? ''}
         agentName={selectedAgentChat?.agentName ?? 'Agent'}
-        statusLabel={selectedAgentChat?.statusLabel ?? 'running'}
+        statusLabel={selectedAgentChat?.statusLabel ?? '运行中'}
         onOpenChange={function handleAgentChatOpenChange(nextOpen) {
           if (!nextOpen) {
             setSelectedAgentChat(null)

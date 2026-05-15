@@ -29,7 +29,7 @@ type SidebarSessionsProps = {
   loading: boolean
   fetching: boolean
   error: string | null
-  on重试: () => void
+  onRetry: () => void
 }
 
 export const SidebarSessions = memo(function SidebarSessions({
@@ -42,7 +42,7 @@ export const SidebarSessions = memo(function SidebarSessions({
   loading,
   fetching,
   error,
-  on重试,
+  onRetry,
 }: SidebarSessionsProps) {
   const { pinnedSessionKeys, togglePinnedSession } = usePinnedSessions()
 
@@ -119,7 +119,7 @@ export const SidebarSessions = memo(function SidebarSessions({
                     size="sm"
                     variant="ghost"
                     className="mt-2"
-                    onClick={on重试}
+                    onClick={onRetry}
                   >
                     重试
                   </Button>
@@ -177,7 +177,7 @@ function areSidebarSessionsEqual(
   if (prev.loading !== next.loading) return false
   if (prev.fetching !== next.fetching) return false
   if (prev.error !== next.error) return false
-  if (prev.on重试 !== next.on重试) return false
+  if (prev.onRetry !== next.onRetry) return false
   if (prev.sessions === next.sessions) return true
   if (prev.sessions.length !== next.sessions.length) return false
   for (let i = 0; i < prev.sessions.length; i += 1) {
