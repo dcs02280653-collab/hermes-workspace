@@ -438,44 +438,73 @@ const WECHATX_SPECIALIST_LANES = [
   },
 ] as const
 
+type WeChatXAbilityStatus = 'ready' | 'advisory' | 'needs-setup'
+
+type WeChatXAbility = {
+  id: string
+  name: string
+  status: WeChatXAbilityStatus
+  route: string
+  summary: string
+  prompt: string
+}
+
 const WECHATX_ABILITY_LANES = [
   {
     id: 'impact-scan',
     name: '影响面扫描',
+    status: 'ready',
+    route: 'project-codex + knowledge',
+    summary: '开发/重构前先扫真实入口、影响文件和风险边界。',
     prompt:
       '托管：先做影响面扫描，确认真实入口、相关文件、运行链路和风险边界；只提出最小可执行切片，并在执行后自审计。',
   },
   {
     id: 'link-trust',
     name: '链接真实性分析',
+    status: 'ready',
+    route: 'knowledge',
+    summary: '按授权登录态复用边界分析内容平台链接。',
     prompt:
       '托管：分析我提供的内容平台链接。先做 HTTP 快速预检，失败时升级真实浏览器可见页面；不要保存 cookie/token；最后提取正文、元信息和可复用结论。',
   },
   {
     id: 'knowledge-capture',
     name: '知识库沉淀',
+    status: 'ready',
+    route: 'knowledge + Research KB',
+    summary: '原文进知识库，结论/偏好/坑点进 Engram。',
     prompt:
       '托管：把当前资料沉淀为知识库条目。原文/截图/长资料进入 Research KB，只有可复用决策、规则、偏好和坑点进入 Engram，并给我摘要。',
   },
   {
     id: 'codex-execution',
     name: 'Codex 项目执行',
+    status: 'ready',
+    route: 'project-codex',
+    summary: '按最小切片执行项目任务并自审计提交。',
     prompt:
       '托管：继续当前项目开发。先验证真实入口和当前 git 状态，按最小切片执行，完成后运行相关验证、真实页面验收，并精确 stage/commit/push。',
   },
   {
     id: 'approval-gate',
     name: '高风险审批',
+    status: 'advisory',
+    route: 'router policy',
+    summary: '只做风险识别和确认点整理，不自动执行高风险动作。',
     prompt:
       '托管：检查当前任务是否涉及 push、发布、权限、密钥、群发、删除或生产变更。低风险继续执行；高风险先列出证据、影响和需要我确认的单一决策点。',
   },
   {
     id: 'stability-gate',
     name: '长期稳定门禁',
+    status: 'advisory',
+    route: 'router + project-codex',
+    summary: '验证真实进程、页面、API 和日志，形成上线前门禁意见。',
     prompt:
       '托管：按长期稳定标准自审计当前项目。验证真实进程、端口、页面、关键 API、日志和用户可见结果；不要把启动日志或 HTTP 200 当作充分证据。',
   },
-] as const
+] as const satisfies ReadonlyArray<WeChatXAbility>
 
 async function fetchAvailableModels(): Promise<
   Array<{ id: string; name: string; provider: string }>
@@ -1765,24 +1794,25 @@ export function Swarm2Screen() {
     setViewMode('reports')
   }, [])
 
-  const openWeChatXAbility = useCallback(
-    (ability: (typeof WECHATX_ABILITY_LANES)[number]) => {
-      setRouterSeed({
-        key: Date.now(),
-        mode: 'auto',
-        prompt: [
-          `能力卡：${ability.name}`,
-          '',
-          ability.prompt,
-          '',
-          '要求：保持薄协调器策略；优先调用已有 knowledge / project-codex 能力；不要新增常驻 Agent；完成后给出证据和下一步建议。',
-        ].join('\n'),
-      })
-      setRouterOpen(true)
-      setNotificationsOpen(false)
-    },
-    [],
-  )
+  const openWeChatXAbility = useCallback((ability: WeChatXAbility) => {
+    setRouterSeed({
+      key: Date.now(),
+      mode: 'auto',
+      prompt: [
+        `能力卡：${ability.name}`,
+        `状态：${wechatXAbilityStatusLabel(ability.status)}`,
+        `推荐路由：${ability.route}`,
+        '',
+        ability.summary,
+        '',
+        ability.prompt,
+        '',
+        '要求：保持薄协调器策略；优先调用已有 knowledge / project-codex 能力；不要新增常驻 Agent；完成后给出证据和下一步建议。',
+      ].join('\n'),
+    })
+    setRouterOpen(true)
+    setNotificationsOpen(false)
+  }, [])
 
   const swarmNotifications = useMemo(() => {
     const laneItems = [
@@ -2371,7 +2401,7 @@ export function Swarm2Screen() {
 function WeChatXCoordinatorMap({
   onAbilitySelect,
 }: {
-  onAbilitySelect: (ability: (typeof WECHATX_ABILITY_LANES)[number]) => void
+  onAbilitySelect: (ability: WeChatXAbility) => void
 }) {
   return (
     <section className="rounded-2xl border border-[var(--theme-border)] bg-primary-50/80 p-4 shadow-sm">
@@ -2421,18 +2451,62 @@ function WeChatXCoordinatorMap({
 
       <div className="mt-3 flex flex-wrap gap-1.5">
         {WECHATX_ABILITY_LANES.map((ability) => (
-          <button
+          <WeChatXAbilityButton
             key={ability.id}
-            type="button"
-            onClick={() => onAbilitySelect(ability)}
-            className="rounded-full border border-[var(--theme-border)] bg-white/70 px-2.5 py-1 text-[11px] text-[var(--theme-muted)] transition-colors hover:border-[var(--theme-border2)] hover:bg-white hover:text-primary-900 focus:outline-none focus:ring-2 focus:ring-[var(--theme-accent-soft-strong)]"
-            title="点击后会打开底部智能体调度，并预填托管提示"
-          >
-            能力卡 · {ability.name}
-          </button>
+            ability={ability}
+            onSelect={onAbilitySelect}
+          />
         ))}
       </div>
     </section>
+  )
+}
+
+function wechatXAbilityStatusLabel(status: WeChatXAbilityStatus) {
+  if (status === 'ready') return '可调用'
+  if (status === 'advisory') return '只读建议'
+  return '需配置'
+}
+
+function WeChatXAbilityButton({
+  ability,
+  onSelect,
+}: {
+  ability: WeChatXAbility
+  onSelect: (ability: WeChatXAbility) => void
+}) {
+  const statusLabel = wechatXAbilityStatusLabel(ability.status)
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(ability)}
+      className="group flex min-w-[13.5rem] flex-col rounded-2xl border border-[var(--theme-border)] bg-white/75 px-3 py-2 text-left shadow-sm transition-colors hover:border-[var(--theme-border2)] hover:bg-white hover:text-primary-900 focus:outline-none focus:ring-2 focus:ring-[var(--theme-accent-soft-strong)]"
+      title="点击后会打开底部智能体调度，并预填托管提示"
+    >
+      <span className="flex items-center justify-between gap-2">
+        <span className="text-xs font-semibold text-primary-900">
+          能力卡 · {ability.name}
+        </span>
+        <span
+          className={cn(
+            'rounded-full border px-2 py-0.5 text-[10px] font-medium',
+            ability.status === 'ready'
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+              : ability.status === 'advisory'
+                ? 'border-amber-200 bg-amber-50 text-amber-700'
+                : 'border-slate-200 bg-slate-50 text-slate-600',
+          )}
+        >
+          {statusLabel}
+        </span>
+      </span>
+      <span className="mt-1 text-[11px] text-primary-600">
+        路由：{ability.route}
+      </span>
+      <span className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-primary-500 group-hover:text-primary-700">
+        {ability.summary}
+      </span>
+    </button>
   )
 }
 
