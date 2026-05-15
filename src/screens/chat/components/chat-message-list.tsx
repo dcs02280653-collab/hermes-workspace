@@ -529,6 +529,7 @@ type ChatMessageListProps = {
   onRetryMessage?: (message: ChatMessage) => void
   onRefresh?: () => void | Promise<unknown>
   loading: boolean
+  loadingState?: React.ReactNode
   empty: boolean
   emptyState?: React.ReactNode
   notice?: React.ReactNode
@@ -567,6 +568,7 @@ function ChatMessageListComponent({
   onRetryMessage,
   onRefresh: _onRefresh,
   loading,
+  loadingState,
   empty,
   emptyState,
   notice,
@@ -1682,23 +1684,25 @@ function ChatMessageListComponent({
               </div>
             ) : null}
             {loading && displayEntries.length === 0 ? (
-              <div className="flex flex-col gap-4 animate-pulse">
-                <div className="flex gap-3">
-                  <div className="size-6 rounded-full bg-primary-200" />
-                  <div className="flex-1 space-y-2">
-                    <div className="h-4 bg-primary-200 rounded w-3/4" />
-                    <div className="h-4 bg-primary-200 rounded w-1/2" />
+              (loadingState ?? (
+                <div className="flex flex-col gap-4 animate-pulse">
+                  <div className="flex gap-3">
+                    <div className="size-6 rounded-full bg-primary-200" />
+                    <div className="flex-1 space-y-2">
+                      <div className="h-4 bg-primary-200 rounded w-3/4" />
+                      <div className="h-4 bg-primary-200 rounded w-1/2" />
+                    </div>
+                  </div>
+                  <div className="flex gap-3">
+                    <div className="size-6 rounded-full bg-primary-200" />
+                    <div className="flex-1 space-y-2">
+                      <div className="h-4 bg-primary-200 rounded w-2/3" />
+                      <div className="h-4 bg-primary-200 rounded w-5/6" />
+                      <div className="h-4 bg-primary-200 rounded w-1/3" />
+                    </div>
                   </div>
                 </div>
-                <div className="flex gap-3">
-                  <div className="size-6 rounded-full bg-primary-200" />
-                  <div className="flex-1 space-y-2">
-                    <div className="h-4 bg-primary-200 rounded w-2/3" />
-                    <div className="h-4 bg-primary-200 rounded w-5/6" />
-                    <div className="h-4 bg-primary-200 rounded w-1/3" />
-                  </div>
-                </div>
-              </div>
+              ))
             ) : empty && !notice && !isMessageSearchActive ? (
               (emptyState ?? <div aria-hidden></div>)
             ) : isMessageSearchActive && visibleEntries.length === 0 ? (

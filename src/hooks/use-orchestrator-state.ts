@@ -10,12 +10,12 @@ type OrchestratorInfo = {
 }
 
 const LABELS: Record<AgentActivity, string> = {
-  idle: 'Idle',
-  reading: 'Reading...',
-  thinking: 'Thinking...',
-  responding: 'Responding...',
-  'tool-use': 'Using tools...',
-  orchestrating: 'Orchestrating agents...',
+  idle: '空闲',
+  reading: '读取中…',
+  thinking: '思考中…',
+  responding: '回复中…',
+  'tool-use': '调用工具中…',
+  orchestrating: '调度智能体中…',
 }
 
 export function useOrchestratorState(): OrchestratorInfo {

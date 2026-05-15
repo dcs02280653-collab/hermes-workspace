@@ -307,7 +307,7 @@ function OrchestratorCard({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preferredProvider])
 
-  const displayName = agentName || sessionName || 'Agent'
+  const displayName = agentName || sessionName || '智能体'
 
   function startEdit() {
     setEditValue(agentName)
@@ -377,7 +377,7 @@ function OrchestratorCard({
           <OrchestratorAvatar size={compact ? 40 : 88} />
           {!compact ? (
             <span className="rounded bg-accent-100 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-accent-700">
-              Main Agent
+              主智能体
             </span>
           ) : null}
         </div>
@@ -399,7 +399,7 @@ function OrchestratorCard({
                   if (e.key === 'Enter') commitEdit()
                   if (e.key === 'Escape') setIsEditing(false)
                 }}
-                placeholder="Agent name..."
+                placeholder="智能体名称…"
                 className="w-24 rounded border border-primary-200/25 bg-primary-50 px-1.5 py-0.5 text-xs font-semibold text-primary-900 outline-none focus:border-accent-400"
                 maxLength={20}
               />
@@ -411,7 +411,7 @@ function OrchestratorCard({
                   'font-semibold text-primary-900 transition-colors hover:text-accent-600',
                   compact ? 'text-sm' : 'text-base',
                 )}
-                title="Click to rename"
+                title="点击重命名"
               >
                 {displayName}
               </button>
@@ -884,7 +884,7 @@ export function AgentViewPanel() {
 
               {/* Center — title */}
               <h2 className="text-sm font-semibold text-primary-900">
-                Agent View
+                智能体面板
               </h2>
 
               {/* Right — inspector + close */}
@@ -896,7 +896,7 @@ export function AgentViewPanel() {
                   onClick={function handleClosePanel() {
                     setOpen(false)
                   }}
-                  aria-label="Hide Agent View"
+                  aria-label="隐藏智能体面板"
                 >
                   <HugeiconsIcon
                     icon={Cancel01Icon}
@@ -914,7 +914,7 @@ export function AgentViewPanel() {
               <div className="space-y-3 p-3">
                 <InspectorPanel embedded />
 
-                {/* Main Agent Card (includes usage section) */}
+                {/* 主智能体 Card (includes usage section) */}
                 <OrchestratorCard compact={false} />
 
                 {/* Agents — agent cards — only show when there's something */}
@@ -1160,7 +1160,7 @@ export function AgentViewPanel() {
                             size={20}
                             strokeWidth={1.5}
                           />
-                          ⚡ Active Agents
+                          ⚡ 活跃智能体
                         </CollapsibleTrigger>
                         <span className="rounded-full bg-primary-300/70 px-2 py-0.5 text-[11px] text-primary-800 tabular-nums">
                           {visibleCliAgents.length}
@@ -1170,7 +1170,7 @@ export function AgentViewPanel() {
                         <div className="space-y-0.5">
                           {cliAgentsQuery.isLoading ? (
                             <p className="px-2 py-1 text-[11px] text-primary-500 tabular-nums">
-                              Scanning...
+                              扫描中…
                             </p>
                           ) : null}
                           {visibleCliAgents.map(function renderCliAgent(agent) {
@@ -1300,7 +1300,7 @@ export function AgentViewPanel() {
                       {activeCount}
                     </span>
                   </div>
-                  <h2 className="text-sm font-semibold text-primary-900">Agent View</h2>
+                  <h2 className="text-sm font-semibold text-primary-900">智能体面板</h2>
                   <button
                     type="button"
                     onClick={() => setOpen(false)}
@@ -1420,7 +1420,7 @@ export function AgentViewPanel() {
               setOpen(true)
             }}
             className="fixed right-4 bottom-4 z-30 inline-flex size-12 items-center justify-center rounded-full bg-linear-to-br from-accent-500 to-accent-600 text-primary-50 shadow-lg"
-            aria-label="Open Agent View"
+            aria-label="打开智能体面板"
           >
             <motion.span
               animate={

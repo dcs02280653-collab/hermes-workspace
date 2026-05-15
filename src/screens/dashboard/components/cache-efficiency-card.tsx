@@ -10,7 +10,7 @@ function formatTokens(n: number): string {
 }
 
 /**
- * Cache efficiency tile.
+ * 缓存效率 tile.
  *
  * Cache reads on this stack are several times the size of fresh
  * input — a signal worth surfacing because cache-hit-rate is the
@@ -77,13 +77,13 @@ export function CacheEfficiencyCard({
           className="text-[10px] font-semibold uppercase tracking-[0.18em]"
           style={{ color: 'var(--theme-text)' }}
         >
-          Cache efficiency
+          缓存效率
         </h3>
         <span
           className="font-mono text-[9px] uppercase tracking-[0.15em]"
           style={{ color: 'var(--theme-muted)' }}
         >
-          {analytics.windowDays}d
+          {analytics.windowDays}日
         </span>
       </div>
 
@@ -97,9 +97,9 @@ export function CacheEfficiencyCard({
         <span
           className="font-mono text-[10px] uppercase tracking-[0.1em]"
           style={{ color: 'var(--theme-muted)' }}
-          title="Cache reads divided by (cache reads + first-pass input)."
+          title="缓存读取 /（缓存读取 + 首次输入）。"
         >
-          hit rate
+          命中率
         </span>
       </div>
 
@@ -111,17 +111,17 @@ export function CacheEfficiencyCard({
           <span style={{ color: 'var(--theme-text)' }}>
             {formatTokens(cache)}
           </span>{' '}
-          cache /{' '}
+          缓存 /{' '}
           <span style={{ color: 'var(--theme-text)' }}>
             {formatTokens(input)}
           </span>{' '}
-          input
+          输入
           <br />
           <span
             className="font-mono"
-            title="How many cache tokens per fresh input token."
+            title="每个新输入 Token 对应多少缓存 Token。"
           >
-            {ratio.toFixed(1)}× ratio
+            {ratio.toFixed(1)}× 复用比
           </span>
         </div>
 
@@ -133,8 +133,7 @@ export function CacheEfficiencyCard({
           aria-hidden
         >
           {dailyRates.map((rate, idx) => {
-            const heightPct =
-              max > 0 ? Math.max(6, (rate / max) * 100) : 6
+            const heightPct = max > 0 ? Math.max(6, (rate / max) * 100) : 6
             return (
               <div
                 key={idx}

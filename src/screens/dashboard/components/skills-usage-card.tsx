@@ -3,7 +3,7 @@ import type { DashboardOverview } from '@/server/dashboard-aggregator'
 import { formatSkillName } from '@/screens/dashboard/lib/formatters'
 
 /**
- * Skills usage card. Replaces the lonely "60" tile that the Hermes
+ * 技能用量 card. Replaces the lonely "60" tile that the Hermes
  * Agent product review (correctly) flagged as wasted space. Renders
  * a horizontal bar chart of the top-5 most-used skills in the
  * analytics window, sourced from `analytics.skills.top_skills` (the
@@ -54,16 +54,16 @@ export function SkillsUsageCard({
           className="text-[10px] font-semibold uppercase tracking-[0.18em]"
           style={{ color: 'var(--theme-text)' }}
         >
-          Skills usage
+          技能用量
         </h3>
         <span
           className="font-mono text-[9px] uppercase tracking-[0.15em] transition-colors group-hover:text-[var(--theme-accent)]"
           style={{ color: 'var(--theme-muted)' }}
         >
           {hasUsage
-            ? `${usage!.distinctSkills} of ${installedCount} used`
-            : `${installedCount} installed`}
-          {' · manage →'}
+            ? `已使用 ${usage!.distinctSkills} / ${installedCount}`
+            : `已安装 ${installedCount}`}
+          {' · 管理 →'}
         </span>
       </div>
 
@@ -115,9 +115,7 @@ export function SkillsUsageCard({
           className="font-mono text-[11px] uppercase tracking-[0.15em]"
           style={{ color: 'var(--theme-muted)' }}
         >
-          {installedCount === 0
-            ? 'no skills installed'
-            : 'no usage in this window yet'}
+          {installedCount === 0 ? '暂无已安装技能' : '当前窗口暂无使用记录'}
         </div>
       )}
     </button>

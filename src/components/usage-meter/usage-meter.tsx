@@ -29,10 +29,10 @@ const THRESHOLDS = [50, 75, 90]
 type StatsView = 'session' | 'provider' | 'cost' | 'agents'
 
 const STATS_VIEW_LABELS: Record<StatsView, string> = {
-  session: 'Session Stats',
-  provider: 'Provider Usage',
-  cost: 'Cost Breakdown',
-  agents: 'Agent Activity',
+  session: '会话统计',
+  provider: '模型用量',
+  cost: '费用明细',
+  agents: '智能体活动',
 }
 
 const PREFERRED_PROVIDER_KEY = 'clawsuite-preferred-provider'
@@ -723,25 +723,25 @@ export function UsageMeter({ visible = true }: { visible?: boolean }) {
           <>
             <div className="flex items-center gap-1">
               <span className="text-[10px] uppercase tracking-wide text-primary-600">
-                In
+                入
               </span>
               <span>{formatTokens(usage.inputTokens)}</span>
             </div>
             <div className="flex items-center gap-1">
               <span className="text-[10px] uppercase tracking-wide text-primary-600">
-                Out
+                出
               </span>
               <span>{formatTokens(usage.outputTokens)}</span>
             </div>
             <div className="flex items-center gap-1">
               <span className="text-[10px] uppercase tracking-wide text-primary-600">
-                Ctx
+                上下文
               </span>
               <span>{Math.round(usage.contextPercent)}%</span>
             </div>
             <div className="flex items-center gap-1">
               <span className="text-[10px] uppercase tracking-wide text-primary-600">
-                Cost
+                费用
               </span>
               <span>{formatCurrency(usage.dailyCost)}</span>
             </div>
@@ -802,7 +802,7 @@ export function UsageMeter({ visible = true }: { visible?: boolean }) {
           )
         }
         return (
-          <span className="text-[10px] text-primary-500">No provider data</span>
+          <span className="text-[10px] text-primary-500">暂无模型用量</span>
         )
       }
 
@@ -835,7 +835,7 @@ export function UsageMeter({ visible = true }: { visible?: boolean }) {
         return (
           <div className="flex items-center gap-1">
             <span className="text-[10px] uppercase tracking-wide text-primary-600">
-              Total
+              合计
             </span>
             <span>{formatCurrency(usage.dailyCost)}</span>
           </div>
@@ -847,19 +847,19 @@ export function UsageMeter({ visible = true }: { visible?: boolean }) {
           <>
             <div className="flex items-center gap-1">
               <span className="text-[10px] uppercase tracking-wide text-primary-600">
-                Active
+                运行中
               </span>
               <span>{agentActivity.activeAgents}</span>
             </div>
             <div className="flex items-center gap-1">
               <span className="text-[10px] uppercase tracking-wide text-primary-600">
-                Spawned
+                已启动
               </span>
               <span>{agentActivity.totalSpawned}</span>
             </div>
             <div className="flex items-center gap-1">
               <span className="text-[10px] uppercase tracking-wide text-primary-600">
-                Cost
+                费用
               </span>
               <span>{formatCurrency(agentActivity.totalAgentCost)}</span>
             </div>
@@ -873,11 +873,11 @@ export function UsageMeter({ visible = true }: { visible?: boolean }) {
 
   return (
     <>
-      {visible ? (
+{visible ? (
         <MenuRoot>
           <MenuTrigger
             className={cn(
-              "absolute bottom-2 right-2",
+              'absolute bottom-2 right-2',
               'ml-auto rounded-full border px-3 py-1 text-xs font-medium',
               'flex items-center gap-3 transition hover:bg-primary-100 cursor-pointer',
               alertTone,
@@ -904,7 +904,7 @@ export function UsageMeter({ visible = true }: { visible?: boolean }) {
               </MenuItem>
             ))}
             <div className="my-1 h-px bg-primary-100" />
-            <MenuItem onClick={() => setOpen(true)}>View Details…</MenuItem>
+            <MenuItem onClick={() => setOpen(true)}>查看详情…</MenuItem>
           </MenuContent>
         </MenuRoot>
       ) : null}

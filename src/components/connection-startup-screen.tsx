@@ -24,25 +24,25 @@ function getSetupSteps(
 ): Array<{ title: string; command: string; note?: string }> {
   return [
     {
-      title: 'Use any OpenAI-compatible backend',
-      command: 'Set HERMES_API_URL to your backend base URL',
-      note: 'Portable chat works with any backend that exposes /v1/chat/completions (Ollama, LiteLLM, vLLM, etc.)',
+      title: '接入任意 OpenAI 兼容后端',
+      command: 'HERMES_API_URL=http://your-server:8642 pnpm dev',
+      note: '基础对话可接入任何提供 /v1/chat/completions 的后端，例如 Ollama、LiteLLM、vLLM 等。',
     },
     {
-      title: 'Optional: install Hermes Agent locally',
+      title: '可选：本机安装 Hermes Agent',
       command:
         'curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh | bash',
-      note: 'Vanilla hermes-agent unlocks sessions, skills, memory, jobs, and config automatically — no fork required',
+      note: '原版 hermes-agent 可自动解锁会话、技能、记忆、自动任务和配置能力，无需维护 fork。',
     },
     {
-      title: 'Set up your agent',
+      title: '初始化你的智能体配置',
       command: 'hermes setup',
-      note: 'Pick your providers once; Hermes Agent stores them under ~/.hermes',
+      note: '只需选择一次模型提供商；Hermes Agent 会把配置保存在 ~/.hermes。',
     },
     {
-      title: 'Start the gateway',
+      title: '启动本地网关',
       command: 'hermes gateway run',
-      note: 'This starts the HTTP API on :8642 for the workspace',
+      note: '这会在 :8642 启动工作台需要的 HTTP API。',
     },
   ]
 }
@@ -113,7 +113,7 @@ export function ConnectionStartupScreen({ onConnected }: Props) {
           setServerLog([
             String(
               data.message ||
-                'Auto-started Hermes Agent gateway — reconnecting…',
+                '已自动启动 Hermes Agent 网关，正在重新连接…',
             ),
           ])
         }
@@ -169,7 +169,7 @@ export function ConnectionStartupScreen({ onConnected }: Props) {
   const handleAutoStart = async () => {
     setServerStarting(true)
     setServerError(null)
-    setServerLog(['Looking for hermes-agent...'])
+    setServerLog(['正在查找 hermes-agent…'])
     try {
       const res = await fetch('/api/start-claude', {
         method: 'POST',
@@ -177,8 +177,8 @@ export function ConnectionStartupScreen({ onConnected }: Props) {
       })
       const contentType = res.headers.get('content-type') || ''
       if (!contentType.includes('application/json')) {
-        const msg = `Unexpected response (${res.status})`
-        setServerLog([`Error: ${msg}`])
+        const msg = `返回格式异常（HTTP ${res.status}）`
+        setServerLog([`错误：${msg}`])
         setServerError(msg)
         setServerStarting(false)
         return
@@ -186,24 +186,22 @@ export function ConnectionStartupScreen({ onConnected }: Props) {
 
       const data = (await res.json()) as Record<string, unknown>
       if (res.ok && data.ok) {
-        setServerLog([
-          String(data.message || 'Started — waiting for connection...'),
-        ])
+        setServerLog(['已启动，正在等待连接…'])
         setServerStarting(false)
         return
       }
 
-      const msg = String(data.error || 'Could not find hermes-agent')
-      const hint = data.hint ? String(data.hint) : ''
-      setServerLog([`Error: ${msg}`])
-      if (hint) setServerLog((prev) => [...prev, `Hint: ${hint}`])
+      const msg = '未找到 hermes-agent'
+      const hint = data.hint ? '请检查 Hermes Agent 是否已安装，或手动运行 hermes setup / hermes gateway run。' : ''
+      setServerLog([`错误：${msg}`])
+      if (hint) setServerLog((prev) => [...prev, `提示：${hint}`])
       setServerError(msg)
       setServerStarting(false)
       // Show manual steps when auto-start fails
       setShowManual(true)
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err)
-      setServerLog([`Failed: ${msg}`])
+      setServerLog([`失败：${msg}`])
       setServerError(msg)
       setServerStarting(false)
       setShowManual(true)
@@ -215,7 +213,7 @@ export function ConnectionStartupScreen({ onConnected }: Props) {
       className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto px-6 py-10 text-white"
       style={{
         backgroundColor: '#0A0E1A',
-        fontFamily: 'Inter, system-ui, sans-serif',
+        fontFamily: 'LXGW WenKai Screen, ui-sans-serif, system-ui, sans-serif',
       }}
     >
       <div className="flex w-full max-w-lg flex-col items-center text-center">
@@ -238,7 +236,7 @@ export function ConnectionStartupScreen({ onConnected }: Props) {
           aria-hidden={showFailureState}
         >
           <span className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-white/20 border-t-white/80" />
-          <span>Connecting to your backend...</span>
+          <span>正在连接后端服务…</span>
         </div>
 
         {/* Failure state — setup guide */}
@@ -252,12 +250,11 @@ export function ConnectionStartupScreen({ onConnected }: Props) {
         >
           <div className="w-full rounded-3xl border border-white/10 bg-white/5 p-5 text-left shadow-[0_24px_80px_rgba(0,0,0,0.35)] backdrop-blur-sm">
             <p className="text-base font-medium text-white">
-              Welcome! Let&apos;s connect your backend
+              先连接你的后端服务
             </p>
             <p className="mt-2 text-sm leading-6 text-white/60">
-              Hermes Workspace works with any OpenAI-compatible backend. Hermes Agent
-              gateway APIs unlock enhanced features automatically when they are
-              available.
+              Hermes Workspace 可接入任意 OpenAI 兼容后端；当 Hermes Agent
+              网关可用时，会自动解锁会话、技能、记忆、自动任务等增强能力。
             </p>
 
             {/* Auto-start section */}
@@ -276,10 +273,10 @@ export function ConnectionStartupScreen({ onConnected }: Props) {
                 {serverStarting ? (
                   <span className="flex items-center justify-center gap-2">
                     <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white/90" />
-                    Detecting...
+                    正在检测…
                   </span>
                 ) : (
-                  'Auto-Start Hermes Agent Gateway'
+                  '自动启动 Hermes Agent 网关'
                 )}
               </button>
 
@@ -308,7 +305,7 @@ export function ConnectionStartupScreen({ onConnected }: Props) {
                 onClick={() => setShowManual(!showManual)}
                 className="text-xs font-medium text-white/50 transition hover:text-white/70"
               >
-                {showManual ? 'Hide' : 'Show'} manual setup
+                {showManual ? '收起' : '展开'}手动配置
               </button>
               <div className="h-px flex-1 bg-white/10" />
             </div>
@@ -340,7 +337,7 @@ export function ConnectionStartupScreen({ onConnected }: Props) {
                         onClick={() => handleCopy(step.command, idx)}
                         className="shrink-0 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-medium text-white/60 transition hover:bg-white/10 hover:text-white/80"
                       >
-                        {copiedIdx === idx ? '✓ Copied' : 'Copy'}
+                        {copiedIdx === idx ? '✓ 已复制' : '复制'}
                       </button>
                     </div>
                     <pre className="mt-2 overflow-x-auto rounded-lg bg-black/40 p-3 font-mono text-xs leading-5 text-white/80">
@@ -360,7 +357,7 @@ export function ConnectionStartupScreen({ onConnected }: Props) {
                   <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-white/70">
                     HERMES_API_URL
                   </code>{' '}
-                  at any OpenAI-compatible backend:
+                  指向任意 OpenAI 兼容后端：
                 </p>
                 <pre className="mt-2 overflow-x-auto font-mono text-xs text-white/60">
                   HERMES_API_URL=http://your-server:8642 pnpm dev
@@ -372,7 +369,7 @@ export function ConnectionStartupScreen({ onConnected }: Props) {
 
         {!showFailureState ? (
           <p className="mt-6 text-xs text-white/45">
-            This page auto-refreshes when a compatible backend is detected
+            检测到可用后端后，工作台会自动进入可用状态
           </p>
         ) : null}
       </div>

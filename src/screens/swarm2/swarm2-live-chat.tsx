@@ -329,7 +329,7 @@ export function Swarm2LiveChat({
     >
       {!nativeStyle ? (
         <header className="flex items-center justify-between gap-2 border-b border-[var(--theme-border)]/70 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--theme-muted)]/85">
-          <span>Chat</span>
+          <span>对话</span>
           <span className="text-[9px] normal-case tracking-normal">{source === 'state.db' ? 'live' : 'no session'}</span>
         </header>
       ) : null}
@@ -343,11 +343,11 @@ export function Swarm2LiveChat({
       >
         {isLoading ? (
           <p className="text-center text-[11px] text-[var(--theme-muted)]">
-            Loading session…
+            正在加载会话…
           </p>
         ) : previewMessages.length === 0 ? (
           <p className="text-center text-[11px] text-[var(--theme-muted)]">
-            No messages yet for {workerId}. Send a prompt below.
+            还没有消息。可以在下方给这个智能体发送任务。
           </p>
         ) : (
           previewMessages.map((m) => (

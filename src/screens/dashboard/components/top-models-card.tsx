@@ -55,14 +55,14 @@ export function TopModelsCard({
             className="text-[10px] font-semibold uppercase tracking-[0.18em]"
             style={{ color: 'var(--theme-text)' }}
           >
-            Top models · {analytics.windowDays}d
+            模型排行 · {analytics.windowDays}日
           </h3>
         </div>
         <span
           className="font-mono text-[9px] uppercase tracking-[0.15em]"
           style={{ color: 'var(--theme-muted)' }}
         >
-          {analytics.topModels.length} ranked
+          {analytics.topModels.length} 个模型
         </span>
       </div>
 
@@ -120,7 +120,7 @@ export function TopModelsCard({
                 style={{ color: 'var(--theme-muted)' }}
               >
                 <span>
-                  {sharePct}% of calls · {m.sessions.toLocaleString()} sessions
+                  调用占比 {sharePct}% · {m.sessions.toLocaleString()} 会话
                 </span>
                 <span>{formatCost(m.cost)}</span>
               </div>

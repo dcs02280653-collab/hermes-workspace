@@ -29,7 +29,7 @@ type SidebarSessionsProps = {
   loading: boolean
   fetching: boolean
   error: string | null
-  onRetry: () => void
+  on重试: () => void
 }
 
 export const SidebarSessions = memo(function SidebarSessions({
@@ -42,7 +42,7 @@ export const SidebarSessions = memo(function SidebarSessions({
   loading,
   fetching,
   error,
-  onRetry,
+  on重试,
 }: SidebarSessionsProps) {
   const { pinnedSessionKeys, togglePinnedSession } = usePinnedSessions()
 
@@ -70,7 +70,7 @@ export const SidebarSessions = memo(function SidebarSessions({
       defaultOpen={defaultOpen}
     >
       <CollapsibleTrigger className="w-full flex items-center gap-1.5 rounded-none px-5 pt-3 pb-1 shrink-0 text-[10px] font-semibold uppercase tracking-wider hover:bg-transparent data-panel-open:text-primary-500">
-        <span className="select-none">Sessions</span>
+        <span className="select-none">会话</span>
         <span className="ml-auto p-0.5 rounded hover:bg-primary-200 dark:hover:bg-primary-800 transition-colors">
           <HugeiconsIcon
             icon={ArrowDown01Icon}
@@ -108,20 +108,20 @@ export const SidebarSessions = memo(function SidebarSessions({
             <div className="flex flex-col gap-px pl-3 pr-2">
               {loading ? (
                 <div className="px-2 py-2 text-xs text-primary-500">
-                  Loading sessions…
+                  正在加载会话…
                 </div>
               ) : error ? (
                 <div className="px-2 py-2 text-xs text-primary-500">
-                  <div className="mb-2">Failed to load sessions.</div>
+                  <div className="mb-2">会话加载失败。</div>
                   <div className="text-[11px] opacity-80">{error}</div>
                   <Button
                     type="button"
                     size="sm"
                     variant="ghost"
                     className="mt-2"
-                    onClick={onRetry}
+                    onClick={on重试}
                   >
-                    Retry
+                    重试
                   </Button>
                 </div>
               ) : unpinnedSessions.length > 0 ? (
@@ -145,8 +145,8 @@ export const SidebarSessions = memo(function SidebarSessions({
               ) : (
                 <div className="px-2 py-2 text-xs text-primary-500">
                   {pinnedSessions.length > 0
-                    ? 'All sessions are pinned.'
-                    : 'No sessions yet. Start a conversation →'}
+                    ? '所有会话都已置顶。'
+                    : '暂无会话，先新建一个对话 →'}
                 </div>
               )}
               {fetching && !loading && !error && sessions.length > 0 ? (
@@ -177,7 +177,7 @@ function areSidebarSessionsEqual(
   if (prev.loading !== next.loading) return false
   if (prev.fetching !== next.fetching) return false
   if (prev.error !== next.error) return false
-  if (prev.onRetry !== next.onRetry) return false
+  if (prev.on重试 !== next.on重试) return false
   if (prev.sessions === next.sessions) return true
   if (prev.sessions.length !== next.sessions.length) return false
   for (let i = 0; i < prev.sessions.length; i += 1) {

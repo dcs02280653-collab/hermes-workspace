@@ -123,7 +123,7 @@ function ChatRoute() {
   if (!mounted) {
     return (
       <div className="flex h-full items-center justify-center text-primary-400">
-        Loading chat…
+        正在加载对话…
       </div>
     )
   }
@@ -133,7 +133,7 @@ function ChatRoute() {
       <Suspense
         fallback={
           <div className="flex h-full items-center justify-center text-primary-400">
-            Loading chat…
+            正在加载对话…
           </div>
         }
       >

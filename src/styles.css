@@ -1531,3 +1531,210 @@ code {
    Tailwind oklch values and .system dark mode overrides.
    ═══════════════════════════════════════════════════════════════════ */
 @import './scifi-theme.css';
+
+/* ── 托管工作台主题：面向中文 AI Agent 日常工作台 ─────────────── */
+[data-theme='workspace-pro'] {
+  color-scheme: dark !important;
+  --theme-bg: #0f172a;
+  --theme-sidebar: #101827;
+  --theme-panel: #111c30;
+  --theme-card: #172033;
+  --theme-card2: #1f2a44;
+  --theme-border: rgba(148, 163, 184, 0.22);
+  --theme-border-subtle: rgba(148, 163, 184, 0.12);
+  --theme-text: #e5e7eb;
+  --theme-muted: #94a3b8;
+  --theme-shadow-1: 0 1px 2px rgba(2, 6, 23, 0.38);
+  --theme-shadow-2: 0 14px 32px rgba(2, 6, 23, 0.28);
+  --theme-shadow-3: 0 24px 60px rgba(2, 6, 23, 0.36);
+  --theme-glass: rgba(15, 23, 42, 0.82);
+  --theme-focus: #a78bfa;
+  --theme-accent: #7c3aed;
+  --theme-accent-secondary: #38bdf8;
+  --theme-accent-subtle: rgba(124, 58, 237, 0.16);
+  --theme-accent-border: rgba(167, 139, 250, 0.36);
+  --theme-active: #a78bfa;
+  --theme-link: #93c5fd;
+  --theme-success: #34d399;
+  --theme-warning: #fbbf24;
+  --theme-danger: #fb7185;
+  --theme-stripe: rgba(148, 163, 184, 0.07);
+  --theme-header-bg: rgba(17, 28, 48, 0.9);
+  --theme-header-border: rgba(148, 163, 184, 0.18);
+  --chat-user-bg: linear-gradient(
+    135deg,
+    rgba(124, 58, 237, 0.24),
+    rgba(14, 165, 233, 0.16)
+  );
+  --chat-user-border: rgba(167, 139, 250, 0.34);
+  --chat-user-foreground: #f8fafc;
+  --chat-assistant-bg: #111c30;
+  --chat-assistant-border: rgba(148, 163, 184, 0.14);
+  --chat-assistant-foreground: #e5e7eb;
+  --composer-bg: rgba(15, 23, 42, 0.92);
+  --composer-border: rgba(167, 139, 250, 0.34);
+  --composer-placeholder: rgba(203, 213, 225, 0.48);
+  --tool-card-bg: #111c30;
+  --tool-card-border: rgba(148, 163, 184, 0.18);
+  --tool-card-title: #f8fafc;
+  --tool-card-muted: #94a3b8;
+  --code-bg: #070b14;
+  --code-border: rgba(148, 163, 184, 0.16);
+  --code-foreground: #dbeafe;
+  --theme-input: #111827;
+}
+
+[data-theme='workspace-pro-light'] {
+  color-scheme: light !important;
+  --theme-bg: #f6f7fb;
+  --theme-sidebar: #ffffff;
+  --theme-panel: #eef2f8;
+  --theme-card: #ffffff;
+  --theme-card2: #f3f6fb;
+  --theme-border: #dbe3ef;
+  --theme-border-subtle: #e8edf5;
+  --theme-text: #111827;
+  --theme-muted: #64748b;
+  --theme-shadow-1: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --theme-shadow-2: 0 14px 32px rgba(15, 23, 42, 0.08);
+  --theme-shadow-3: 0 24px 60px rgba(15, 23, 42, 0.11);
+  --theme-glass: rgba(255, 255, 255, 0.82);
+  --theme-focus: #2563eb;
+  --theme-accent: #2563eb;
+  --theme-accent-secondary: #7c3aed;
+  --theme-accent-subtle: rgba(37, 99, 235, 0.09);
+  --theme-accent-border: rgba(37, 99, 235, 0.22);
+  --theme-active: #2563eb;
+  --theme-link: #1d4ed8;
+  --theme-success: #059669;
+  --theme-warning: #b45309;
+  --theme-danger: #dc2626;
+  --theme-stripe: rgba(37, 99, 235, 0.045);
+  --theme-header-bg: rgba(255, 255, 255, 0.92);
+  --theme-header-border: #dbe3ef;
+  --chat-user-bg: linear-gradient(
+    135deg,
+    rgba(37, 99, 235, 0.11),
+    rgba(124, 58, 237, 0.09)
+  );
+  --chat-user-border: rgba(37, 99, 235, 0.22);
+  --chat-user-foreground: #111827;
+  --chat-assistant-bg: #ffffff;
+  --chat-assistant-border: #e5eaf2;
+  --chat-assistant-foreground: #111827;
+  --composer-bg: #ffffff;
+  --composer-border: #cbd5e1;
+  --composer-placeholder: #94a3b8;
+  --tool-card-bg: #f8fafc;
+  --tool-card-border: #e2e8f0;
+  --tool-card-title: #111827;
+  --tool-card-muted: #64748b;
+  --code-bg: #f1f5f9;
+  --code-border: #dbe3ef;
+  --code-foreground: #0f172a;
+  --theme-input: #ffffff;
+}
+
+[data-theme='workspace-pro'],
+[data-theme='workspace-pro-light'] {
+  --radius-card: 18px;
+}
+
+[data-theme='workspace-pro'] body,
+[data-theme='workspace-pro-light'] body {
+  background:
+    radial-gradient(
+      circle at 16% 12%,
+      color-mix(in srgb, var(--theme-accent) 14%, transparent),
+      transparent 28rem
+    ),
+    radial-gradient(
+      circle at 86% 8%,
+      color-mix(in srgb, var(--theme-accent-secondary) 12%, transparent),
+      transparent 24rem
+    ),
+    var(--theme-bg);
+}
+
+[data-theme='workspace-pro'] .theme-card,
+[data-theme='workspace-pro-light'] .theme-card,
+[data-theme='workspace-pro'] [data-slot='dialog-content'],
+[data-theme='workspace-pro-light'] [data-slot='dialog-content'] {
+  border-color: var(--theme-border);
+  box-shadow: var(--theme-shadow-2);
+}
+
+[data-theme='workspace-pro'],
+[data-theme='workspace-pro-light'] {
+  --color-primary-50: var(--theme-card) !important;
+  --color-primary-100: var(--theme-card2) !important;
+  --color-primary-200: var(--theme-border) !important;
+  --color-primary-300: var(--theme-border-subtle) !important;
+  --color-primary-400: var(--theme-muted) !important;
+  --color-primary-500: var(--theme-muted) !important;
+  --color-primary-600: var(--theme-muted) !important;
+  --color-primary-700: var(--theme-text) !important;
+  --color-primary-800: var(--theme-text) !important;
+  --color-primary-900: var(--theme-text) !important;
+  --color-primary-950: var(--theme-text) !important;
+  --color-surface: var(--theme-bg) !important;
+  --color-surface-deep: var(--theme-bg) !important;
+  --color-ink: var(--theme-text) !important;
+  --color-accent-400: var(--theme-accent-secondary) !important;
+  --color-accent-500: var(--theme-accent) !important;
+  --color-accent-600: var(--theme-accent) !important;
+}
+
+/* ── 托管工作台组件级质感增强 ─────────────────────────────── */
+[data-theme='workspace-pro'] [data-slot='button'],
+[data-theme='workspace-pro-light'] [data-slot='button'] {
+  border-radius: 0.75rem;
+}
+
+[data-theme='workspace-pro'] [data-slot='button']:not(:disabled),
+[data-theme='workspace-pro-light'] [data-slot='button']:not(:disabled) {
+  box-shadow: 0 1px 1px rgba(15, 23, 42, 0.04);
+}
+
+[data-theme='workspace-pro'] [data-slot='button']:not(:disabled):hover,
+[data-theme='workspace-pro-light'] [data-slot='button']:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+[data-theme='workspace-pro'] [data-slot='input-control'],
+[data-theme='workspace-pro-light'] [data-slot='input-control'] {
+  border-radius: 0.875rem;
+  border-color: var(--theme-border);
+  background: var(--theme-input);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 4%, transparent);
+}
+
+[data-theme='workspace-pro'] [data-slot='tabs-list'],
+[data-theme='workspace-pro-light'] [data-slot='tabs-list'] {
+  border: 1px solid var(--theme-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--theme-card2) 72%, transparent);
+  padding: 0.25rem;
+}
+
+[data-theme='workspace-pro'] [data-slot='tabs-tab'],
+[data-theme='workspace-pro-light'] [data-slot='tabs-tab'] {
+  border-radius: 999px;
+}
+
+[data-theme='workspace-pro'] [data-slot='tab-indicator'],
+[data-theme='workspace-pro-light'] [data-slot='tab-indicator'] {
+  border-radius: 999px;
+  background: var(--theme-card);
+  box-shadow: var(--theme-shadow-1);
+}
+
+[data-theme='workspace-pro'] .kpi-card,
+[data-theme='workspace-pro-light'] .kpi-card {
+  border-radius: var(--radius-card);
+  background: linear-gradient(
+    180deg,
+    var(--theme-card),
+    color-mix(in srgb, var(--theme-card2) 72%, var(--theme-card))
+  );
+}
