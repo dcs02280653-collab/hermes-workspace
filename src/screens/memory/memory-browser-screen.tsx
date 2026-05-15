@@ -235,8 +235,7 @@ export function MemoryBrowserScreen() {
       setHasUnsavedChanges(false)
       toast('Saved ✓', { type: 'success' })
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : 'Failed to save file'
+      const message = error instanceof Error ? error.message : '文件保存失败'
       toast(message, { type: 'warning' })
     } finally {
       setIsSaving(false)
@@ -383,7 +382,7 @@ export function MemoryBrowserScreen() {
                 </div>
                 {memoryFiles.length === 0 ? (
                   <div className="rounded-lg border border-primary-200 bg-primary-50/80 px-3 py-2 text-xs text-primary-400 dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-neutral-500">
-                    No files in memory/ or memories/
+                    memory/ 或 memories/ 中暂无文件
                   </div>
                 ) : (
                   memoryFiles.map((file) => (
@@ -426,7 +425,7 @@ export function MemoryBrowserScreen() {
                       onClick={handleSaveEditing}
                       className="rounded-md bg-[var(--theme-accent)] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      {isSaving ? 'Saving...' : 'Save'}
+                      {isSaving ? '保存中…' : '保存'}
                     </button>
                     <button
                       type="button"
@@ -471,13 +470,13 @@ export function MemoryBrowserScreen() {
             )}
           >
             {filesQuery.isLoading ? (
-              <StateBox label="Loading memory files..." />
+              <StateBox label="正在加载记忆文件…" />
             ) : filesQuery.error instanceof Error ? (
               <StateBox label={filesQuery.error.message} error />
             ) : !selectedPath ? (
-              <StateBox label="No memory files found" />
+              <StateBox label="未找到记忆文件" />
             ) : contentQuery.isLoading ? (
-              <StateBox label="Loading file..." />
+              <StateBox label="正在加载文件…" />
             ) : contentQuery.error instanceof Error ? (
               <StateBox label={contentQuery.error.message} error />
             ) : isEditing ? (

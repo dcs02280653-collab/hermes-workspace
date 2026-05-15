@@ -443,7 +443,7 @@ function HermesContent() {
       await refreshConfig()
       setTimeout(() => setMsg(null), 3000)
     } catch {
-      setMsg('Failed to save')
+      setMsg('保存失败')
     }
     setSaving(false)
   }
@@ -1289,7 +1289,7 @@ function _ProfileContent() {
 
   function handleNameChange(value: string) {
     if (value.length > 50) {
-      setNameError('Display name too long (max 50 characters)')
+      setNameError('显示名称过长（最多 50 个字符）')
       return
     }
     setNameError(null)
@@ -1301,11 +1301,11 @@ function _ProfileContent() {
     e.target.value = ''
     if (!file) return
     if (!file.type.startsWith('image/')) {
-      setProfileError('Unsupported file type.')
+      setProfileError('不支持的文件类型。')
       return
     }
     if (file.size > 10 * 1024 * 1024) {
-      setProfileError('Image too large (max 10MB).')
+      setProfileError('图片过大（最大 10MB）。')
       return
     }
     setProfileError(null)
@@ -1336,7 +1336,7 @@ function _ProfileContent() {
         ),
       })
     } catch {
-      setProfileError('Failed to process image.')
+      setProfileError('图片处理失败。')
     } finally {
       setProcessing(false)
     }
@@ -1955,7 +1955,7 @@ function _AdvancedContent() {
         new URL(value)
         setUrlError(null)
       } catch {
-        setUrlError('Invalid URL format')
+        setUrlError('URL 格式不正确')
       }
     } else {
       setUrlError(null)
@@ -2069,13 +2069,13 @@ class SettingsErrorBoundary extends Component<
         <div className="flex h-full items-center justify-center p-8 text-center">
           <div>
             <p className="mb-2 text-sm font-medium text-red-500">
-              Settings failed to load
+              设置加载失败
             </p>
             <button
               onClick={() => this.setState({ error: null })}
               className="text-xs text-primary-600 underline hover:text-primary-900"
             >
-              Try again
+              重试
             </button>
           </div>
         </div>

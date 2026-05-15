@@ -32,17 +32,19 @@ import { cn } from '@/lib/utils'
 async function getConfig(): Promise<Record<string, unknown>> {
   const res = await fetch('/api/claude-config')
   if (!res.ok) throw new Error(`Failed to load config: HTTP ${res.status}`)
-  const data = await res.json() as { config?: Record<string, unknown> }
+  const data = (await res.json()) as { config?: Record<string, unknown> }
   return data.config ?? {}
 }
 
-async function patchConfig(patch: Record<string, unknown>): Promise<Record<string, unknown>> {
+async function patchConfig(
+  patch: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
   const res = await fetch('/api/claude-config', {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ config: patch }),
   })
-  if (!res.ok) throw new Error(`Failed to save config: HTTP ${res.status}`)
+  if (!res.ok) throw new Error(`配置保存失败：HTTP ${res.status}`)
   return res.json() as Promise<Record<string, unknown>>
 }
 
@@ -618,12 +620,12 @@ function SettingCard(props: {
             </h3>
             {setting.unsupported ? (
               <span className="rounded-full border border-primary-300 bg-primary-100 px-2 py-0.5 text-[11px] font-medium text-primary-700">
-                Not available
+                暂不可用
               </span>
             ) : null}
             {isActiveSave ? (
               <span className="rounded-full border border-primary-300 bg-primary-50 px-2 py-0.5 text-[11px] font-medium text-primary-700">
-                Saving...
+                保存中…
               </span>
             ) : null}
           </div>
@@ -1080,10 +1082,9 @@ function ActiveModelCard({
       })
     },
     onError: (error) => {
-      toast(
-        error instanceof Error ? error.message : 'Failed to save model config',
-        { type: 'error' },
-      )
+      toast(error instanceof Error ? error.message : '模型配置保存失败', {
+        type: 'error',
+      })
     },
   })
 
@@ -1111,7 +1112,7 @@ function ActiveModelCard({
           onClick={() => void saveMutation.mutateAsync()}
           disabled={configQuery.isPending || saveMutation.isPending}
         >
-          {saveMutation.isPending ? 'Saving...' : 'Save'}
+          {saveMutation.isPending ? '保存中…' : 'Save'}
         </Button>
       </div>
 
@@ -1142,8 +1143,8 @@ function ActiveModelCard({
                   Fallback Model
                 </h3>
                 <p className="text-sm text-primary-600">
-                  Optional secondary model Hermes Agent can use if the primary path
-                  fails.
+                  Optional secondary model Hermes Agent can use if the primary
+                  path fails.
                 </p>
               </div>
               <Button
@@ -1304,7 +1305,8 @@ function ProviderManagementSection(props: {
         {modelsQuery.error ? (
           <div className="rounded-xl border border-primary-200 bg-white px-4 py-3">
             <p className="mb-2 text-sm text-primary-700">
-              Unable to load providers right now. Check your Hermes Agent connection.
+              Unable to load providers right now. Check your Hermes Agent
+              connection.
             </p>
             <Button
               variant="outline"
@@ -1463,7 +1465,7 @@ export function ProvidersScreen({ embedded = false }: ProvidersScreenProps) {
       toast(`${variables.label} saved`, { type: 'success' })
     },
     onError: (error) => {
-      toast(error instanceof Error ? error.message : 'Failed to save setting', {
+      toast(error instanceof Error ? error.message : '设置保存失败', {
         type: 'error',
       })
     },

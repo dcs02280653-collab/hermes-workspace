@@ -67,7 +67,7 @@ export default function FilePreviewDialog({
       const res = await fetch(
         `/api/files?action=read&path=${encodeURIComponent(path)}`,
       )
-      if (!res.ok) throw new Error('Failed to read file')
+      if (!res.ok) throw new Error('文件读取失败')
       const data = (await res.json()) as {
         type: 'text' | 'image'
         content: string
@@ -130,7 +130,7 @@ export default function FilePreviewDialog({
 
         <div className="p-4">
           {loading ? (
-            <div className="text-sm text-primary-500">Loading…</div>
+            <div className="text-sm text-primary-500">正在加载…</div>
           ) : error ? (
             <div className="text-sm text-red-600">{error}</div>
           ) : path && isImageFile(path) ? (

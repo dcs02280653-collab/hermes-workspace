@@ -106,7 +106,7 @@ function matchesFilter(section: MemorySection, filter: MemoryFilter): boolean {
 function EmptyMemorySection({ label }: { label: string }) {
   return (
     <div className="rounded-xl border border-dashed border-primary-200 bg-primary-50/70 px-3 py-4 text-xs text-primary-500">
-      No files found in {label.toLowerCase()}.
+      {label} 暂无文件。
     </div>
   )
 }
@@ -278,17 +278,17 @@ export function WorkspaceSkillsScreen() {
               <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-1">
                 {skillsQuery.isPending ? (
                   <div className="rounded-xl border border-primary-200 bg-primary-50/70 px-4 py-5 text-sm text-primary-600">
-                    Loading skills...
+                    正在加载技能…
                   </div>
                 ) : skillsQuery.isError ? (
                   <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-5 text-sm text-red-600">
                     {skillsQuery.error instanceof Error
                       ? skillsQuery.error.message
-                      : 'Failed to load skills'}
+                      : '技能加载失败'}
                   </div>
                 ) : visibleSkills.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-primary-200 bg-primary-50/70 px-4 py-5 text-sm text-primary-500">
-                    No skills found in `~/.hermes/skills` for Hermes Agent.
+                    `~/.hermes/skills` 中暂无 Hermes Agent 技能。
                   </div>
                 ) : (
                   visibleSkills.map((skill) => {
@@ -533,7 +533,7 @@ export function WorkspaceSkillsScreen() {
                 !memoryQuery.isError &&
                 filteredMemoryFiles.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-primary-200 bg-primary-50/70 px-4 py-5 text-sm text-primary-500">
-                    No memory files match the current filter.
+                    没有符合当前筛选条件的记忆文件。
                   </div>
                 ) : null}
 

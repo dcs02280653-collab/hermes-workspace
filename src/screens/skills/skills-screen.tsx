@@ -154,7 +154,15 @@ export function SkillsScreen() {
   }, [searchInput, tab])
 
   const skillsQuery = useQuery({
-    queryKey: ['skills-browser', tab, searchInput, category, origin, page, sort],
+    queryKey: [
+      'skills-browser',
+      tab,
+      searchInput,
+      category,
+      origin,
+      page,
+      sort,
+    ],
     queryFn: async function fetchSkills(): Promise<SkillsApiResponse> {
       const params = new URLSearchParams()
       params.set('tab', tab)
@@ -170,7 +178,7 @@ export function SkillsScreen() {
         error?: string
       }
       if (!response.ok) {
-        throw new Error(payload.error || 'Failed to fetch skills')
+        throw new Error(payload.error || '技能列表加载失败')
       }
       return payload
     },
@@ -190,7 +198,7 @@ export function SkillsScreen() {
       )
       const payload = (await response.json()) as HubSearchResponse
       if (!response.ok) {
-        throw new Error(payload.error || 'Failed to search skills hub')
+        throw new Error(payload.error || '技能中心搜索失败')
       }
       return payload
     },
@@ -368,7 +376,7 @@ export function SkillsScreen() {
         ok?: boolean
       }
       if (!response.ok) {
-        throw new Error(data.error || 'Action failed')
+        throw new Error(data.error || '操作失败')
       }
 
       if (
@@ -382,7 +390,7 @@ export function SkillsScreen() {
           )
           return
         }
-        throw new Error(data.error || 'Action failed')
+        throw new Error(data.error || '操作失败')
       }
 
       await Promise.all([
@@ -462,14 +470,13 @@ export function SkillsScreen() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1.5">
               <p className="text-xs font-medium uppercase text-primary-500 tabular-nums">
-                Hermes Workspace Marketplace
+                Hermes Workspace 技能市场
               </p>
               <h1 className="text-2xl font-medium text-ink text-balance sm:text-3xl">
-                Skills Browser
+                技能浏览器
               </h1>
               <p className="text-sm text-primary-500 text-pretty sm:text-base">
-                Discover, install, and manage skills across your local workspace
-                and Skills Hub.
+                发现、安装并管理本地工作区和 Skills Hub 中的技能。
               </p>
             </div>
           </div>
@@ -492,9 +499,7 @@ export function SkillsScreen() {
               {tab === 'installed' ? (
                 <select
                   value={category}
-                  onChange={(event) =>
-                    handleCategoryChange(event.target.value)
-                  }
+                  onChange={(event) => handleCategoryChange(event.target.value)}
                   className="h-9 rounded-lg border border-primary-200 bg-primary-100/60 px-3 text-sm text-ink outline-none"
                 >
                   {categories.map((item) => (
@@ -995,11 +1000,10 @@ function SkillsGrid({
     return (
       <div className="rounded-xl border border-dashed border-primary-200 bg-primary-100/40 px-4 py-8 text-center">
         <p className="text-sm font-medium text-primary-700">
-          {emptyState?.title || 'No skills found'}
+          {emptyState?.title || '未找到技能'}
         </p>
         <p className="mt-1 text-xs text-primary-500 text-pretty max-w-sm mx-auto">
-          {emptyState?.description ||
-            'Try adjusting your filters or search term'}
+          {emptyState?.description || '可以调整筛选条件或搜索词'}
         </p>
       </div>
     )

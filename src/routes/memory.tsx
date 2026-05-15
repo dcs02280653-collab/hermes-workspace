@@ -36,8 +36,8 @@ export const Route = createFileRoute('/memory')({
               variant="underline"
               className="w-full justify-start gap-1"
             >
-              <TabsTab value="memory">Memory</TabsTab>
-              <TabsTab value="knowledge">Knowledge</TabsTab>
+              <TabsTab value="memory">记忆</TabsTab>
+              <TabsTab value="knowledge">知识</TabsTab>
             </TabsList>
           </div>
 
@@ -45,14 +45,14 @@ export const Route = createFileRoute('/memory')({
             {tab === 'memory' ? (
               <Suspense
                 fallback={
-                  <RouteLoadingState label="Loading memory browser..." />
+                  <RouteLoadingState label="正在加载记忆浏览器…" />
                 }
               >
                 {memoryAvailable ? (
                   <MemoryBrowserScreen />
                 ) : (
                   <BackendUnavailableState
-                    feature="Memory"
+                    feature="记忆"
                     description={getUnavailableReason('Memory')}
                   />
                 )}
@@ -64,7 +64,7 @@ export const Route = createFileRoute('/memory')({
             {tab === 'knowledge' ? (
               <Suspense
                 fallback={
-                  <RouteLoadingState label="Loading knowledge browser..." />
+                  <RouteLoadingState label="正在加载知识浏览器…" />
                 }
               >
                 <KnowledgeBrowserScreen />

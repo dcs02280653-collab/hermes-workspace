@@ -7,12 +7,12 @@ import { usePageTitle } from '@/hooks/use-page-title'
 import { FileExplorerSidebar } from '@/components/file-explorer'
 import { resolveTheme, useSettings } from '@/hooks/use-settings'
 
-const INITIAL_EDITOR_VALUE = `// Files workspace
-// Use the file tree on the left to browse and manage project files.
-// "Insert as reference" actions appear here for quick context snippets.
+const INITIAL_EDITOR_VALUE = `// 文件工作区
+// 使用左侧文件树浏览和管理项目文件。
+// “作为引用插入”等快捷上下文操作会显示在这里。
 
 function note() {
-  return 'Ready to explore files.'
+  return '可以开始浏览文件了。'
 }
 `
 
@@ -23,18 +23,16 @@ export const Route = createFileRoute('/files')({
     return (
       <div className="flex flex-col items-center justify-center h-full p-6 text-center bg-primary-50">
         <h2 className="text-xl font-semibold text-primary-900 mb-3">
-          Failed to Load Files
+          文件加载失败
         </h2>
         <p className="text-sm text-primary-600 mb-4 max-w-md">
-          {error instanceof Error
-            ? error.message
-            : 'An unexpected error occurred'}
+          {error instanceof Error ? error.message : '发生了未知错误'}
         </p>
         <button
           onClick={() => window.location.reload()}
           className="px-4 py-2 bg-accent-500 text-white rounded-lg hover:bg-accent-600 transition-colors"
         >
-          Reload Page
+          重新加载
         </button>
       </div>
     )
@@ -96,17 +94,17 @@ function FilesRoute() {
                 setFileExplorerCollapsed((prev) => !prev)
               }}
               className="rounded-lg p-1.5 text-primary-600 hover:bg-primary-100 transition-colors"
-              aria-label={fileExplorerCollapsed ? 'Show files' : 'Hide files'}
-              title={fileExplorerCollapsed ? 'Show files' : 'Hide files'}
+              aria-label={fileExplorerCollapsed ? '显示文件' : '隐藏文件'}
+              title={fileExplorerCollapsed ? '显示文件' : '隐藏文件'}
             >
               <HugeiconsIcon icon={Folder01Icon} size={20} strokeWidth={1.5} />
             </button>
             <div>
-              <h1 className="text-base font-medium text-balance md:text-lg">
-                Files
+              <h1 className="text-base font-medium text-balance md:text-lg" >
+                文件
               </h1>
               <p className="hidden text-sm text-primary-600 text-pretty sm:block">
-                Explore your workspace and draft notes in the editor.
+                浏览工作区文件，并在编辑器中整理草稿。
               </p>
             </div>
           </header>
@@ -115,6 +113,7 @@ function FilesRoute() {
               height="100%"
               theme={resolvedTheme === 'dark' ? 'vs-dark' : 'vs-light'}
               language="typescript"
+              loading="正在加载编辑器…"
               value={editorValue}
               onChange={function onEditorChange(value) {
                 setEditorValue(value || '')

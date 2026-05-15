@@ -361,8 +361,8 @@ function SettingsRoute() {
 
         {/* Content area */}
         <div className="flex-1 min-w-0 flex flex-col gap-4">
-          {/* -- Connection ------------------ */}
-          {activeSection === 'connection' && <ConnectionSection />}
+          {/* -- 连接 ------------------ */}
+          {activeSection === 'connection' && <连接Section />}
 
           {/* ── Hermes Agent ──────────────────────────────────── */}
           {activeSection === 'claude' && (
@@ -657,7 +657,7 @@ function _ProfileSection() {
 
   function handleNameChange(value: string) {
     if (value.length > 50) {
-      setNameError('Display name too long (max 50 characters)')
+      setNameError('显示名称过长（最多 50 个字符）')
       return
     }
     setNameError(null)
@@ -671,11 +671,11 @@ function _ProfileSection() {
     event.target.value = ''
     if (!file) return
     if (!file.type.startsWith('image/')) {
-      setProfileError('Unsupported file type.')
+      setProfileError('不支持的文件类型。')
       return
     }
     if (file.size > PROFILE_IMAGE_MAX_FILE_SIZE) {
-      setProfileError('Image too large (max 10MB).')
+      setProfileError('图片过大（最大 10MB）。')
       return
     }
     setProfileError(null)
@@ -685,7 +685,7 @@ function _ProfileSection() {
       const img = await new Promise<HTMLImageElement>((resolve, reject) => {
         const i = new Image()
         i.onload = () => resolve(i)
-        i.onerror = () => reject(new Error('Failed to load image'))
+        i.onerror = () => reject(new Error('图片加载失败'))
         i.src = url
       })
       const max = PROFILE_IMAGE_MAX_DIMENSION
@@ -702,7 +702,7 @@ function _ProfileSection() {
       const outputType = file.type === 'image/png' ? 'image/png' : 'image/jpeg'
       updateChatSettings({ avatarDataUrl: canvas.toDataURL(outputType, 0.82) })
     } catch {
-      setProfileError('Failed to process image.')
+      setProfileError('图片处理失败。')
     } finally {
       setProfileProcessing(false)
     }
@@ -1316,7 +1316,7 @@ function ClaudeConfigSection({
       }
       setTimeout(() => setSaveMessage(null), 3000)
     } catch {
-      setSaveMessage('Failed to save')
+      setSaveMessage('保存失败')
     }
     setSaving(false)
   }
@@ -1732,7 +1732,7 @@ function ClaudeConfigSection({
               void saveConfig({ config: configUpdate })
             }}
           >
-            {saving ? 'Saving...' : 'Save Model'}
+            {saving ? '保存中…' : '保存模型'}
           </Button>
         </div>
       </SettingsSection>
@@ -2869,16 +2869,16 @@ function ClaudeConfigSection({
   )
 }
 
-// ── Connection Section ──────────────────────────────────────────────────
+// ── 连接 Section ──────────────────────────────────────────────────
 
-type ConnectionSettings = {
+type 连接Settings = {
   gateway: string
   dashboard: string
   source: 'override' | 'env' | 'default'
 }
 
-function ConnectionSection() {
-  const [current, setCurrent] = useState<ConnectionSettings | null>(null)
+function 连接Section() {
+  const [current, setCurrent] = useState<连接Settings | null>(null)
   const [gatewayInput, setGatewayInput] = useState('')
   const [dashboardInput, setDashboardInput] = useState('')
   const [saving, setSaving] = useState(false)
@@ -2889,7 +2889,7 @@ function ConnectionSection() {
     try {
       const res = await fetch('/api/connection-settings')
       if (!res.ok) return
-      const data = (await res.json()) as ConnectionSettings
+      const data = (await res.json()) as 连接Settings
       setCurrent(data)
       setGatewayInput(data.gateway)
       setDashboardInput(data.dashboard)
@@ -2915,13 +2915,13 @@ function ConnectionSection() {
           dashboard: dashboardInput.trim(),
         }),
       })
-      const data = (await res.json()) as ConnectionSettings & { error?: string }
+      const data = (await res.json()) as 连接Settings & { error?: string }
       if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`)
       setCurrent(data)
-      setMessage('Saved. Connection updated — no restart needed.')
+      setMessage('Saved. 连接 updated — no restart needed.')
     } catch (err) {
       setIsError(true)
-      setMessage(err instanceof Error ? err.message : 'Failed to save')
+      setMessage(err instanceof Error ? err.message : '保存失败')
     } finally {
       setSaving(false)
       setTimeout(() => setMessage(null), 6000)
@@ -2938,7 +2938,7 @@ function ConnectionSection() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ gateway: '', dashboard: '' }),
       })
-      const data = (await res.json()) as ConnectionSettings
+      const data = (await res.json()) as 连接Settings
       setCurrent(data)
       setGatewayInput(data.gateway)
       setDashboardInput(data.dashboard)
@@ -2955,7 +2955,7 @@ function ConnectionSection() {
   const inputClass =
     'h-9 w-full rounded-lg border border-primary-200 bg-primary-50 px-3 text-sm text-primary-900 font-mono outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary-400'
 
-  const sourceLabel: Record<ConnectionSettings['source'], string> = {
+  const sourceLabel: Record<连接Settings['source'], string> = {
     override: 'Runtime override (saved in workspace-overrides.json)',
     env: 'From HERMES_API_URL / HERMES_DASHBOARD_URL env vars',
     default: 'Defaults — no override set',
@@ -2963,16 +2963,16 @@ function ConnectionSection() {
 
   return (
     <SettingsSection
-      title="Connection"
+      title="连接"
       description="Point the workspace at your Hermes Agent services. Useful for Tailscale, LAN, or remote-server setups (#101)."
       icon={Link01Icon}
     >
       <div className="text-xs text-primary-600">
-        {current ? sourceLabel[current.source] : 'Loading…'}
+        {current ? sourceLabel[current.source] : '正在加载…'}
       </div>
 
       <SettingsRow
-        label="Gateway URL"
+        label="网关 URL"
         description="Core chat + completions + health. Default http://127.0.0.1:8645."
       >
         <input
@@ -3003,7 +3003,7 @@ function ConnectionSection() {
 
       <div className="flex items-center gap-2 pt-2">
         <Button size="sm" onClick={save} disabled={saving}>
-          {saving ? 'Saving…' : 'Save & reprobe'}
+          {saving ? '保存中…' : '保存并重新检测'}
         </Button>
         <Button
           size="sm"
@@ -3011,7 +3011,7 @@ function ConnectionSection() {
           onClick={reset}
           disabled={saving || current?.source === 'default'}
         >
-          Reset to defaults
+          恢复默认值
         </Button>
         {message ? (
           <span

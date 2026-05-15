@@ -88,7 +88,7 @@ function buildReference(pathValue: string) {
 
 async function fetchFileTree(): Promise<Array<FileEntry>> {
   const res = await fetch('/api/files?action=list')
-  if (!res.ok) throw new Error('Failed to load files')
+  if (!res.ok) throw new Error('文件列表加载失败')
   const data = (await res.json()) as { entries?: Array<FileEntry> }
   return Array.isArray(data.entries) ? data.entries : []
 }
@@ -422,7 +422,7 @@ export function FileExplorerSidebar({
       <ScrollAreaRoot className="flex-1 min-h-0">
         <ScrollAreaViewport className="px-1">
           {loading ? (
-            <div className="px-3 py-2 text-xs text-primary-500">Loading…</div>
+            <div className="px-3 py-2 text-xs text-primary-500">正在加载…</div>
           ) : error ? (
             <div className="flex flex-col items-center justify-center gap-3 px-4 py-8 text-center">
               <div className="flex size-10 items-center justify-center rounded-xl border border-primary-200 bg-primary-100/60">
@@ -463,10 +463,10 @@ export function FileExplorerSidebar({
               </div>
               <div>
                 <p className="text-sm font-medium text-primary-800">
-                  Workspace is empty
+                  工作区暂无文件
                 </p>
                 <p className="mt-1 text-xs text-primary-500 text-pretty">
-                  Create files or upload content to get started.
+                  创建文件或上传内容后即可开始。
                 </p>
               </div>
               <div className="flex gap-2">
