@@ -57,7 +57,7 @@ type PromptState = {
   defaultValue?: string
 }
 
-const ROOT_LABEL = 'Workspace'
+const ROOT_LABEL = '工作区'
 
 function isImageFile(fileName: string) {
   const ext = fileName.split('.').pop()?.toLowerCase() || ''
@@ -83,7 +83,7 @@ function getParentPath(pathValue: string) {
 
 function buildReference(pathValue: string) {
   const normalized = normalizePath(pathValue)
-  return `See file: workspace/${normalized}`
+  return `参考文件：workspace/${normalized}`
 }
 
 async function fetchFileTree(): Promise<Array<FileEntry>> {
@@ -214,7 +214,7 @@ export function FileExplorerSidebar({
 
   const handleDelete = useCallback(
     async (entry: FileEntry) => {
-      if (!window.confirm(`Move ${entry.name} to trash?`)) return
+      if (!window.confirm(`确定要删除 ${entry.name} 吗？`)) return
       await fetch('/api/files', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -387,7 +387,7 @@ export function FileExplorerSidebar({
             size="icon-sm"
             variant="ghost"
             onClick={refresh}
-            title="Refresh"
+            title="刷新" aria-label="刷新文件列表"
           >
             <HugeiconsIcon icon={RefreshIcon} size={18} />
           </Button>
@@ -395,7 +395,7 @@ export function FileExplorerSidebar({
             size="icon-sm"
             variant="ghost"
             onClick={() => handleUploadClick('')}
-            title="Upload"
+            title="上传" aria-label="上传文件"
           >
             <HugeiconsIcon icon={Upload01Icon} size={18} />
           </Button>
@@ -403,7 +403,7 @@ export function FileExplorerSidebar({
             size="icon-sm"
             variant="ghost"
             onClick={() => openPrompt({ mode: 'new-file', targetPath: '' })}
-            title="New file"
+            title="新建文件" aria-label="新建文件"
           >
             <HugeiconsIcon icon={PlusSignIcon} size={18} />
           </Button>
@@ -414,7 +414,7 @@ export function FileExplorerSidebar({
         <input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search files"
+          placeholder="搜索文件"
           className="w-full rounded-md border border-primary-200 bg-primary-50 px-2 py-1 text-sm text-primary-900 placeholder:text-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-300"
         />
       </div>
@@ -435,10 +435,10 @@ export function FileExplorerSidebar({
               </div>
               <div>
                 <p className="text-sm font-medium text-primary-800">
-                  No workspace selected
+                  未选择工作区
                 </p>
                 <p className="mt-1 text-xs text-primary-500 text-pretty">
-                  Select a folder to browse and edit files.
+                  选择一个文件夹后即可浏览和编辑文件。
                 </p>
               </div>
               <Button
@@ -448,7 +448,7 @@ export function FileExplorerSidebar({
                 className="mt-1"
               >
                 <HugeiconsIcon icon={RefreshIcon} size={16} />
-                Retry
+                重试
               </Button>
             </div>
           ) : entries.length === 0 ? (
@@ -478,7 +478,7 @@ export function FileExplorerSidebar({
                   }
                 >
                   <HugeiconsIcon icon={PlusSignIcon} size={16} />
-                  New file
+                  新建文件
                 </Button>
                 <Button
                   size="sm"
@@ -486,7 +486,7 @@ export function FileExplorerSidebar({
                   onClick={() => handleUploadClick('')}
                 >
                   <HugeiconsIcon icon={Upload01Icon} size={16} />
-                  Upload
+                  上传
                 </Button>
               </div>
             </div>
@@ -525,7 +525,7 @@ export function FileExplorerSidebar({
               setContextMenu(null)
             }}
           >
-            <HugeiconsIcon icon={Pen01Icon} size={16} /> Rename
+            <HugeiconsIcon icon={Pen01Icon} size={16} /> 重命名
           </button>
           {contextMenu.entry.type === 'folder' ? (
             <>
@@ -536,7 +536,7 @@ export function FileExplorerSidebar({
                   setContextMenu(null)
                 }}
               >
-                <HugeiconsIcon icon={PlusSignIcon} size={16} /> New file
+                <HugeiconsIcon icon={PlusSignIcon} size={16} /> 新建文件
               </button>
               <button
                 className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 hover:bg-primary-100"
@@ -545,7 +545,7 @@ export function FileExplorerSidebar({
                   setContextMenu(null)
                 }}
               >
-                <HugeiconsIcon icon={Folder01Icon} size={16} /> New folder
+                <HugeiconsIcon icon={Folder01Icon} size={16} /> 新建文件夹
               </button>
               <button
                 className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 hover:bg-primary-100"
@@ -554,7 +554,7 @@ export function FileExplorerSidebar({
                   setContextMenu(null)
                 }}
               >
-                <HugeiconsIcon icon={Upload01Icon} size={16} /> Upload
+                <HugeiconsIcon icon={Upload01Icon} size={16} /> 上传
               </button>
             </>
           ) : (
@@ -565,7 +565,7 @@ export function FileExplorerSidebar({
                 setContextMenu(null)
               }}
             >
-              <HugeiconsIcon icon={Download01Icon} size={16} /> Download
+              <HugeiconsIcon icon={Download01Icon} size={16} /> 下载
             </button>
           )}
           <button
@@ -575,7 +575,7 @@ export function FileExplorerSidebar({
               setContextMenu(null)
             }}
           >
-            <HugeiconsIcon icon={Delete01Icon} size={16} /> Delete
+            <HugeiconsIcon icon={Delete01Icon} size={16} /> 删除
           </button>
         </div>
       ) : null}
@@ -590,15 +590,15 @@ export function FileExplorerSidebar({
           <div className="p-5 space-y-3">
             <DialogTitle>
               {promptState?.mode === 'rename'
-                ? 'Rename'
+                ? '重命名'
                 : promptState?.mode === 'new-folder'
-                  ? 'New Folder'
-                  : 'New File'}
+                  ? '新建文件夹'
+                  : '新建文件'}
             </DialogTitle>
             <DialogDescription>
               {promptState?.mode === 'rename'
-                ? 'Enter a new name.'
-                : 'Enter a name to create.'}
+                ? '输入新的名称。'
+                : '输入要创建的名称。'}
             </DialogDescription>
             <input
               value={promptValue}
@@ -607,8 +607,8 @@ export function FileExplorerSidebar({
               autoFocus
             />
             <div className="flex justify-end gap-2 pt-2">
-              <DialogClose render={<Button variant="outline">Cancel</Button>} />
-              <Button onClick={handlePromptSubmit}>Save</Button>
+              <DialogClose render={<Button variant="outline">取消</Button>} />
+              <Button onClick={handlePromptSubmit}>保存</Button>
             </div>
           </div>
         </DialogContent>
@@ -624,7 +624,7 @@ export function FileExplorerSidebar({
         type="button"
         onClick={onToggle}
         className="sr-only"
-        aria-label="Toggle file explorer"
+        aria-label="切换文件面板"
       />
     </aside>
   )

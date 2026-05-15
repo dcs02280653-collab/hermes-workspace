@@ -11,7 +11,7 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   Area,
   AreaChart,
@@ -661,15 +661,17 @@ function SessionRow({
 function WorkbenchHero({
   sessions,
   sessionsUnavailable,
+  onContinueMainline,
   onNewChat,
-  onOpenSwarm,
-  onOpenTasks,
+  onOpenBlocks,
+  onTodayAudit,
 }: {
   sessions: Array<SessionRowData>
   sessionsUnavailable: boolean
+  onContinueMainline: () => void
   onNewChat: () => void
-  onOpenSwarm: () => void
-  onOpenTasks: () => void
+  onOpenBlocks: () => void
+  onTodayAudit: () => void
 }) {
   const activeCount = sessions.filter((session) =>
     /running|active|executing|thinking|pending|queued/i.test(
@@ -706,27 +708,54 @@ function WorkbenchHero({
               从自然语言发起任务，把多智能体执行、任务看板、运行结果和系统健康收拢到一个工作台。
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid gap-2 sm:grid-cols-2" aria-label="今日入口">
+            <button
+              type="button"
+              onClick={onContinueMainline}
+              className="group rounded-2xl border border-[var(--theme-accent-border)] bg-[var(--theme-accent-subtle)] p-3 text-left transition hover:-translate-y-0.5 hover:bg-[color-mix(in_srgb,var(--theme-accent)_18%,var(--theme-card))]"
+            >
+              <span className="text-sm font-semibold text-[var(--theme-text)]">
+                继续上次主线
+              </span>
+              <span className="mt-1 block text-xs leading-5 text-[var(--theme-muted)]">
+                自动带入“托管 + 影响面扫描 + 自审计”
+              </span>
+            </button>
             <button
               type="button"
               onClick={onNewChat}
-              className="inline-flex items-center justify-center rounded-xl bg-[var(--theme-accent)] px-4 py-2.5 text-sm font-semibold text-white shadow-[var(--theme-shadow-2)] transition hover:-translate-y-0.5"
+              className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-card)] p-3 text-left transition hover:-translate-y-0.5 hover:border-[var(--theme-accent-border)]"
             >
-              新建托管任务
+              <span className="text-sm font-semibold text-[var(--theme-text)]">
+                新建托管任务
+              </span>
+              <span className="mt-1 block text-xs leading-5 text-[var(--theme-muted)]">
+                打开空白输入框，直接说你想完成什么
+              </span>
             </button>
             <button
               type="button"
-              onClick={onOpenSwarm}
-              className="inline-flex items-center justify-center rounded-xl border border-[var(--theme-border)] bg-[var(--theme-card)] px-4 py-2.5 text-sm font-semibold text-[var(--theme-text)] transition hover:-translate-y-0.5 hover:border-[var(--theme-accent-border)]"
+              onClick={onOpenBlocks}
+              className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-card)] p-3 text-left transition hover:-translate-y-0.5 hover:border-[var(--theme-accent-border)]"
             >
-              查看多智能体团队
+              <span className="text-sm font-semibold text-[var(--theme-text)]">
+                查看阻塞与任务
+              </span>
+              <span className="mt-1 block text-xs leading-5 text-[var(--theme-muted)]">
+                进入任务看板，优先处理卡点
+              </span>
             </button>
             <button
               type="button"
-              onClick={onOpenTasks}
-              className="inline-flex items-center justify-center rounded-xl border border-[var(--theme-border)] bg-[var(--theme-card)] px-4 py-2.5 text-sm font-semibold text-[var(--theme-text)] transition hover:-translate-y-0.5 hover:border-[var(--theme-accent-border)]"
+              onClick={onTodayAudit}
+              className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-card)] p-3 text-left transition hover:-translate-y-0.5 hover:border-[var(--theme-accent-border)]"
             >
-              打开任务看板
+              <span className="text-sm font-semibold text-[var(--theme-text)]">
+                今日自审计
+              </span>
+              <span className="mt-1 block text-xs leading-5 text-[var(--theme-muted)]">
+                生成检查清单，发现还需改进的地方
+              </span>
             </button>
           </div>
         </div>
@@ -971,6 +1000,34 @@ export function DashboardScreen() {
     return !dt.endsWith('-light')
   })
 
+  const openNewChat = useCallback(
+    (draft?: string) => {
+      if (typeof window !== 'undefined') {
+        const key = 'claude-draft-new'
+        if (draft?.trim()) window.sessionStorage.setItem(key, draft.trim())
+        else window.sessionStorage.removeItem(key)
+      }
+      void navigate({
+        to: '/chat/$sessionKey',
+        params: { sessionKey: 'new' },
+      })
+    },
+    [navigate],
+  )
+
+  const continueMainline = useCallback(() => {
+    openNewChat(
+      '托管，继续当前项目的主线任务。先做影响面扫描，合理切片，完成后自审计并给我结论。',
+    )
+  }, [openNewChat])
+
+  const startTodayAudit = useCallback(() => {
+    openNewChat(
+      '托管，检查今天 Hermes Workspace 还有哪些卡点。先做影响面扫描，只做低风险修复，完成后自审计。',
+    )
+  }, [openNewChat])
+
+
   return (
     <div className="min-h-full">
       {/* Floating mobile nav: hamburger left, theme toggle right */}
@@ -1042,14 +1099,10 @@ export function DashboardScreen() {
         <WorkbenchHero
           sessions={sessionRows}
           sessionsUnavailable={sessionsQuery.isError || sessionsUnavailable}
-          onNewChat={() =>
-            navigate({
-              to: '/chat/$sessionKey',
-              params: { sessionKey: 'new' },
-            })
-          }
-          onOpenSwarm={() => navigate({ to: '/swarm' })}
-          onOpenTasks={() => navigate({ to: '/tasks' })}
+          onContinueMainline={continueMainline}
+          onNewChat={() => openNewChat()}
+          onOpenBlocks={() => navigate({ to: '/tasks' })}
+          onTodayAudit={startTodayAudit}
         />
         {/* ── Header: brand lockup left, action cluster right.
            Iteration 010: dropped redundant "Dashboard" eyebrow (the
@@ -1108,12 +1161,7 @@ export function DashboardScreen() {
           <div className="flex w-full flex-wrap items-center justify-end gap-2 lg:max-w-xl">
             <button
               type="button"
-              onClick={() =>
-                navigate({
-                  to: '/chat/$sessionKey',
-                  params: { sessionKey: 'new' },
-                })
-              }
+              onClick={() => openNewChat()}
               className="group relative inline-flex items-center gap-2 overflow-hidden rounded-lg px-3.5 py-2 text-sm font-semibold uppercase tracking-[0.05em] transition-all hover:scale-[1.02] active:scale-[0.99]"
               style={{
                 background: `linear-gradient(135deg, ${palette.accent}, ${palette.accentSecondary})`,
