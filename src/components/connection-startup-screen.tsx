@@ -84,7 +84,6 @@ export function ConnectionStartupScreen({ onConnected }: Props) {
   useEffect(() => {
     isDone.current = false
     let pollTimer: ReturnType<typeof setTimeout> | null = null
-    let autoStartTimer: ReturnType<typeof setTimeout> | null = null
     let autoStartFired = false
 
     const failureTimer = setTimeout(() => {
@@ -121,7 +120,7 @@ export function ConnectionStartupScreen({ onConnected }: Props) {
         // silent: manual auto-start button stays available
       }
     }
-    autoStartTimer = setTimeout(() => {
+    const autoStartTimer = setTimeout(() => {
       void fireSilentAutoStart()
     }, AUTO_START_DELAY_MS)
 
@@ -131,7 +130,7 @@ export function ConnectionStartupScreen({ onConnected }: Props) {
         if (isDone.current) return
         isDone.current = true
         clearTimeout(failureTimer)
-        if (autoStartTimer) clearTimeout(autoStartTimer)
+        clearTimeout(autoStartTimer)
         if (pollTimer) clearTimeout(pollTimer)
         onConnectedRef.current(status)
       } catch {
@@ -145,10 +144,9 @@ export function ConnectionStartupScreen({ onConnected }: Props) {
     return () => {
       isDone.current = true
       if (pollTimer) clearTimeout(pollTimer)
-      if (autoStartTimer) clearTimeout(autoStartTimer)
+      clearTimeout(autoStartTimer)
       clearTimeout(failureTimer)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
