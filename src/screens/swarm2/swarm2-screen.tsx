@@ -2419,7 +2419,7 @@ function WeChatXCoordinatorMap({
           </p>
         </div>
         <a
-          href="/docs/agent-architecture/wechatx-thin-coordinator.md"
+          href="/docs/agent-architecture/wechatx-thin-coordinator.html"
           className="rounded-full border border-[var(--theme-border)] bg-[var(--theme-card)] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--theme-muted)] shadow-sm transition-colors hover:border-[var(--theme-border2)] hover:text-primary-900"
         >
           查看决策文档
