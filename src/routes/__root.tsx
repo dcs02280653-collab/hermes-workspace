@@ -407,9 +407,10 @@ const { settings } = useSettings()
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="zh-CN" className="notranslate" translate="no" suppressHydrationWarning>
       <head>
         <meta httpEquiv="Content-Security-Policy" content={APP_CSP} />
+        <meta name="google" content="notranslate" />
         <script
           dangerouslySetInnerHTML={{
             __html: wrapInlineScript(`
@@ -434,7 +435,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           }}
         />
       </head>
-      <body>
+      <body className="notranslate" translate="no">
         <script
           dangerouslySetInnerHTML={{
             __html: wrapInlineScript(`

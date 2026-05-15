@@ -37,7 +37,7 @@ import { SessionDeleteDialog } from './sidebar/session-delete-dialog'
 import { SidebarSessions } from './sidebar/sidebar-sessions'
 import type { ChatOpenSettingsDetail } from '../chat-events'
 import type { SessionMeta } from '../types'
-import { t } from '@/lib/i18n'
+import { getLocale, t } from '@/lib/i18n'
 import { SettingsDialog } from '@/components/settings-dialog'
 import {
   TooltipContent,
@@ -385,6 +385,19 @@ function SectionLabel({
     </span>
   )
 
+  const locale = getLocale()
+  const toggleLabel = expanded
+    ? locale === 'zh'
+      ? `折叠${label}`
+      : locale === 'zh-TW'
+        ? `摺疊${label}`
+        : `Collapse ${label}`
+    : locale === 'zh'
+      ? `展开${label}`
+      : locale === 'zh-TW'
+        ? `展開${label}`
+        : `Expand ${label}`
+
   if (collapsible) {
     return (
       <motion.div
@@ -406,7 +419,7 @@ function SectionLabel({
           type="button"
           onClick={onToggle}
           className="ml-auto p-0.5 rounded hover:bg-primary-200 dark:hover:bg-primary-800 transition-colors"
-          aria-label={expanded ? `Collapse ${label}` : `Expand ${label}`}
+          aria-label={toggleLabel}
         >
           <HugeiconsIcon
             icon={ArrowDown01Icon}
