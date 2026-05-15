@@ -246,7 +246,7 @@ function WorkspaceThemePicker() {
               <span className="text-xs font-semibold">{t.label}</span>
               {isActive && (
                 <span className="ml-auto text-[9px] font-bold uppercase tracking-wide text-[var(--theme-accent)]">
-                  Active
+                  当前
                 </span>
               )}
             </div>
@@ -313,7 +313,7 @@ function SettingsRow({ label, description, children }: RowProps) {
 type SettingsSectionId = SettingsNavId
 
 function SettingsRoute() {
-  usePageTitle('Settings')
+  usePageTitle('设置')
   const { settings, updateSettings } = useSettings()
 
   // Phase 4.2: Fetch models for preferred model dropdowns
@@ -362,7 +362,7 @@ function SettingsRoute() {
         {/* Content area */}
         <div className="flex-1 min-w-0 flex flex-col gap-4">
           {/* -- 连接 ------------------ */}
-          {activeSection === 'connection' && <连接Section />}
+          {activeSection === 'connection' && <ConnectionSection />}
 
           {/* ── Hermes Agent ──────────────────────────────────── */}
           {activeSection === 'claude' && (
@@ -385,18 +385,17 @@ function SettingsRoute() {
           {activeSection === 'appearance' && (
             <>
               <SettingsSection
-                title="Appearance"
-                description="Choose a workspace theme and accent color."
+                title="外观"
+                description="选择工作区主题和强调色。"
                 icon={PaintBoardIcon}
               >
                 <div className="space-y-2">
                   <div>
                     <p className="text-sm font-medium text-primary-900">
-                      Theme
+                      主题
                     </p>
                     <p className="text-xs text-primary-600 text-pretty">
-                      Choose the workspace palette. Light and dark variants are
-                      both available.
+                      选择工作区配色；浅色和深色版本都可用。
                     </p>
                   </div>
                   <WorkspaceThemePicker />
@@ -411,13 +410,13 @@ function SettingsRoute() {
           {/* ── Editor ──────────────────────────────────────────── */}
           {activeSection === ('editor' as SettingsSectionId) && (
             <SettingsSection
-              title="Editor"
-              description="Configure Monaco defaults for the files workspace."
+              title="编辑器"
+              description="配置文件工作区中的 Monaco 编辑器默认值。"
               icon={SourceCodeSquareIcon}
             >
               <SettingsRow
-                label="Font size"
-                description="Adjust editor font size between 12 and 20."
+                label="字体大小"
+                description="在 12 到 20 之间调整编辑器字号。"
               >
                 <div className="flex w-full items-center gap-2 md:max-w-xs">
                   <input
@@ -429,7 +428,7 @@ function SettingsRoute() {
                       updateSettings({ editorFontSize: Number(e.target.value) })
                     }
                     className="w-full accent-primary-900 dark:accent-primary-400"
-                    aria-label={`Editor font size: ${settings.editorFontSize} pixels`}
+                    aria-label={`编辑器字号：${settings.editorFontSize} 像素`}
                     aria-valuemin={12}
                     aria-valuemax={20}
                     aria-valuenow={settings.editorFontSize}
@@ -440,27 +439,27 @@ function SettingsRoute() {
                 </div>
               </SettingsRow>
               <SettingsRow
-                label="Word wrap"
-                description="Wrap long lines in the editor by default."
+                label="自动换行"
+                description="默认在编辑器中折行显示长行。"
               >
                 <Switch
                   checked={settings.editorWordWrap}
                   onCheckedChange={(checked) =>
                     updateSettings({ editorWordWrap: checked })
                   }
-                  aria-label="Word wrap"
+                  aria-label="自动换行"
                 />
               </SettingsRow>
               <SettingsRow
-                label="Minimap"
-                description="Show minimap preview in Monaco editor."
+                label="代码小地图"
+                description="在 Monaco 编辑器中显示小地图预览。"
               >
                 <Switch
                   checked={settings.editorMinimap}
                   onCheckedChange={(checked) =>
                     updateSettings({ editorMinimap: checked })
                   }
-                  aria-label="Show minimap"
+                  aria-label="显示代码小地图"
                 />
               </SettingsRow>
             </SettingsSection>
@@ -469,13 +468,13 @@ function SettingsRoute() {
           {/* ── Notifications ───────────────────────────────────── */}
           {activeSection === ('language' as SettingsSectionId) && (
             <SettingsSection
-              title="Language"
-              description="Choose the display language for the workspace UI."
+              title="语言"
+              description="选择工作区界面的显示语言。"
               icon={Settings02Icon}
             >
               <SettingsRow
-                label="Interface Language"
-                description="Translates navigation, labels, and buttons. Content from the agent remains in the agent's language."
+                label="界面语言"
+                description="翻译导航、标签和按钮；Agent 输出内容仍保持原语言。"
               >
                 <select
                   value={getLocale()}
@@ -500,25 +499,25 @@ function SettingsRoute() {
           {activeSection === 'notifications' && (
             <>
               <SettingsSection
-                title="Notifications"
-                description="Control alert delivery and usage warning threshold."
+                title="通知"
+                description="控制提醒发送和用量预警阈值。"
                 icon={Notification03Icon}
               >
                 <SettingsRow
-                  label="Enable alerts"
-                  description="Show usage and system alert notifications."
+                  label="启用提醒"
+                  description="显示用量和系统提醒通知。"
                 >
                   <Switch
                     checked={settings.notificationsEnabled}
                     onCheckedChange={(checked) =>
                       updateSettings({ notificationsEnabled: checked })
                     }
-                    aria-label="Enable alerts"
+                    aria-label="启用提醒"
                   />
                 </SettingsRow>
                 <SettingsRow
-                  label="Usage threshold"
-                  description="Set usage warning trigger between 50% and 100%."
+                  label="用量阈值"
+                  description="设置 50% 到 100% 之间的用量预警触发点。"
                 >
                   <div className="flex w-full items-center gap-2 md:max-w-xs">
                     <input
@@ -533,7 +532,7 @@ function SettingsRoute() {
                       }
                       className="w-full accent-primary-900 dark:accent-primary-400 disabled:opacity-50 disabled:cursor-not-allowed"
                       disabled={!settings.notificationsEnabled}
-                      aria-label={`Usage threshold: ${settings.usageThreshold} percent`}
+                      aria-label={`用量阈值：${settings.usageThreshold}%`}
                       aria-valuemin={50}
                       aria-valuemax={100}
                       aria-valuenow={settings.usageThreshold}
@@ -546,25 +545,25 @@ function SettingsRoute() {
               </SettingsSection>
 
               <SettingsSection
-                title="Smart Suggestions"
-                description="Get proactive model suggestions to optimize cost and quality."
+                title="智能建议"
+                description="获取主动模型建议，平衡成本和质量。"
                 icon={Settings02Icon}
               >
                 <SettingsRow
-                  label="Enable smart suggestions"
-                  description="Suggest cheaper models for simple tasks or better models for complex work."
+                  label="启用智能建议"
+                  description="简单任务建议更便宜的模型，复杂任务建议更强的模型。"
                 >
                   <Switch
                     checked={settings.smartSuggestionsEnabled}
                     onCheckedChange={(checked) =>
                       updateSettings({ smartSuggestionsEnabled: checked })
                     }
-                    aria-label="Enable smart suggestions"
+                    aria-label="启用智能建议"
                   />
                 </SettingsRow>
                 <SettingsRow
-                  label="Preferred budget model"
-                  description="Default model for cheaper suggestions (leave empty for auto-detect)."
+                  label="偏好的省钱模型"
+                  description="用于省钱建议的默认模型；留空则自动检测。"
                 >
                   <select
                     value={settings.preferredBudgetModel}
@@ -572,11 +571,11 @@ function SettingsRoute() {
                       updateSettings({ preferredBudgetModel: e.target.value })
                     }
                     className="h-9 w-full rounded-lg border border-primary-200 dark:border-gray-600 bg-primary-50 dark:bg-gray-800 px-3 text-sm text-primary-900 dark:text-gray-100 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary-400 dark:focus-visible:ring-primary-500 md:max-w-xs"
-                    aria-label="Preferred budget model"
+                    aria-label="偏好的省钱模型"
                   >
-                    <option value="">Auto-detect</option>
+                    <option value="">自动检测</option>
                     {modelsError && (
-                      <option disabled>Failed to load models</option>
+                      <option disabled>模型加载失败</option>
                     )}
                     {availableModels.map((model) => (
                       <option key={model.id} value={model.id}>
@@ -586,8 +585,8 @@ function SettingsRoute() {
                   </select>
                 </SettingsRow>
                 <SettingsRow
-                  label="Preferred premium model"
-                  description="Default model for upgrade suggestions (leave empty for auto-detect)."
+                  label="偏好的高性能模型"
+                  description="用于升级建议的默认模型；留空则自动检测。"
                 >
                   <select
                     value={settings.preferredPremiumModel}
@@ -595,11 +594,11 @@ function SettingsRoute() {
                       updateSettings({ preferredPremiumModel: e.target.value })
                     }
                     className="h-9 w-full rounded-lg border border-primary-200 dark:border-gray-600 bg-primary-50 dark:bg-gray-800 px-3 text-sm text-primary-900 dark:text-gray-100 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary-400 dark:focus-visible:ring-primary-500 md:max-w-xs"
-                    aria-label="Preferred premium model"
+                    aria-label="偏好的高性能模型"
                   >
-                    <option value="">Auto-detect</option>
+                    <option value="">自动检测</option>
                     {modelsError && (
-                      <option disabled>Failed to load models</option>
+                      <option disabled>模型加载失败</option>
                     )}
                     {availableModels.map((model) => (
                       <option key={model.id} value={model.id}>
@@ -609,15 +608,15 @@ function SettingsRoute() {
                   </select>
                 </SettingsRow>
                 <SettingsRow
-                  label="Only suggest cheaper models"
-                  description="Never suggest upgrades, only suggest cheaper alternatives."
+                  label="只建议更便宜的模型"
+                  description="不建议升级，只推荐更便宜的替代模型。"
                 >
                   <Switch
                     checked={settings.onlySuggestCheaper}
                     onCheckedChange={(checked) =>
                       updateSettings({ onlySuggestCheaper: checked })
                     }
-                    aria-label="Only suggest cheaper models"
+                    aria-label="只建议更便宜的模型"
                   />
                 </SettingsRow>
               </SettingsSection>
@@ -632,7 +631,7 @@ function SettingsRoute() {
                 strokeWidth={1.5}
               />
               <span className="text-pretty">
-                Changes are saved automatically to local storage.
+                改动会自动保存到本地存储。
               </span>
             </div>
           </footer>
@@ -957,8 +956,8 @@ function _LoaderStyleSection() {
 
   return (
     <SettingsSection
-      title="Loading Animation"
-      description="Choose the animation while the assistant is streaming."
+      title="加载动画"
+      description="选择助手流式输出时显示的动画。"
       icon={Settings02Icon}
     >
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -1351,7 +1350,7 @@ function ClaudeConfigSection({
     return (
       <SettingsSection
         title="Hermes Agent"
-        description="Loading configuration..."
+        description="正在加载配置…"
         icon={Settings02Icon}
       >
         <div
@@ -1612,7 +1611,7 @@ function ClaudeConfigSection({
                   setModelInput(e.target.value)
                 }
                 placeholder={
-                  loadingModels ? 'Loading models...' : 'e.g. qwen3.5:35b'
+                  loadingModels ? '正在加载模型…' : '例如 qwen3.5:35b'
                 }
                 className="flex-1 font-mono"
               />
@@ -2003,7 +2002,7 @@ function ClaudeConfigSection({
           <div className="flex flex-col gap-2 border-b border-primary-200 px-3 py-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-primary-700">
               <span className="font-medium text-primary-900">
-                Saved &amp; detected endpoints
+                已保存和检测到的端点
               </span>
               <span className="text-primary-600">
                 {' '}
@@ -2106,7 +2105,7 @@ function ClaudeConfigSection({
               {extraPrimaryNotInList ? (
                 <tr className="border-b border-primary-100 bg-amber-50/50">
                   <td className="px-3 py-2 align-top text-xs text-amber-900">
-                    Active (not in list)
+                    当前（不在列表中）
                   </td>
                   <td className="max-w-[160px] px-3 py-2 align-top text-xs text-primary-800 break-words">
                     {suggestCustomProviderTitle(
@@ -2222,10 +2221,10 @@ function ClaudeConfigSection({
           label="Manifest: CUSTOM_API_KEY"
           description={
             customApiKeyConfigured
-              ? '✅ Saved in ~/.hermes/.env for the manifest OpenAI provider.'
+              ? '✅ 已保存到 ~/.hermes/.env，供 manifest OpenAI 服务商使用。'
               : customEndpointConfigured
-                ? '○ Not set — optional when your endpoint is local or needs no env key.'
-                : '○ Optional. Leave blank if you do not use providers.manifest + CUSTOM_API_KEY.'
+                ? '○ 未设置；如果端点是本地或不需要环境变量 Key，可保持为空。'
+                : '○ 可选。如果不使用 providers.manifest + CUSTOM_API_KEY，请留空。'
           }
         >
           <div className="flex w-full max-w-sm flex-col gap-1">
@@ -2380,7 +2379,7 @@ function ClaudeConfigSection({
                         setEditingCustomBaseUrl(true)
                       }}
                     >
-                      {manifestBaseUrlOnly ? 'Edit' : 'Add'}
+                      {manifestBaseUrlOnly ? '编辑' : '添加'}
                     </Button>
                   </div>
                 )}
@@ -2407,8 +2406,8 @@ function ClaudeConfigSection({
           </span>
         </SettingsRow>
         <SettingsRow
-          label="Active provider"
-          description="Current inference provider."
+          label="当前服务商"
+          description="当前用于推理的服务商。"
         >
           <span
             className="text-sm font-medium"
@@ -2869,16 +2868,16 @@ function ClaudeConfigSection({
   )
 }
 
-// ── 连接 Section ──────────────────────────────────────────────────
+// ── Connection Section ──────────────────────────────────────────────────
 
-type 连接Settings = {
+type ConnectionSettings = {
   gateway: string
   dashboard: string
   source: 'override' | 'env' | 'default'
 }
 
-function 连接Section() {
-  const [current, setCurrent] = useState<连接Settings | null>(null)
+function ConnectionSection() {
+  const [current, setCurrent] = useState<ConnectionSettings | null>(null)
   const [gatewayInput, setGatewayInput] = useState('')
   const [dashboardInput, setDashboardInput] = useState('')
   const [saving, setSaving] = useState(false)
@@ -2889,7 +2888,7 @@ function 连接Section() {
     try {
       const res = await fetch('/api/connection-settings')
       if (!res.ok) return
-      const data = (await res.json()) as 连接Settings
+      const data = (await res.json()) as ConnectionSettings
       setCurrent(data)
       setGatewayInput(data.gateway)
       setDashboardInput(data.dashboard)
@@ -2915,10 +2914,10 @@ function 连接Section() {
           dashboard: dashboardInput.trim(),
         }),
       })
-      const data = (await res.json()) as 连接Settings & { error?: string }
+      const data = (await res.json()) as ConnectionSettings & { error?: string }
       if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`)
       setCurrent(data)
-      setMessage('Saved. 连接 updated — no restart needed.')
+      setMessage('已保存。连接设置已更新，无需重启。')
     } catch (err) {
       setIsError(true)
       setMessage(err instanceof Error ? err.message : '保存失败')
@@ -2938,7 +2937,7 @@ function 连接Section() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ gateway: '', dashboard: '' }),
       })
-      const data = (await res.json()) as 连接Settings
+      const data = (await res.json()) as ConnectionSettings
       setCurrent(data)
       setGatewayInput(data.gateway)
       setDashboardInput(data.dashboard)
@@ -2955,7 +2954,7 @@ function 连接Section() {
   const inputClass =
     'h-9 w-full rounded-lg border border-primary-200 bg-primary-50 px-3 text-sm text-primary-900 font-mono outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary-400'
 
-  const sourceLabel: Record<连接Settings['source'], string> = {
+  const sourceLabel: Record<ConnectionSettings['source'], string> = {
     override: 'Runtime override (saved in workspace-overrides.json)',
     env: 'From HERMES_API_URL / HERMES_DASHBOARD_URL env vars',
     default: 'Defaults — no override set',

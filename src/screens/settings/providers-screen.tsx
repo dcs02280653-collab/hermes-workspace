@@ -237,15 +237,15 @@ async function fetchModels(): Promise<{
 }
 
 const TAB_ORDER: Array<{ id: SettingsTabId; label: string }> = [
-  { id: 'providers', label: 'Providers' },
-  { id: 'models', label: 'Models' },
-  { id: 'agents', label: 'AI & Agents' },
-  { id: 'session', label: 'Session' },
-  { id: 'memory', label: 'Memory' },
+  { id: 'providers', label: '服务商' },
+  { id: 'models', label: '模型' },
+  { id: 'agents', label: 'AI 与 Agent' },
+  { id: 'session', label: '会话' },
+  { id: 'memory', label: '记忆' },
 ]
 
 const MEMORY_PROVIDER_OPTIONS: Array<SelectOption> = [
-  { label: 'Local', value: 'local' },
+  { label: '本地', value: 'local' },
   { label: 'OpenAI', value: 'openai' },
   { label: 'Gemini', value: 'gemini' },
   { label: 'Voyage', value: 'voyage' },
@@ -254,7 +254,7 @@ const MEMORY_PROVIDER_OPTIONS: Array<SelectOption> = [
 ]
 
 const MEMORY_FALLBACK_OPTIONS: Array<SelectOption> = [
-  { label: 'None', value: 'none' },
+  { label: '不启用', value: 'none' },
   ...MEMORY_PROVIDER_OPTIONS,
 ]
 
@@ -263,9 +263,9 @@ const SETTINGS: Array<SettingDefinition> = [
     id: 'primary-model',
     tab: 'models',
     path: 'model.default',
-    label: 'Default model',
+    label: '默认模型',
     description:
-      'Backend default model used when a chat does not select a per-session override.',
+      '当会话没有单独指定模型时，后端默认使用这个模型。',
     kind: 'text',
     placeholder: 'provider/model',
   },
@@ -273,9 +273,9 @@ const SETTINGS: Array<SettingDefinition> = [
     id: 'fallback-chain',
     tab: 'models',
     path: 'agents.defaults.model.fallbacks',
-    label: 'Fallback chain',
+    label: '备用模型链',
     description:
-      'Ordered fallback models. Use one per line or separate with commas.',
+      '按顺序填写备用模型；每行一个，或用逗号分隔。',
     kind: 'multiline',
     rows: 3,
     placeholder: 'anthropic-oauth/claude-sonnet-4-6',
@@ -286,9 +286,9 @@ const SETTINGS: Array<SettingDefinition> = [
     id: 'context-tokens-models',
     tab: 'models',
     path: 'agents.defaults.contextTokens',
-    label: 'Context tokens',
+    label: '上下文 token',
     description:
-      'Default token budget applied to agents when no narrower override is present.',
+      '未设置更细粒度覆盖时，Agent 默认使用的上下文预算。',
     kind: 'number',
     min: 1,
     step: 1000,
@@ -300,9 +300,9 @@ const SETTINGS: Array<SettingDefinition> = [
     id: 'context-tokens-session',
     tab: 'session',
     path: 'agents.defaults.contextTokens',
-    label: 'Session context tokens',
+    label: '会话上下文 token',
     description:
-      'Same agent default context budget surfaced here for session setup workflows.',
+      '会话设置流程中展示的同一份 Agent 默认上下文预算。',
     kind: 'number',
     min: 1,
     step: 1000,
@@ -311,8 +311,8 @@ const SETTINGS: Array<SettingDefinition> = [
     id: 'memory-provider',
     tab: 'memory',
     path: 'agents.defaults.memorySearch.provider',
-    label: 'Memory search provider',
-    description: 'Embedding provider used for memory lookup and consolidation.',
+    label: '记忆搜索服务商',
+    description: '用于记忆检索和整理的向量服务商。',
     kind: 'select',
     options: MEMORY_PROVIDER_OPTIONS,
   },
@@ -320,9 +320,9 @@ const SETTINGS: Array<SettingDefinition> = [
     id: 'memory-fallback',
     tab: 'memory',
     path: 'agents.defaults.memorySearch.fallback',
-    label: 'Memory fallback provider',
+    label: '记忆备用服务商',
     description:
-      'Fallback provider when the primary memory search provider is unavailable.',
+      '主记忆搜索服务商不可用时使用的备用服务商。',
     kind: 'select',
     options: MEMORY_FALLBACK_OPTIONS,
   },
@@ -330,24 +330,24 @@ const SETTINGS: Array<SettingDefinition> = [
     id: 'memory-sync-on-session-start',
     tab: 'memory',
     path: 'agents.defaults.memorySearch.sync.onSessionStart',
-    label: 'Sync on session start',
-    description: 'Refresh indexed memory paths when a new session starts.',
+    label: '会话开始时同步',
+    description: '新会话开始时刷新已索引的记忆路径。',
     kind: 'boolean',
   },
   {
     id: 'memory-sync-on-search',
     tab: 'memory',
     path: 'agents.defaults.memorySearch.sync.onSearch',
-    label: 'Sync on search',
-    description: 'Run a sync before memory search queries.',
+    label: '搜索前同步',
+    description: '执行记忆搜索前先同步一次。',
     kind: 'boolean',
   },
   {
     id: 'memory-sync-interval',
     tab: 'memory',
     path: 'agents.defaults.memorySearch.sync.intervalMinutes',
-    label: 'Consolidation interval',
-    description: 'Background memory consolidation cadence, in minutes.',
+    label: '整理间隔',
+    description: '后台记忆整理的间隔，单位为分钟。',
     kind: 'number',
     min: 0,
     step: 5,
@@ -411,7 +411,7 @@ function buildProviderSummaries(payload: {
       name: getProviderDisplayName(providerId),
       description:
         metadata?.description ||
-        'Configured provider in your local Hermes setup.',
+        '已在本地 Hermes 配置中设置的服务商。',
       modelCount,
       status: modelCount > 0 ? 'active' : 'configured',
     })
@@ -459,7 +459,7 @@ function getDraftValue(
   config: ClaudeConfig | undefined,
   draftValues: Record<string, string>,
 ): string {
-  if (draftValues[setting.id] !== undefined) return draftValues[setting.id]
+  if (Object.hasOwn(draftValues, setting.id)) return draftValues[setting.id] ?? ''
   if (!setting.path) return ''
   const rawValue = readPath(config, setting.path)
   if (setting.formatter) return setting.formatter(rawValue)
@@ -541,7 +541,7 @@ function ProviderStatusBadge({ status }: { status: ProviderStatus }) {
   return (
     <span className="inline-flex items-center gap-1 rounded-full border border-primary-300 bg-white px-2 py-0.5 text-xs font-medium text-primary-700">
       <HugeiconsIcon icon={CheckmarkCircle02Icon} size={20} strokeWidth={1.5} />
-      {status === 'active' ? 'Active' : 'Configured'}
+      {status === 'active' ? '可用' : '已配置'}
     </span>
   )
 }
@@ -579,7 +579,7 @@ function SettingCard(props: {
     if (setting.kind === 'number') {
       nextValue = parseNumberValue(rawValue)
       if (nextValue === null) {
-        toast(`Enter a valid number for ${setting.label}`, { type: 'error' })
+        toast(`请为 ${setting.label} 输入有效数字`, { type: 'error' })
         return
       }
     } else if (setting.kind === 'multiline' || setting.kind === 'text') {
@@ -668,7 +668,7 @@ function SettingCard(props: {
                 })
               }}
             >
-              <option value="">Select…</option>
+              <option value="">请选择…</option>
               {(setting.options ?? []).map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
@@ -1077,7 +1077,7 @@ function ActiveModelCard({
         queryClient.invalidateQueries({ queryKey: ['claude', 'config'] }),
         queryClient.invalidateQueries({ queryKey: ['claude-config'] }),
       ])
-      toast('Model config saved — takes effect on next message', {
+      toast('模型配置已保存，将在下一条消息生效', {
         type: 'success',
       })
     },
@@ -1100,11 +1100,10 @@ function ActiveModelCard({
       <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div className="space-y-1">
           <h3 className="text-base font-medium text-primary-900">
-            Model Configuration
+            模型配置
           </h3>
           <p className="text-sm text-primary-600">
-            Update the primary model, optional fallback, and stream timeout
-            settings saved in the active profile configuration.
+            更新当前配置中保存的主模型、可选备用模型和流式超时设置。
           </p>
         </div>
         <Button
@@ -1112,23 +1111,23 @@ function ActiveModelCard({
           onClick={() => void saveMutation.mutateAsync()}
           disabled={configQuery.isPending || saveMutation.isPending}
         >
-          {saveMutation.isPending ? '保存中…' : 'Save'}
+          {saveMutation.isPending ? '保存中…' : '保存'}
         </Button>
       </div>
 
       {configQuery.isPending ? (
         <p className="mt-4 text-sm text-primary-500">
-          Loading configuration...
+          正在加载配置…
         </p>
       ) : configQuery.error ? (
         <p className="mt-4 text-sm text-red-500">
-          Could not load config — is Hermes Agent running?
+          配置加载失败，请确认 Hermes Agent 正在运行。
         </p>
       ) : (
         <div className="mt-5 space-y-4">
           <ModelConfigSection
-            title="Primary Model"
-            description="Default provider, model, and base URL used for new Hermes Agent requests."
+            title="主模型"
+            description="新 Hermes Agent 请求默认使用的服务商、模型和 Base URL。"
             value={primaryConfig}
             onChange={setPrimaryConfig}
             modelOptions={modelOptions}
@@ -1140,11 +1139,10 @@ function ActiveModelCard({
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
               <div className="space-y-1">
                 <h3 className="text-sm font-semibold text-primary-900">
-                  Fallback Model
+                  备用模型
                 </h3>
                 <p className="text-sm text-primary-600">
-                  Optional secondary model Hermes Agent can use if the primary
-                  path fails.
+                  当主路径失败时，Hermes Agent 可使用的可选备用模型。
                 </p>
               </div>
               <Button
@@ -1156,15 +1154,15 @@ function ActiveModelCard({
                   setShowFallback((current) => !current)
                 }}
               >
-                {showFallback ? 'Hide Fallback' : 'Show Fallback'}
+                {showFallback ? '隐藏备用模型' : '显示备用模型'}
               </Button>
             </div>
 
             {showFallback ? (
               <div className="mt-4">
                 <ModelConfigSection
-                  title="Fallback Settings"
-                  description="Keep these fields empty if you do not want a fallback model configured."
+                  title="备用模型设置"
+                  description="如果不需要备用模型，请保持这些字段为空。"
                   value={fallbackConfig}
                   onChange={setFallbackConfig}
                   modelOptions={modelOptions}
@@ -1177,18 +1175,17 @@ function ActiveModelCard({
           <section className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-card)] p-4 shadow-sm">
             <div className="space-y-1">
               <h3 className="text-sm font-semibold text-primary-900">
-                Performance
+                性能设置
               </h3>
               <p className="text-sm text-primary-600">
-                Increase these timeouts for slower local models or larger
-                prompts that stream output more gradually.
+                本地慢模型或大提示词输出较慢时，可以适当提高这些超时时间。
               </p>
             </div>
 
             <div className="mt-4 grid gap-4 md:grid-cols-2">
               <label className="space-y-1.5">
                 <span className="text-xs font-medium uppercase tracking-[0.12em] text-primary-600">
-                  Stream Stale Timeout
+                  流式停滞超时
                 </span>
                 <Input
                   type="number"
@@ -1202,12 +1199,12 @@ function ActiveModelCard({
                     }))
                   }}
                 />
-                <p className="text-xs text-primary-500">Default: 90s</p>
+                <p className="text-xs text-primary-500">默认：90 秒</p>
               </label>
 
               <label className="space-y-1.5">
                 <span className="text-xs font-medium uppercase tracking-[0.12em] text-primary-600">
-                  Stream Read Timeout
+                  流式读取超时
                 </span>
                 <Input
                   type="number"
@@ -1221,13 +1218,12 @@ function ActiveModelCard({
                     }))
                   }}
                 />
-                <p className="text-xs text-primary-500">Default: 60s</p>
+                <p className="text-xs text-primary-500">默认：60 秒</p>
               </label>
             </div>
 
             <p className="mt-4 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-card2)] px-3 py-2 text-sm text-primary-600">
-              Slow local runners such as Ollama and `llama-server` often need
-              more headroom before Hermes Agent decides a stream has stalled.
+              Ollama、`llama-server` 等本地运行器通常需要更长等待时间，避免 Hermes Agent 过早判断流式输出停滞。
             </p>
           </section>
         </div>
@@ -1266,16 +1262,15 @@ function ProviderManagementSection(props: {
       <header className="flex flex-col gap-4 rounded-xl border border-primary-200 bg-primary-50/80 px-5 py-4 shadow-sm md:flex-row md:items-center md:justify-between">
         <div className="space-y-1.5">
           <h2 className="text-base font-semibold text-primary-900">
-            Provider Setup
+            服务商设置
           </h2>
           <p className="text-sm text-primary-600">
-            View configured providers and walk through safe setup instructions
-            for new providers.
+            查看已配置服务商，并按安全步骤添加新的服务商。
           </p>
         </div>
         <Button size="sm" onClick={onAddProvider}>
           <HugeiconsIcon icon={Add01Icon} size={20} strokeWidth={1.5} />
-          Add Provider
+          添加服务商
         </Button>
       </header>
 
@@ -1283,11 +1278,10 @@ function ProviderManagementSection(props: {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-base font-medium text-primary-900">
-              Configured Providers
+              已配置服务商
             </h3>
             <p className="mt-1 text-xs text-primary-600">
-              API keys stay in your local Hermes config and are never sent to
-              Studio.
+              API Key 只保存在本地 Hermes 配置中，不会发送到 Studio。
             </p>
           </div>
           <p className="text-xs text-primary-600 tabular-nums">
@@ -1298,22 +1292,21 @@ function ProviderManagementSection(props: {
 
         {modelsQuery.isPending ? (
           <p className="rounded-xl border border-primary-200 bg-white px-3 py-2 text-sm text-primary-600">
-            Loading providers from Hermes Agent...
+            正在从 Hermes Agent 加载服务商…
           </p>
         ) : null}
 
         {modelsQuery.error ? (
           <div className="rounded-xl border border-primary-200 bg-white px-4 py-3">
             <p className="mb-2 text-sm text-primary-700">
-              Unable to load providers right now. Check your Hermes Agent
-              connection.
+              暂时无法加载服务商，请检查 Hermes Agent 连接。
             </p>
             <Button
               variant="outline"
               size="sm"
               onClick={() => modelsQuery.refetch()}
             >
-              Retry
+              重试
             </Button>
           </div>
         ) : null}
@@ -1323,8 +1316,7 @@ function ProviderManagementSection(props: {
         providerSummaries.length === 0 ? (
           <div className="rounded-xl border border-primary-200 bg-white px-4 py-4">
             <p className="text-sm text-primary-700">
-              No providers are configured yet. Use Add Provider to open setup
-              instructions.
+              尚未配置服务商。点击“添加服务商”查看设置步骤。
             </p>
           </div>
         ) : null}
@@ -1358,7 +1350,7 @@ function ProviderManagementSection(props: {
 
                   <div className="mt-3 flex items-center justify-between rounded-xl border border-primary-200 bg-primary-50 px-2.5 py-2">
                     <span className="text-xs text-primary-600">
-                      Available models
+                      可用模型
                     </span>
                     <span className="text-sm font-medium text-primary-900 tabular-nums">
                       {provider.modelCount}
@@ -1374,14 +1366,14 @@ function ProviderManagementSection(props: {
                         onEdit(provider)
                       }}
                       disabled={isDeleting}
-                      aria-label={`Edit ${provider.name}`}
+                      aria-label={`编辑 ${provider.name}`}
                     >
                       <HugeiconsIcon
                         icon={Edit01Icon}
                         size={14}
                         strokeWidth={1.5}
                       />
-                      Edit
+                      编辑
                     </Button>
                     <Button
                       variant="outline"
@@ -1391,14 +1383,14 @@ function ProviderManagementSection(props: {
                         onDelete(provider)
                       }}
                       disabled={isDeleting}
-                      aria-label={`Delete ${provider.name}`}
+                      aria-label={`删除 ${provider.name}`}
                     >
                       <HugeiconsIcon
                         icon={Delete02Icon}
                         size={14}
                         strokeWidth={1.5}
                       />
-                      {isDeleting ? 'Removing…' : 'Delete'}
+                      {isDeleting ? '移除中…' : '删除'}
                     </Button>
                   </div>
                 </article>
@@ -1462,7 +1454,7 @@ export function ProvidersScreen({ embedded = false }: ProvidersScreenProps) {
     },
     onSuccess: async (_, variables) => {
       await queryClient.invalidateQueries({ queryKey: ['claude', 'config'] })
-      toast(`${variables.label} saved`, { type: 'success' })
+      toast(`${variables.label} 已保存`, { type: 'success' })
     },
     onError: (error) => {
       toast(error instanceof Error ? error.message : '设置保存失败', {
@@ -1536,7 +1528,7 @@ export function ProvidersScreen({ embedded = false }: ProvidersScreenProps) {
 
   async function handleDelete(provider: ProviderSummary) {
     const confirmed = window.confirm(
-      `Remove provider "${provider.name}"? This will delete the API key from your local config.`,
+      `要移除服务商“${provider.name}”吗？这会从本地配置中删除对应 API Key。`,
     )
     if (!confirmed) return
 
@@ -1589,7 +1581,7 @@ export function ProvidersScreen({ embedded = false }: ProvidersScreenProps) {
         )}
       >
         <BackendUnavailableState
-          feature="Provider Setup"
+          feature="服务商设置"
           description={getUnavailableReason('config')}
         />
       </div>
@@ -1612,10 +1604,10 @@ export function ProvidersScreen({ embedded = false }: ProvidersScreenProps) {
           <header className="flex flex-col gap-4 rounded-xl border border-primary-200 bg-primary-50/80 px-5 py-4 shadow-sm">
             <div className="space-y-1">
               <h1 className="hidden md:block text-lg font-semibold text-primary-900">
-                Settings
+                设置
               </h1>
               <p className="text-sm text-primary-600">
-                Configure providers plus Hermes Agent defaults in one place.
+                集中配置服务商和 Hermes Agent 默认值。
               </p>
             </div>
 
@@ -1631,7 +1623,7 @@ export function ProvidersScreen({ embedded = false }: ProvidersScreenProps) {
                 <Input
                   value={search}
                   type="search"
-                  placeholder="Search settings, paths, or descriptions"
+                  placeholder="搜索设置、路径或说明"
                   className="pl-10"
                   onChange={(event) => {
                     setSearch(event.target.value)
@@ -1641,8 +1633,8 @@ export function ProvidersScreen({ embedded = false }: ProvidersScreenProps) {
 
               <div className="text-sm text-primary-600">
                 {searchQuery
-                  ? `${totalSearchMatches} matching setting${totalSearchMatches === 1 ? '' : 's'}`
-                  : `${SETTINGS.length} configurable defaults`}
+                  ? `${totalSearchMatches} 个匹配设置`
+                  : `${SETTINGS.length} 个可配置默认项`}
               </div>
             </div>
           </header>
@@ -1699,14 +1691,14 @@ export function ProvidersScreen({ embedded = false }: ProvidersScreenProps) {
                 <TabsContent key={tab.id} value={tab.id} className="space-y-4">
                   {configQuery.isPending ? (
                     <div className="rounded-xl border border-primary-200 bg-primary-50 px-4 py-3 text-sm text-primary-600">
-                      Loading current configuration...
+                      正在加载当前配置…
                     </div>
                   ) : null}
 
                   {configQuery.error ? (
                     <div className="rounded-xl border border-primary-200 bg-white px-4 py-3">
                       <p className="text-sm text-primary-700">
-                        Unable to load configuration right now.
+                        暂时无法加载配置。
                       </p>
                       <Button
                         variant="outline"
@@ -1714,7 +1706,7 @@ export function ProvidersScreen({ embedded = false }: ProvidersScreenProps) {
                         className="mt-3"
                         onClick={() => configQuery.refetch()}
                       >
-                        Retry
+                        重试
                       </Button>
                     </div>
                   ) : null}
@@ -1723,7 +1715,7 @@ export function ProvidersScreen({ embedded = false }: ProvidersScreenProps) {
                   !configQuery.error &&
                   items.length === 0 ? (
                     <div className="rounded-xl border border-primary-200 bg-primary-50 px-4 py-4 text-sm text-primary-600">
-                      No settings in this tab match your current search.
+                      当前搜索在这个标签页没有匹配设置。
                     </div>
                   ) : null}
 

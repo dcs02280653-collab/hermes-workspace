@@ -22,7 +22,7 @@ export const Route = createFileRoute('/memory')({
     const [tab, setTab] = useState<'memory' | 'knowledge'>('memory')
     const memoryAvailable = useFeatureAvailable('memory')
 
-    usePageTitle('Memory')
+    usePageTitle('记忆')
 
     return (
       <div className="flex h-full min-h-0 flex-col">
@@ -53,7 +53,7 @@ export const Route = createFileRoute('/memory')({
                 ) : (
                   <BackendUnavailableState
                     feature="记忆"
-                    description={getUnavailableReason('Memory')}
+                    description={getUnavailableReason('记忆')}
                   />
                 )}
               </Suspense>
