@@ -30,56 +30,56 @@ import {
 export const MOBILE_HAMBURGER_NAV_ITEMS = [
   {
     id: 'chat',
-    label: 'Chat',
+    label: '对话',
     icon: Chat01Icon,
     to: '/chat/main',
     match: (p: string) => p.startsWith('/chat') || p === '/new' || p === '/',
   },
   {
     id: 'dashboard',
-    label: 'Dashboard',
+    label: '总览',
     icon: DashboardSquare01Icon,
     to: '/dashboard',
     match: (p: string) => p.startsWith('/dashboard'),
   },
   {
     id: 'playground',
-    label: 'HermesWorld',
+    label: 'Hermes 世界',
     icon: Castle02Icon,
     to: '/playground',
     match: (p: string) => p.startsWith('/playground'),
   },
   {
     id: 'terminal',
-    label: 'Terminal',
+    label: '终端',
     icon: CommandLineIcon,
     to: '/terminal',
     match: (p: string) => p.startsWith('/terminal'),
   },
   {
     id: 'jobs',
-    label: 'Jobs',
+    label: '自动任务',
     icon: Clock01Icon,
     to: '/jobs',
     match: (p: string) => p.startsWith('/jobs'),
   },
   {
     id: 'conductor',
-    label: 'Conductor',
+    label: '调度中心',
     icon: Rocket01Icon,
     to: '/conductor',
     match: (p: string) => p.startsWith('/conductor'),
   },
   {
     id: 'operations',
-    label: 'Operations',
+    label: '执行台',
     icon: UserMultipleIcon,
     to: '/operations',
     match: (p: string) => p.startsWith('/operations'),
   },
   {
     id: 'swarm',
-    label: 'Swarm',
+    label: '多智能体团队',
     icon: UserGroupIcon,
     to: '/swarm',
     match: (p: string) => p === '/swarm' || p.startsWith('/swarm2'),
@@ -87,14 +87,14 @@ export const MOBILE_HAMBURGER_NAV_ITEMS = [
 
   {
     id: 'memory',
-    label: 'Memory',
+    label: '记忆',
     icon: BrainIcon,
     to: '/memory',
     match: (p: string) => p.startsWith('/memory'),
   },
   {
     id: 'skills',
-    label: 'Skills',
+    label: '技能',
     icon: PuzzleIcon,
     to: '/skills',
     match: (p: string) => p.startsWith('/skills'),
@@ -108,7 +108,7 @@ export const MOBILE_HAMBURGER_NAV_ITEMS = [
   },
   {
     id: 'profiles',
-    label: 'Profiles',
+    label: '运行配置',
     icon: UserGroupIcon,
     to: '/profiles',
     match: (p: string) => p.startsWith('/profiles'),
@@ -129,7 +129,7 @@ export function HamburgerTrigger({ className }: { className?: string }) {
   return (
     <button
       type="button"
-      aria-label="Open navigation menu"
+      aria-label="打开导航菜单"
       onClick={openHamburgerMenu}
       className={cn(
         'flex items-center justify-center size-9 rounded-xl',
@@ -223,19 +223,19 @@ export function MobileHamburgerMenu() {
                 className="font-bold text-[15px] tracking-tight"
                 style={{ color: 'var(--color-ink, #111)' }}
               >
-                Hermes Agent
+                Hermes 工作台
               </span>
               <span
                 className="text-[11px]"
                 style={{ color: 'var(--color-muted, #888)' }}
               >
-                Workspace
+                自然语言托管入口
               </span>
             </div>
           </div>
           <button
             type="button"
-            aria-label="Close menu"
+            aria-label="关闭菜单"
             onClick={() => setOpen(false)}
             className="flex items-center justify-center size-8 rounded-full active:scale-90 transition-all"
             style={{ color: 'var(--color-muted, #888)' }}
@@ -328,7 +328,7 @@ export function MobileHamburgerMenu() {
               type="button"
               onClick={() => handleNav('/settings')}
               className="flex items-center justify-center size-9 rounded-xl active:bg-white/10 transition-colors"
-              aria-label="Settings"
+              aria-label="设置"
               style={{ color: 'var(--color-ink-muted, #888)' }}
             >
               <HugeiconsIcon
@@ -348,7 +348,7 @@ export function MobileHamburgerMenu() {
                 setTheme(next)
               }}
               className="flex items-center justify-center size-9 rounded-xl active:bg-white/10 transition-colors"
-              aria-label="Toggle theme"
+              aria-label="切换主题"
               style={{ color: 'var(--color-ink-muted, #888)' }}
             >
               <svg

@@ -15,7 +15,12 @@ import {
 } from '@hugeicons/core-free-icons'
 import { cn } from '@/lib/utils'
 import { useSettingsStore } from '@/hooks/use-settings'
-import { getTheme, getThemeVariant, isDarkTheme, setTheme as setThemeFamily } from '@/lib/theme'
+import {
+  getTheme,
+  getThemeVariant,
+  isDarkTheme,
+  setTheme as setThemeFamily,
+} from '@/lib/theme'
 
 type OverflowItem = {
   icon: typeof File01Icon
@@ -24,17 +29,17 @@ type OverflowItem = {
 }
 
 const SYSTEM_ITEMS: Array<OverflowItem> = [
-  { icon: File01Icon, label: 'Files', to: '/files' },
-  { icon: ComputerTerminal01Icon, label: 'Terminal', to: '/terminal' },
-  { icon: BrainIcon, label: 'Memory', to: '/memory' },
+  { icon: File01Icon, label: '文件', to: '/files' },
+  { icon: ComputerTerminal01Icon, label: '终端', to: '/terminal' },
+  { icon: BrainIcon, label: '记忆', to: '/memory' },
 ]
 
 const CLAUDE_ITEMS: Array<OverflowItem> = [
-  { icon: MessageMultiple01Icon, label: 'Chat', to: '/chat' },
-  { icon: PuzzleIcon, label: 'Skills', to: '/skills' },
+  { icon: MessageMultiple01Icon, label: '对话', to: '/chat' },
+  { icon: PuzzleIcon, label: '技能', to: '/skills' },
   { icon: McpServerIcon, label: 'MCP', to: '/mcp' },
-  { icon: UserGroupIcon, label: 'Profiles', to: '/profiles' },
-  { icon: Settings01Icon, label: 'Settings', to: '/settings' },
+  { icon: UserGroupIcon, label: '运行配置', to: '/profiles' },
+  { icon: Settings01Icon, label: '设置', to: '/settings' },
 ]
 
 type Props = {
@@ -101,13 +106,14 @@ export function DashboardOverflowPanel({ open, onClose }: Props) {
   }
 
   // Detect actual current theme family from data-theme attribute
-  const currentDataTheme = typeof document !== 'undefined'
-    ? (document.documentElement.getAttribute('data-theme') || 'claude-nous')
-    : 'claude-nous'
+  const currentDataTheme =
+    typeof document !== 'undefined'
+      ? document.documentElement.getAttribute('data-theme') || 'claude-nous'
+      : 'claude-nous'
   const isDark = !currentDataTheme.endsWith('-light')
   const themeIcon = isDark ? Sun02Icon : Moon02Icon
-  const themeLabel = isDark ? 'Light mode' : 'Dark mode'
-  const nextTheme = isDark ? 'light mode' : 'dark mode'
+  const themeLabel = isDark ? '浅色模式' : '深色模式'
+  const nextTheme = isDark ? '浅色模式' : '深色模式'
 
   function toggleThemeWithinFamily() {
     const current = getTheme()
@@ -122,7 +128,7 @@ export function DashboardOverflowPanel({ open, onClose }: Props) {
       <button
         type="button"
         className="absolute inset-0 bg-black/40 animate-in fade-in duration-200"
-        aria-label="Close overflow panel"
+        aria-label="关闭快捷面板"
         onClick={onClose}
       />
 
@@ -131,7 +137,7 @@ export function DashboardOverflowPanel({ open, onClose }: Props) {
         <div className="space-y-4">
           <section>
             <h3 className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wider text-primary-500">
-              Quick Menu
+              快捷菜单
             </h3>
             <button
               type="button"
@@ -145,12 +151,12 @@ export function DashboardOverflowPanel({ open, onClose }: Props) {
                 <span className="font-medium">{themeLabel}</span>
               </span>
               <span className="text-xs text-primary-500">
-                Tap for {nextTheme}
+                切换为 {nextTheme}
               </span>
             </button>
           </section>
           <OverflowGrid
-            title="System"
+            title="系统"
             items={SYSTEM_ITEMS}
             onSelect={handleSelect}
           />

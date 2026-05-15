@@ -22,10 +22,8 @@ export function SearchResults({
     return (
       <EmptyState
         icon={Search01Icon as any}
-        title="No results found"
-        description={
-          query ? `Try a different search term` : 'Start typing to search'
-        }
+        title="没有找到结果"
+        description={query ? `换个关键词试试` : '输入关键词开始搜索'}
       />
     )
   }
