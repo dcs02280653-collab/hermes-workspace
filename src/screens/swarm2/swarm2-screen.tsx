@@ -439,12 +439,42 @@ const WECHATX_SPECIALIST_LANES = [
 ] as const
 
 const WECHATX_ABILITY_LANES = [
-  '影响面扫描',
-  '链接真实性分析',
-  '知识库沉淀',
-  'Codex 项目执行',
-  '高风险审批',
-  '长期稳定门禁',
+  {
+    id: 'impact-scan',
+    name: '影响面扫描',
+    prompt:
+      '托管：先做影响面扫描，确认真实入口、相关文件、运行链路和风险边界；只提出最小可执行切片，并在执行后自审计。',
+  },
+  {
+    id: 'link-trust',
+    name: '链接真实性分析',
+    prompt:
+      '托管：分析我提供的内容平台链接。先做 HTTP 快速预检，失败时升级真实浏览器可见页面；不要保存 cookie/token；最后提取正文、元信息和可复用结论。',
+  },
+  {
+    id: 'knowledge-capture',
+    name: '知识库沉淀',
+    prompt:
+      '托管：把当前资料沉淀为知识库条目。原文/截图/长资料进入 Research KB，只有可复用决策、规则、偏好和坑点进入 Engram，并给我摘要。',
+  },
+  {
+    id: 'codex-execution',
+    name: 'Codex 项目执行',
+    prompt:
+      '托管：继续当前项目开发。先验证真实入口和当前 git 状态，按最小切片执行，完成后运行相关验证、真实页面验收，并精确 stage/commit/push。',
+  },
+  {
+    id: 'approval-gate',
+    name: '高风险审批',
+    prompt:
+      '托管：检查当前任务是否涉及 push、发布、权限、密钥、群发、删除或生产变更。低风险继续执行；高风险先列出证据、影响和需要我确认的单一决策点。',
+  },
+  {
+    id: 'stability-gate',
+    name: '长期稳定门禁',
+    prompt:
+      '托管：按长期稳定标准自审计当前项目。验证真实进程、端口、页面、关键 API、日志和用户可见结果；不要把启动日志或 HTTP 200 当作充分证据。',
+  },
 ] as const
 
 async function fetchAvailableModels(): Promise<
@@ -1735,6 +1765,25 @@ export function Swarm2Screen() {
     setViewMode('reports')
   }, [])
 
+  const openWeChatXAbility = useCallback(
+    (ability: (typeof WECHATX_ABILITY_LANES)[number]) => {
+      setRouterSeed({
+        key: Date.now(),
+        mode: 'auto',
+        prompt: [
+          `能力卡：${ability.name}`,
+          '',
+          ability.prompt,
+          '',
+          '要求：保持薄协调器策略；优先调用已有 knowledge / project-codex 能力；不要新增常驻 Agent；完成后给出证据和下一步建议。',
+        ].join('\n'),
+      })
+      setRouterOpen(true)
+      setNotificationsOpen(false)
+    },
+    [],
+  )
+
   const swarmNotifications = useMemo(() => {
     const laneItems = [
       ...inboxLanes.needs_review.map((item) => ({
@@ -2037,7 +2086,7 @@ export function Swarm2Screen() {
         </header>
 
         <div className="grid min-h-0 grid-cols-1 gap-3">
-          <WeChatXCoordinatorMap />
+          <WeChatXCoordinatorMap onAbilitySelect={openWeChatXAbility} />
 
           <ControlPlaneStage
             members={members}
@@ -2319,7 +2368,11 @@ export function Swarm2Screen() {
   )
 }
 
-function WeChatXCoordinatorMap() {
+function WeChatXCoordinatorMap({
+  onAbilitySelect,
+}: {
+  onAbilitySelect: (ability: (typeof WECHATX_ABILITY_LANES)[number]) => void
+}) {
   return (
     <section className="rounded-2xl border border-[var(--theme-border)] bg-primary-50/80 p-4 shadow-sm">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
@@ -2367,13 +2420,16 @@ function WeChatXCoordinatorMap() {
       </div>
 
       <div className="mt-3 flex flex-wrap gap-1.5">
-        {WECHATX_ABILITY_LANES.map((name) => (
-          <span
-            key={name}
-            className="rounded-full border border-[var(--theme-border)] bg-white/70 px-2.5 py-1 text-[11px] text-[var(--theme-muted)]"
+        {WECHATX_ABILITY_LANES.map((ability) => (
+          <button
+            key={ability.id}
+            type="button"
+            onClick={() => onAbilitySelect(ability)}
+            className="rounded-full border border-[var(--theme-border)] bg-white/70 px-2.5 py-1 text-[11px] text-[var(--theme-muted)] transition-colors hover:border-[var(--theme-border2)] hover:bg-white hover:text-primary-900 focus:outline-none focus:ring-2 focus:ring-[var(--theme-accent-soft-strong)]"
+            title="点击后会打开底部智能体调度，并预填托管提示"
           >
-            能力卡 · {name}
-          </span>
+            能力卡 · {ability.name}
+          </button>
         ))}
       </div>
     </section>
