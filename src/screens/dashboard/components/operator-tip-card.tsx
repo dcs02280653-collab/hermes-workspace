@@ -34,7 +34,7 @@ const TIPS: ReadonlyArray<Tip> = [
   {
     id: 'cache-low',
     title: 'Cache hit rate is low',
-    body: "Reusable system prompts get cached on most providers. Pin shared scaffolding (skills, persona, tools) into a stable preamble so the next request hits cache instead of paying for fresh input.",
+    body: 'Reusable system prompts get cached on most providers. Pin shared scaffolding (skills, persona, tools) into a stable preamble so the next request hits cache instead of paying for fresh input.',
     tone: 'warn',
     cta: 'Open analytics',
     href: '/analytics',
@@ -50,7 +50,7 @@ const TIPS: ReadonlyArray<Tip> = [
   {
     id: 'cache-high',
     title: 'Cache hit rate looks great',
-    body: "Cache reads are doing the heavy lifting. Worth checking if any *cold* sessions are skipping your shared preamble — those usually represent untapped savings.",
+    body: 'Cache reads are doing the heavy lifting. Worth checking if any *cold* sessions are skipping your shared preamble — those usually represent untapped savings.',
     tone: 'positive',
     score: (o) => {
       const a = o?.analytics
@@ -83,7 +83,7 @@ const TIPS: ReadonlyArray<Tip> = [
   {
     id: 'config-drift',
     title: 'Gateway config has drift',
-    body: "There are pending diffs between your local gateway config and the latest committed version. Apply or reject them so your live behavior matches what the repo says.",
+    body: 'There are pending diffs between your local gateway config and the latest committed version. Apply or reject them so your live behavior matches what the repo says.',
     tone: 'warn',
     cta: 'Open settings',
     href: '/settings',
@@ -103,7 +103,7 @@ const TIPS: ReadonlyArray<Tip> = [
   {
     id: 'restart-pending',
     title: 'Gateway restart pending',
-    body: "Some config or plugin change wants a gateway restart to take effect. Best to do it during a quiet window — long-running sessions handle it gracefully.",
+    body: 'Some config or plugin change wants a gateway restart to take effect. Best to do it during a quiet window — long-running sessions handle it gracefully.',
     tone: 'warn',
     cta: 'Open settings',
     href: '/settings',
@@ -112,7 +112,7 @@ const TIPS: ReadonlyArray<Tip> = [
   {
     id: 'achievements-momentum',
     title: 'Achievement momentum',
-    body: "You unlocked something recently — keep going. The Hermes achievements track real workflows, so the next tier usually drops out of normal usage rather than grinding.",
+    body: '你最近解锁了新成就，继续保持。Hermes 成就跟随真实工作流，不需要刻意刷任务，正常使用就会推进下一阶段。',
     tone: 'positive',
     cta: 'View all',
     score: (o) => {
@@ -127,7 +127,7 @@ const TIPS: ReadonlyArray<Tip> = [
   {
     id: 'sessions-low',
     title: 'Things have been quiet',
-    body: "Session count is below the prior period — could be intentional, could be silent breakage. Worth scanning recent logs and reviewing your cron / heartbeat schedule.",
+    body: 'Session count is below the prior period — could be intentional, could be silent breakage. Worth scanning recent logs and reviewing your cron / heartbeat schedule.',
     tone: 'info',
     cta: 'Open sessions',
     href: '/sessions',
@@ -147,7 +147,7 @@ const TIPS: ReadonlyArray<Tip> = [
   {
     id: 'top-model-share',
     title: 'One model is doing all the work',
-    body: "Concentration risk: if your top model is handling >70% of calls, an outage or pricing change hits hard. Worth setting up a fallback even if you never use it.",
+    body: 'Concentration risk: if your top model is handling >70% of calls, an outage or pricing change hits hard. Worth setting up a fallback even if you never use it.',
     tone: 'info',
     cta: 'Open models',
     href: '/models',
@@ -165,26 +165,26 @@ const TIPS: ReadonlyArray<Tip> = [
   // nothing context-specific is more relevant.
   {
     id: 'edit-mode',
-    title: 'Customize this dashboard',
-    body: "Use the pencil icon in the header to enter edit mode. You can hide widgets you don't care about and reveal extras (Provider Mix, Velocity, Cost Ledger, Live Logs) from the picker.",
+    title: '按习惯定制工作台',
+    body: '点击右上角铅笔进入编辑模式。高频看板保留在首屏，低频的 Provider 分布、推进速度、费用账本、实时日志可按需打开。',
     tone: 'info',
     score: () => 5,
   },
   {
     id: 'skills-shortcut',
-    title: 'Skills are first-class',
-    body: "Hermes loads skills into context on demand. Click any row in Skills Usage to jump to that skill's page and edit its SKILL.md — every change is hot-reloaded.",
+    title: '技能是一等能力',
+    body: 'Hermes 会按需加载技能上下文。点击技能用量里的任意条目即可进入技能页，调整 SKILL.md 后可热重载。',
     tone: 'info',
-    cta: 'Open skills',
+    cta: '打开技能',
     href: '/skills',
     score: () => 4,
   },
   {
     id: 'new-chat',
-    title: "Pick the right model up-front",
-    body: "Hitting New Chat without a model in mind is fine, but Hermes routes faster when you set a default in Settings → Models for your common task types.",
+    title: '先选对默认模型',
+    body: '直接新建对话也能用；如果给常见任务设好默认模型，Hermes 路由会更快、更稳定。',
     tone: 'info',
-    cta: 'New chat',
+    cta: '新建对话',
     href: '/chat/new',
     score: () => 3,
   },
@@ -317,11 +317,7 @@ export function OperatorTipCard({
                 color: 'var(--theme-muted)',
               }}
             >
-              <HugeiconsIcon
-                icon={Refresh01Icon}
-                size={11}
-                strokeWidth={1.8}
-              />
+              <HugeiconsIcon icon={Refresh01Icon} size={11} strokeWidth={1.8} />
             </button>
           </div>
         </div>

@@ -188,7 +188,7 @@ export function MemoryBrowserScreen() {
         typeof window === 'undefined'
           ? true
           : window.confirm(
-              'You have unsaved changes. Discard them and switch files?',
+              '存在未保存改动。要放弃改动并切换文件吗？',
             )
       if (!confirmed) return false
     }
@@ -227,16 +227,15 @@ export function MemoryBrowserScreen() {
       })
       const payload = (await response.json().catch(() => ({}))) as WriteResponse
       if (!response.ok || !payload.success) {
-        throw new Error(payload.error || `Save failed (${response.status})`)
+        throw new Error(payload.error || `保存失败 (${response.status})`)
       }
 
       await queryClient.invalidateQueries({ queryKey: ['memory'] })
       setIsEditing(false)
       setHasUnsavedChanges(false)
-      toast('Saved ✓', { type: 'success' })
+      toast('已保存 ✓', { type: 'success' })
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : 'Failed to save file'
+      const message = error instanceof Error ? error.message : '文件保存失败'
       toast(message, { type: 'warning' })
     } finally {
       setIsSaving(false)
@@ -278,7 +277,7 @@ export function MemoryBrowserScreen() {
               <input
                 value={searchInput}
                 onChange={(event) => setSearchInput(event.target.value)}
-                placeholder="Search memory files"
+                placeholder="搜索记忆文件"
                 className="w-full rounded-xl py-2 pl-9 pr-3 text-sm outline-none transition-colors focus:border-accent-500"
                 style={{
                   border: '1px solid var(--theme-border)',
@@ -299,7 +298,7 @@ export function MemoryBrowserScreen() {
             onClick={() => setMobileFilesOpen((value) => !value)}
           >
             <span className="text-xs font-semibold uppercase tracking-wide text-primary-500 dark:text-neutral-400">
-              Memory Files ({fileItems.length})
+              记忆文件（{fileItems.length}）
             </span>
             <span className="md:hidden text-primary-500 dark:text-neutral-400">
               <HugeiconsIcon
@@ -313,16 +312,16 @@ export function MemoryBrowserScreen() {
           {searchEnabled ? (
             <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
               <div className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-primary-400 dark:text-neutral-500">
-                Search Results
+                搜索结果
               </div>
               <div className="space-y-1">
                 {searchQuery.isLoading ? (
                   <div className="rounded-lg border border-primary-200 bg-primary-50/80 px-3 py-2 text-xs text-primary-400 dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-neutral-500">
-                    Searching...
+                    正在搜索…
                   </div>
                 ) : searchResults.length === 0 ? (
                   <div className="rounded-lg border border-primary-200 bg-primary-50/80 px-3 py-2 text-xs text-primary-400 dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-neutral-500">
-                    No matches
+                    暂无匹配结果
                   </div>
                 ) : (
                   searchResults.map((result, index) => (
@@ -383,7 +382,7 @@ export function MemoryBrowserScreen() {
                 </div>
                 {memoryFiles.length === 0 ? (
                   <div className="rounded-lg border border-primary-200 bg-primary-50/80 px-3 py-2 text-xs text-primary-400 dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-neutral-500">
-                    No files in memory/ or memories/
+                    memory/ 或 memories/ 中暂无文件
                   </div>
                 ) : (
                   memoryFiles.map((file) => (
@@ -406,13 +405,13 @@ export function MemoryBrowserScreen() {
           <div className="flex items-center justify-between border-b border-primary-200 px-3 py-2 dark:border-neutral-800">
             <div className="min-w-0">
               <div className="truncate font-mono text-sm text-primary-900 dark:text-neutral-100">
-                {selectedPath || 'Select a file'}
+                {selectedPath || '选择一个文件'}
               </div>
               {selectedPath ? (
                 <div className="text-xs text-primary-400 dark:text-neutral-500">
                   {selectedFileMeta?.size != null
                     ? `${formatBytes(selectedFileMeta.size)} · ${formatModified(selectedFileMeta.modified)}`
-                    : 'Loading metadata...'}
+                    : '正在加载元数据…'}
                 </div>
               ) : null}
             </div>
@@ -426,7 +425,7 @@ export function MemoryBrowserScreen() {
                       onClick={handleSaveEditing}
                       className="rounded-md bg-[var(--theme-accent)] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      {isSaving ? 'Saving...' : 'Save'}
+                      {isSaving ? '保存中…' : '保存'}
                     </button>
                     <button
                       type="button"
@@ -434,11 +433,11 @@ export function MemoryBrowserScreen() {
                       onClick={handleCancelEditing}
                       className="rounded-md border border-primary-200 px-3 py-1.5 text-xs font-semibold transition-colors hover:border-primary-300 hover:bg-primary-200 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-neutral-600 dark:hover:bg-neutral-800"
                     >
-                      Cancel
+                      取消
                     </button>
                     {hasUnsavedChanges ? (
                       <span
-                        title="Unsaved changes"
+                        title="存在未保存改动"
                         className="inline-block size-2 rounded-full bg-amber-400"
                       />
                     ) : null}
@@ -454,7 +453,7 @@ export function MemoryBrowserScreen() {
                       size={14}
                       strokeWidth={1.7}
                     />
-                    Edit
+                    编辑
                     {hasUnsavedChanges ? (
                       <span className="absolute -right-1 -top-1 size-2 rounded-full bg-amber-400" />
                     ) : null}
@@ -471,13 +470,13 @@ export function MemoryBrowserScreen() {
             )}
           >
             {filesQuery.isLoading ? (
-              <StateBox label="Loading memory files..." />
+              <StateBox label="正在加载记忆文件…" />
             ) : filesQuery.error instanceof Error ? (
               <StateBox label={filesQuery.error.message} error />
             ) : !selectedPath ? (
-              <StateBox label="No memory files found" />
+              <StateBox label="未找到记忆文件" />
             ) : contentQuery.isLoading ? (
-              <StateBox label="Loading file..." />
+              <StateBox label="正在加载文件…" />
             ) : contentQuery.error instanceof Error ? (
               <StateBox label={contentQuery.error.message} error />
             ) : isEditing ? (

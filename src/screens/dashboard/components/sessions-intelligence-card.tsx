@@ -38,9 +38,11 @@ const KIND_ICONS: Record<string, string> = {
  * and a heuristic on the session key (cron sessions use the canonical
  * `cron_<jobId>_<ts>` key format the agent confirmed).
  */
-function sessionGlyph(
-  s: { kind: string; source: string | null; key: string },
-): string {
+function sessionGlyph(s: {
+  kind: string
+  source: string | null
+  key: string
+}): string {
   if (typeof s.key === 'string' && s.key.startsWith('cron_')) {
     return KIND_ICONS.cron
   }
@@ -85,11 +87,7 @@ function buildBadges(s: SessionRowData): Array<SessionBadge> {
   const badges: Array<SessionBadge> = []
   const now = Date.now()
   // Hot: started or updated within 5 minutes and still idle/active
-  if (
-    s.updatedAt &&
-    now - s.updatedAt < 5 * 60_000 &&
-    s.status !== 'ended'
-  ) {
+  if (s.updatedAt && now - s.updatedAt < 5 * 60_000 && s.status !== 'ended') {
     badges.push({
       label: 'hot',
       tone: 'var(--theme-success)',
@@ -110,7 +108,10 @@ function buildBadges(s: SessionRowData): Array<SessionBadge> {
       title: `${formatTokens(s.tokenCount)} tokens`,
     })
   }
-  if (s.status?.toLowerCase() === 'error' || s.status?.toLowerCase() === 'failed') {
+  if (
+    s.status?.toLowerCase() === 'error' ||
+    s.status?.toLowerCase() === 'failed'
+  ) {
     badges.push({
       label: 'error',
       tone: 'var(--theme-danger)',
@@ -163,9 +164,7 @@ export function SessionsIntelligenceCard({
 
   // Highlight: top hot session, otherwise top tool-heavy, otherwise top recent.
   const highlightId = useMemo(() => {
-    const hot = enriched.find((e) =>
-      e.badges.some((b) => b.label === 'hot'),
-    )
+    const hot = enriched.find((e) => e.badges.some((b) => b.label === 'hot'))
     if (hot) return hot.session.key
     const heavy = enriched.find((e) =>
       e.badges.some((b) => b.label === 'tool-heavy'),
@@ -192,14 +191,14 @@ export function SessionsIntelligenceCard({
           className="text-[11px] font-semibold uppercase tracking-[0.18em]"
           style={{ color: 'var(--theme-text)' }}
         >
-          Sessions intelligence
+          会话洞察
         </h3>
         <div className="flex items-center gap-2">
           <span
             className="font-mono text-[10px] uppercase tracking-[0.15em]"
             style={{ color: 'var(--theme-muted)' }}
           >
-            {sessions.length} recent
+            最近 {sessions.length} 条
           </span>
           <button
             type="button"
@@ -215,7 +214,7 @@ export function SessionsIntelligenceCard({
               color: 'var(--theme-muted)',
             }}
           >
-            Open chat →
+            打开对话 →
           </button>
         </div>
       </div>
@@ -228,7 +227,7 @@ export function SessionsIntelligenceCard({
             color: 'var(--theme-muted)',
           }}
         >
-          No sessions yet — start a chat.
+          暂无会话，先发起一次对话。
         </div>
       ) : (
         // Iter 013: bumped from 8 → 14 rows. The card is now the
@@ -306,9 +305,9 @@ export function SessionsIntelligenceCard({
                           {formatModelName(s.model)}
                         </span>
                       ) : null}
-                      <span>{s.messageCount} msgs</span>
+                      <span>{s.messageCount} 条消息</span>
                       {s.toolCallCount > 0 ? (
-                        <span>{s.toolCallCount} tools</span>
+                        <span>{s.toolCallCount} 次工具</span>
                       ) : null}
                       {s.tokenCount > 0 ? (
                         <span>{formatTokens(s.tokenCount)} tok</span>

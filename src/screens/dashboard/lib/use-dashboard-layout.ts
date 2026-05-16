@@ -37,91 +37,86 @@ export type WidgetMeta = {
 export const WIDGET_CATALOG: ReadonlyArray<WidgetMeta> = [
   {
     id: 'analytics_chart',
-    label: 'Analytics chart',
-    description: 'Tokens/sessions/calls trend with period switcher.',
+    label: '用量趋势',
+    description: 'Token、会话、调用趋势和周期切换。',
     column: 'main',
     hideable: true,
   },
   {
     id: 'top_models',
-    label: 'Top models',
-    description: 'Routing share by model in the analytics window.',
+    label: '模型排行',
+    description: '分析窗口内各模型的路由占比。',
     column: 'main',
     hideable: true,
   },
   {
     id: 'provider_mix',
-    label: 'Provider mix',
+    label: 'Provider 分布',
     description:
-      'Token share by provider family (anthropic / openai / local / etc).',
+      '按 Provider 家族展示 Token 占比（anthropic / openai / local 等）。',
     column: 'main',
     hideable: true,
   },
   {
     id: 'cache_efficiency',
-    label: 'Cache efficiency',
-    description:
-      'Cache-hit rate with daily sparkline. Higher = lower cost.',
+    label: '缓存效率',
+    description: '缓存命中率和每日趋势，越高通常越省。',
     column: 'main',
     hideable: true,
   },
   {
     id: 'velocity',
-    label: 'Velocity',
-    description:
-      'Sessions/day average + delta vs prior period + sparkline.',
+    label: '推进速度',
+    description: '日均会话、环比变化和趋势线。',
     column: 'main',
     hideable: true,
   },
   {
     id: 'cost_ledger',
-    label: 'Cost ledger',
-    description:
-      'Per-model cost split between paid providers and subscription/local.',
+    label: '费用账本',
+    description: '按模型拆分付费 Provider 与订阅/本地成本。',
     column: 'main',
     hideable: true,
   },
   {
     id: 'sessions_intelligence',
-    label: 'Sessions intelligence',
-    description: 'Recent sessions with token / tool / status badges.',
+    label: '会话洞察',
+    description: '最近会话、Token、工具和状态标签。',
     column: 'main',
     hideable: true,
   },
   {
     id: 'logs_tail',
-    label: 'Live logs',
-    description:
-      'Tail of the gateway log stream. Off by default in iter 006 — enable here when triaging.',
+    label: '实时日志',
+    description: 'Gateway 日志尾部流；排障时再打开。',
     column: 'main',
     hideable: true,
   },
   {
     id: 'operator_tip',
-    label: 'Operator tip',
-    description:
-      'Context-aware tip that adapts to the live overview (cache, cron, drift, etc.).',
+    label: '操作建议',
+    description: '根据缓存、自动任务、运行状态给出上下文建议。',
     column: 'main',
     hideable: true,
   },
   {
     id: 'skills_usage',
-    label: 'Skills usage',
-    description: 'Top-5 used skills as a bar chart.',
+    label: '技能用量',
+    description: 'Top-5 技能使用柱状图。',
     column: 'rail',
     hideable: true,
   },
   {
     id: 'achievements',
-    label: 'Achievements',
-    description: 'Recent unlocks & progress.',
+    label: '成就',
+    description: '最近解锁和进度。',
     column: 'rail',
     hideable: true,
   },
   {
     id: 'mix_rhythm',
-    label: 'Mix & rhythm',
-    description: 'Token mix + hour-of-day activity strip.',
+    label: '结构与节奏',
+    description: 'Token 结构和小时级活动节奏。',
     column: 'rail',
     hideable: true,
   },
@@ -251,15 +246,9 @@ export function useDashboardLayout() {
   // Reset returns to the iteration-006 defaults rather than "show
   // literally everything" so first-time users hitting Reset don't
   // suddenly see Logs they never asked for.
-  const reset = useCallback(
-    () => setHidden(new Set(DEFAULT_HIDDEN)),
-    [],
-  )
+  const reset = useCallback(() => setHidden(new Set(DEFAULT_HIDDEN)), [])
 
-  const isVisible = useCallback(
-    (id: WidgetId) => !hidden.has(id),
-    [hidden],
-  )
+  const isVisible = useCallback((id: WidgetId) => !hidden.has(id), [hidden])
 
   const counts = useMemo(() => {
     const total = WIDGET_CATALOG.length

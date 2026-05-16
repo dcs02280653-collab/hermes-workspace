@@ -70,12 +70,12 @@ export function ChatPanel() {
     ? activeSession.label ||
       activeSession.title ||
       activeSession.derivedTitle ||
-      'Chat'
+      '对话'
     : activeFriendlyId === 'main'
-      ? 'Main Session'
+      ? '主会话'
       : isNewChat
-        ? 'New Chat'
-        : 'Chat'
+        ? '新建对话'
+        : '对话'
 
   const handleSessionResolved = useCallback(
     (payload: { friendlyId: string; sessionKey: string }) => {

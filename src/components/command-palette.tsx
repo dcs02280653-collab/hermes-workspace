@@ -14,6 +14,7 @@ import {
   PuzzleIcon,
   Settings01Icon,
 } from '@hugeicons/core-free-icons'
+import type { IconSvgElement } from '@hugeicons/react'
 import type React from 'react'
 import type { SessionMeta } from '@/screens/chat/types'
 import {
@@ -43,13 +44,11 @@ type CommandPaletteProps = {
 
 type CommandAction = {
   id: string
-  group: 'Screens' | 'Recent Sessions' | 'Slash Commands'
+  group: '页面' | '最近会话' | '斜杠命令'
   label: string
   keywords: string
   shortcut?: string
-  icon: React.ComponentProps<
-    typeof import('@hugeicons/react').HugeiconsIcon
-  >['icon']
+  icon: IconSvgElement
   onSelect: () => void
 }
 
@@ -57,11 +56,7 @@ type ScoredAction = CommandAction & {
   score: number
 }
 
-const SCREEN_GROUP_ORDER = [
-  'Screens',
-  'Recent Sessions',
-  'Slash Commands',
-] as const
+const SCREEN_GROUP_ORDER = ['页面', '最近会话', '斜杠命令'] as const
 
 function getSessionLabel(session: SessionMeta) {
   return (
@@ -169,64 +164,64 @@ export function CommandPalette({ pathname, sessions }: CommandPaletteProps) {
     () => [
       {
         id: 'screen-chat',
-        group: 'Screens',
-        label: 'Chat',
+        group: '页面',
+        label: '对话',
         keywords: 'conversation new session home',
-        shortcut: 'Go',
+        shortcut: '打开',
         icon: Chat01Icon,
         onSelect: () => void navigate({ to: '/chat' }),
       },
       {
         id: 'screen-files',
-        group: 'Screens',
-        label: 'Files',
+        group: '页面',
+        label: '文件',
         keywords: 'workspace editor browser',
-        shortcut: 'Go',
+        shortcut: '打开',
         icon: File01Icon,
         onSelect: () => void navigate({ to: '/files' }),
       },
       {
         id: 'screen-terminal',
-        group: 'Screens',
-        label: 'Terminal',
+        group: '页面',
+        label: '终端',
         keywords: 'console shell command line',
-        shortcut: 'Go',
+        shortcut: '打开',
         icon: CommandLineIcon,
         onSelect: () => void navigate({ to: '/terminal' }),
       },
       {
         id: 'screen-memory',
-        group: 'Screens',
-        label: 'Memory',
+        group: '页面',
+        label: '记忆',
         keywords: 'knowledge durable memory notes',
-        shortcut: 'Go',
+        shortcut: '打开',
         icon: BrainIcon,
         onSelect: () => void navigate({ to: '/memory' }),
       },
       {
         id: 'screen-skills',
-        group: 'Screens',
-        label: 'Skills',
+        group: '页面',
+        label: '技能',
         keywords: 'install tools capabilities',
-        shortcut: 'Go',
+        shortcut: '打开',
         icon: PuzzleIcon,
         onSelect: () => void navigate({ to: '/skills' }),
       },
       {
         id: 'screen-mcp',
-        group: 'Screens',
+        group: '页面',
         label: 'MCP',
         keywords: 'mcp servers model context protocol presets',
-        shortcut: 'Go',
+        shortcut: '打开',
         icon: McpServerIcon,
         onSelect: () => void navigate({ to: '/mcp' }),
       },
       {
         id: 'screen-settings',
-        group: 'Screens',
-        label: 'Settings',
+        group: '页面',
+        label: '设置',
         keywords: 'preferences configuration',
-        shortcut: 'Go',
+        shortcut: '打开',
         icon: Settings01Icon,
         onSelect: () => void navigate({ to: '/settings', search: {} }),
       },
@@ -241,10 +236,10 @@ export function CommandPalette({ pathname, sessions }: CommandPaletteProps) {
         .slice(0, 5)
         .map((session) => ({
           id: `session-${session.key}`,
-          group: 'Recent Sessions',
+          group: '最近会话',
           label: getSessionLabel(session),
           keywords: `${session.key} ${session.friendlyId} ${session.title ?? ''} ${session.derivedTitle ?? ''}`,
-          shortcut: 'Open',
+          shortcut: '打开',
           icon: Chat01Icon,
           onSelect: () =>
             void navigate({
@@ -259,64 +254,64 @@ export function CommandPalette({ pathname, sessions }: CommandPaletteProps) {
     () => [
       {
         id: 'slash-new',
-        group: 'Slash Commands',
+        group: '斜杠命令',
         label: '/new',
         keywords: 'start new session conversation',
-        shortcut: 'Run',
+        shortcut: '运行',
         icon: CommandLineIcon,
         onSelect: () => runSlashCommand('/new'),
       },
       {
         id: 'slash-clear',
-        group: 'Slash Commands',
+        group: '斜杠命令',
         label: '/clear',
         keywords: 'clear current chat history conversation',
-        shortcut: 'Run',
+        shortcut: '运行',
         icon: CommandLineIcon,
         onSelect: () => runSlashCommand('/clear'),
       },
       {
         id: 'slash-model',
-        group: 'Slash Commands',
+        group: '斜杠命令',
         label: '/model',
         keywords: 'open model picker settings claude provider',
-        shortcut: 'Run',
+        shortcut: '运行',
         icon: CommandLineIcon,
         onSelect: () => runSlashCommand('/model'),
       },
       {
         id: 'slash-skills',
-        group: 'Slash Commands',
+        group: '斜杠命令',
         label: '/skills',
         keywords: 'browse manage skills page',
-        shortcut: 'Run',
+        shortcut: '运行',
         icon: CommandLineIcon,
         onSelect: () => runSlashCommand('/skills'),
       },
       {
         id: 'slash-mcp',
-        group: 'Slash Commands',
+        group: '斜杠命令',
         label: '/mcp',
         keywords: 'mcp servers model context protocol page',
-        shortcut: 'Run',
+        shortcut: '运行',
         icon: CommandLineIcon,
         onSelect: () => runSlashCommand('/mcp'),
       },
       {
         id: 'slash-skin',
-        group: 'Slash Commands',
+        group: '斜杠命令',
         label: '/skin',
         keywords: 'open appearance settings theme',
-        shortcut: 'Run',
+        shortcut: '运行',
         icon: CommandLineIcon,
         onSelect: () => runSlashCommand('/skin'),
       },
       {
         id: 'slash-save',
-        group: 'Slash Commands',
+        group: '斜杠命令',
         label: '/save',
         keywords: 'export current conversation transcript',
-        shortcut: 'Run',
+        shortcut: '运行',
         icon: CommandLineIcon,
         onSelect: () => runSlashCommand('/save'),
       },
@@ -449,11 +444,11 @@ export function CommandPalette({ pathname, sessions }: CommandPaletteProps) {
           onValueChange={setQuery}
           mode="none"
         >
-          <CommandInput placeholder="Search screens, sessions, and commands" />
+          <CommandInput placeholder="搜索页面、会话和命令" />
           <CommandPanel className="flex min-h-0 flex-1 flex-col">
             {groupedActions.length === 0 ? (
               <div className="flex h-72 items-center justify-center text-sm text-primary-600">
-                No results for “{query.trim()}”.
+                没有找到“{query.trim()}”。
               </div>
             ) : (
               <CommandList className="h-72 min-h-0">

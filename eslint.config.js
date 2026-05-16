@@ -5,7 +5,23 @@ import { tanstackConfig } from '@tanstack/eslint-config'
 export default [
   ...tanstackConfig,
   {
-    ignores: ['eslint.config.js', 'prettier.config.js', 'vite.config.ts'],
+    ignores: [
+      'eslint.config.js',
+      'prettier.config.js',
+      'vite.config.ts',
+      'dist/**',
+      'build/**',
+      '.output/**',
+      '.vinxi/**',
+      '.tanstack/**',
+      'electron/server-bundle.cjs',
+      'reports/**',
+      'screenshots/**',
+      'coverage/**',
+      'public/sw.js',
+      'scripts/**/*.js',
+      'server-entry.js',
+    ],
   },
   {
     // Block client-side imports of server-only MCP input types.

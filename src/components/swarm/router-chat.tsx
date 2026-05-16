@@ -16,7 +16,14 @@ import { cn } from '@/lib/utils'
 
 type Mode = 'auto' | 'manual' | 'broadcast'
 
-type Assignment = { workerId: string; task: string; rationale: string; expectedOutput?: string; dependsOn?: Array<string>; reviewRequired?: boolean }
+type Assignment = {
+  workerId: string
+  task: string
+  rationale: string
+  expectedOutput?: string
+  dependsOn?: Array<string>
+  reviewRequired?: boolean
+}
 type ParsedCheckpoint = {
   stateLabel: string
   result: string | null
@@ -45,7 +52,12 @@ export type DispatchResponse = {
 
 type FollowUpResponse = {
   ok: boolean
-  summary?: { checkpointed: number; stale: number; waiting: number; unavailable: number }
+  summary?: {
+    checkpointed: number
+    stale: number
+    waiting: number
+    unavailable: number
+  }
   continuation?: { results?: Array<DispatchResult> } | null
   error?: string
 }
@@ -66,18 +78,17 @@ type Props = {
 }
 
 function roleForMember(members: Array<CrewMember>, id: string): string {
-  return members.find((member) => member.id === id)?.role || 'Worker'
+  return members.find((member) => member.id === id)?.role || '智能体'
 }
 
-
 const QUICK_ROUTES = [
-  'Research',
-  'Builder',
-  'Reviewer',
-  'Docs',
-  'Ops',
-  'Best match',
-  'Auto',
+  '研究',
+  '开发',
+  '审核',
+  '文档',
+  '运维',
+  '最佳匹配',
+  '自动',
 ]
 
 export function RouterChat({
@@ -128,7 +139,7 @@ export function RouterChat({
         {
           workerId: selectedId,
           task: prompt.trim(),
-          rationale: 'Manual target.',
+          rationale: '手动指定。',
         },
       ])
     }
@@ -140,12 +151,16 @@ export function RouterChat({
     const targetLabel = selectedId
       ? selectedId
       : roomIds.length
-        ? `${roomIds.length} in room`
-        : `${members.length} workers`
+        ? `房间内 ${roomIds.length} 个`
+        : `${members.length} 个智能体`
 
     return (
       <div className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-xl px-4 pb-3">
-        <RouterClosedDock targetLabel={targetLabel} mode={mode} onOpen={onOpen} />
+        <RouterClosedDock
+          targetLabel={targetLabel}
+          mode={mode}
+          onOpen={onOpen}
+        />
       </div>
     )
   }
@@ -163,7 +178,9 @@ export function RouterChat({
       m.mission || m.lastSessionTitle,
       m.skills?.length ? `skills=${m.skills.join(',')}` : '',
       `${m.sessionCount} sess · ${m.totalTokens} tok`,
-    ].filter(Boolean).join(' · '),
+    ]
+      .filter(Boolean)
+      .join(' · '),
   }))
 
   async function autoDecompose(): Promise<Array<Assignment> | null> {
@@ -189,13 +206,13 @@ export function RouterChat({
         unassigned?: Array<string>
         error?: string
       }
-      if (!data.ok) throw new Error(data.error || 'decompose failed')
+      if (!data.ok) throw new Error(data.error || '拆解失败')
       const nextAssignments = data.assignments ?? []
       setAssignments(nextAssignments)
       setUnassigned(data.unassigned ?? [])
       return nextAssignments
     } catch (err) {
-      setDecomposeError(err instanceof Error ? err.message : 'decompose failed')
+      setDecomposeError(err instanceof Error ? err.message : '拆解失败')
       return null
     } finally {
       setDecomposing(false)
@@ -218,7 +235,7 @@ export function RouterChat({
         {
           workerId: selectedId,
           task: prompt.trim(),
-          rationale: 'Manual single-target.',
+          rationale: '手动单目标。',
         },
       ]
     } else {
@@ -226,7 +243,7 @@ export function RouterChat({
       plan = targets.map((id) => ({
         workerId: id,
         task: prompt.trim(),
-        rationale: 'Broadcast.',
+        rationale: '广播。',
       }))
     }
     if (plan.length === 0) return
@@ -252,24 +269,42 @@ export function RouterChat({
       const data = (await res.json()) as DispatchResponse
       setResults(data)
       onResults(data)
-      if (plan.length > 1 && data.results.some((result) => result.checkpointStatus === 'checkpointed')) {
-        const reviewer = members.find((member) => member.id === 'swarm6') ?? members.find((member) => /review|qa|critic/i.test(`${member.role} ${member.specialty ?? ''}`))
+      if (
+        plan.length > 1 &&
+        data.results.some(
+          (result) => result.checkpointStatus === 'checkpointed',
+        )
+      ) {
+        const reviewer =
+          members.find((member) => member.id === 'swarm6') ??
+          members.find((member) =>
+            /review|qa|critic/i.test(
+              `${member.role} ${member.specialty ?? ''}`,
+            ),
+          )
         const follow = await fetch('/api/swarm-orchestrator-loop', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            workerIds: [...new Set([...plan.map((item) => item.workerId), ...(reviewer ? [reviewer.id] : [])])],
+            workerIds: [
+              ...new Set([
+                ...plan.map((item) => item.workerId),
+                ...(reviewer ? [reviewer.id] : []),
+              ]),
+            ],
             staleMinutes: 3,
             autoContinue: true,
             allowExecution: false,
             reviewWorkerId: reviewer?.id,
           }),
         })
-        const followData = (await follow.json().catch(() => null)) as FollowUpResponse | null
+        const followData = (await follow
+          .json()
+          .catch(() => null)) as FollowUpResponse | null
         if (followData) setFollowUp(followData)
       }
     } catch (err) {
-      setDispatchError(err instanceof Error ? err.message : 'dispatch failed')
+      setDispatchError(err instanceof Error ? err.message : '分派失败')
     } finally {
       setDispatching(false)
     }
@@ -286,23 +321,36 @@ export function RouterChat({
   }
 
   return (
-    <div className={cn(embedded ? 'w-full' : 'fixed inset-x-0 bottom-0 z-40 mx-auto max-w-6xl px-4 pb-3')}>
-      <div className={cn(
-        'overflow-hidden rounded-[1.5rem] border border-[var(--theme-border)] bg-[var(--theme-card)]',
+    <div
+      className={cn(
         embedded
-          ? 'max-h-none shadow-none'
-          : 'max-h-[min(58vh,460px)] shadow-[0_-18px_50px_var(--theme-shadow)]',
-      )}>
-        <div className={cn('flex flex-wrap items-start justify-between gap-3', embedded ? 'px-3 pt-3' : 'px-5 pt-4')}>
+          ? 'w-full'
+          : 'fixed inset-x-0 bottom-0 z-40 mx-auto max-w-6xl px-4 pb-3',
+      )}
+    >
+      <div
+        className={cn(
+          'overflow-hidden rounded-[1.5rem] border border-[var(--theme-border)] bg-[var(--theme-card)]',
+          embedded
+            ? 'max-h-none shadow-none'
+            : 'max-h-[min(58vh,460px)] shadow-[0_-18px_50px_var(--theme-shadow)]',
+        )}
+      >
+        <div
+          className={cn(
+            'flex flex-wrap items-start justify-between gap-3',
+            embedded ? 'px-3 pt-3' : 'px-5 pt-4',
+          )}
+        >
           <div>
             {!embedded ? (
               <>
                 <div className="inline-flex items-center gap-2 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg)] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--theme-muted)]">
                   <HugeiconsIcon icon={FlashIcon} size={11} />
-                  Agent Router Chat
+                  智能体调度
                 </div>
                 <div className="mt-1 text-sm text-[var(--theme-muted-2)]">
-                  Type a mission, choose routing, dispatch. Keep workers selected in cards.
+                  输入任务、选择路由并分派；可在卡片中保持目标智能体。
                 </div>
               </>
             ) : null}
@@ -315,18 +363,20 @@ export function RouterChat({
                 onClick={onClose}
                 className="rounded-lg border border-[var(--theme-border)] bg-[var(--theme-card)] px-3 py-1.5 text-[11px] uppercase tracking-[0.18em] text-[var(--theme-muted)] hover:bg-[var(--theme-card2)] hover:text-[var(--theme-text)]"
               >
-                Close
+                关闭
               </button>
             ) : null}
           </div>
         </div>
 
-        <div className={cn(
-          'grid gap-3 overflow-y-auto py-3',
-          embedded
-            ? 'max-h-none px-3'
-            : 'max-h-[330px] px-5 lg:grid-cols-[1.35fr_minmax(280px,1fr)]',
-        )}>
+        <div
+          className={cn(
+            'grid gap-3 overflow-y-auto py-3',
+            embedded
+              ? 'max-h-none px-3'
+              : 'max-h-[330px] px-5 lg:grid-cols-[1.35fr_minmax(280px,1fr)]',
+          )}
+        >
           <div className="flex flex-col gap-2">
             <textarea
               rows={embedded ? 5 : 7}
@@ -335,10 +385,10 @@ export function RouterChat({
               disabled={decomposing || dispatching}
               placeholder={
                 mode === 'auto'
-                  ? "Describe the mission, e.g. 'Sweep open PRs, then summarise BenchLoop runs from PC1, draft a launch tweet.'"
+                  ? '直接说你想让团队完成什么，例如：全自动检查项目收尾、修复明显问题并给我结论。'
                   : mode === 'manual'
-                    ? `Message ${selectedId ?? 'select a worker first'}…`
-                    : "Broadcast to the room (or all workers if no room): 'Status check.'"
+                    ? `发给 ${selectedId ?? '请先选择智能体'}…`
+                    : '广播给房间内智能体；如果没有房间，则广播给全部智能体。'
               }
               className="min-h-[8rem] resize-y rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg)] px-3 py-2 text-sm text-[var(--theme-text)] placeholder:text-[var(--theme-muted)] focus:border-[var(--theme-accent)] focus:outline-none"
             />
@@ -351,9 +401,7 @@ export function RouterChat({
                     onClick={() => {
                       setMode('auto')
                       setPrompt((cur) =>
-                        cur
-                          ? cur
-                          : `Use the ${quick.toLowerCase()} specialist for this:`,
+                        cur ? cur : `请用${quick}智能体处理：`,
                       )
                     }}
                     className="rounded-lg border border-[var(--theme-border)] bg-[var(--theme-bg)] px-2.5 py-1 text-[10px] uppercase tracking-[0.18em] text-[var(--theme-muted)] hover:bg-[var(--theme-card2)] hover:text-[var(--theme-text)]"
@@ -370,11 +418,13 @@ export function RouterChat({
                 </div>
               ) : (
                 <div className="text-[11px] text-[var(--theme-muted)]">
-                  {`${prompt.trim().length} chars · ${mode === 'auto'
-                    ? 'auto-route by role'
-                    : mode === 'manual'
-                      ? `→ ${selectedId ?? 'no target'}`
-                      : `broadcast to ${roomIds.length || members.length}`}`}
+                  {`${prompt.trim().length} 字 · ${
+                    mode === 'auto'
+                      ? '按角色自动路由'
+                      : mode === 'manual'
+                        ? `→ ${selectedId ?? '未选择目标'}`
+                        : `广播给 ${roomIds.length || members.length} 个智能体`
+                  }`}
                 </div>
               )}
               <div className="flex items-center gap-2">
@@ -384,7 +434,7 @@ export function RouterChat({
                     onClick={reset}
                     className="rounded-lg border border-[var(--theme-border)] bg-[var(--theme-card)] px-3 py-1.5 text-[11px] uppercase tracking-[0.18em] text-[var(--theme-muted)] hover:bg-[var(--theme-card2)] hover:text-[var(--theme-text)]"
                   >
-                    Reset
+                    重置
                   </button>
                 ) : null}
                 <button
@@ -404,18 +454,24 @@ export function RouterChat({
                   )}
                 >
                   <HugeiconsIcon
-                    icon={mode === 'manual' ? SentIcon : mode === 'auto' ? Settings01Icon : Rocket01Icon}
+                    icon={
+                      mode === 'manual'
+                        ? SentIcon
+                        : mode === 'auto'
+                          ? Settings01Icon
+                          : Rocket01Icon
+                    }
                     size={12}
                   />
                   {dispatching || decomposing
                     ? mode === 'auto'
-                      ? 'Routing…'
-                      : 'Sending…'
+                      ? '路由中…'
+                      : '发送中…'
                     : mode === 'manual'
-                      ? `Send to ${selectedId ?? '—'}`
+                      ? `发送给 ${selectedId ?? '—'}`
                       : mode === 'broadcast'
-                        ? `Broadcast to ${roomIds.length || members.length}`
-                        : 'Route mission'}
+                        ? `广播给 ${roomIds.length || members.length}`
+                        : '分派任务'}
                 </button>
               </div>
             </div>
@@ -432,82 +488,82 @@ export function RouterChat({
           </div>
 
           {!embedded ? (
-          <div className="flex min-h-[180px] flex-col gap-2 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg)] p-3">
-            <div className="text-[11px] uppercase tracking-[0.18em] text-[var(--theme-muted)]">
-              Routing plan
-            </div>
-            {assignments.length === 0 ? (
-              <div className="text-[12px] text-[var(--theme-muted-2)]">
-                {mode === 'auto'
-                  ? 'Hit Auto decompose to see proposed routing here.'
-                  : mode === 'manual'
-                    ? 'Single target dispatch.'
-                    : 'Broadcast — no per-target plan needed.'}
+            <div className="flex min-h-[180px] flex-col gap-2 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-bg)] p-3">
+              <div className="text-[11px] uppercase tracking-[0.18em] text-[var(--theme-muted)]">
+                路由计划
               </div>
-            ) : (
-              <ol className="max-h-72 space-y-1.5 overflow-y-auto pr-1 text-[12px]">
-                {assignments.map((a, idx) => (
-                  <li
-                    key={`${a.workerId}-${idx}`}
-                    className="rounded-xl border border-[var(--theme-border)] bg-[var(--theme-card)] px-2 py-1.5"
-                  >
-                    <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-[var(--theme-muted)]">
-                      <span>
-                        → {a.workerId} · {roleForMember(members, a.workerId)}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setAssignments((c) => c.filter((_, i) => i !== idx))
-                        }
-                        className="text-[var(--theme-muted)] hover:text-[var(--theme-danger)]"
-                      >
-                        remove
-                      </button>
-                    </div>
-                    <textarea
-                      rows={4}
-                      value={a.task}
-                      onChange={(e) =>
-                        setAssignments((c) =>
-                          c.map((entry, i) =>
-                            i === idx
-                              ? { ...entry, task: e.target.value }
-                              : entry,
-                          ),
-                        )
-                      }
-                      className="mt-1 w-full resize-none rounded-md border border-[var(--theme-border)] bg-[var(--theme-bg)] px-2 py-1 text-[11px] text-[var(--theme-text)] focus:border-[var(--theme-accent)] focus:outline-none"
-                    />
-                    {a.rationale ? (
-                      <div className="mt-1 text-[10px] italic text-[var(--theme-muted-2)]">
-                        {a.rationale}
-                      </div>
-                    ) : null}
-                  </li>
-                ))}
-              </ol>
-            )}
-            {unassigned.length > 0 ? (
-              <div className="rounded-md border border-[var(--theme-warning-border)] bg-[var(--theme-warning-soft)] px-2 py-1 text-[11px] text-[var(--theme-text)]">
-                <div className="text-[10px] uppercase tracking-[0.18em] text-[var(--theme-muted)]">
-                  Unrouted notes
+              {assignments.length === 0 ? (
+                <div className="text-[12px] text-[var(--theme-muted-2)]">
+                  {mode === 'auto'
+                    ? '自动拆解后，建议路由会显示在这里。'
+                    : mode === 'manual'
+                      ? '单目标分派。'
+                      : '广播模式无需逐个目标计划。'}
                 </div>
-                <ul className="list-disc pl-4">
-                  {unassigned.map((u, i) => (
-                    <li key={i}>{u}</li>
+              ) : (
+                <ol className="max-h-72 space-y-1.5 overflow-y-auto pr-1 text-[12px]">
+                  {assignments.map((a, idx) => (
+                    <li
+                      key={`${a.workerId}-${idx}`}
+                      className="rounded-xl border border-[var(--theme-border)] bg-[var(--theme-card)] px-2 py-1.5"
+                    >
+                      <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-[var(--theme-muted)]">
+                        <span>
+                          → {a.workerId} · {roleForMember(members, a.workerId)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setAssignments((c) => c.filter((_, i) => i !== idx))
+                          }
+                          className="text-[var(--theme-muted)] hover:text-[var(--theme-danger)]"
+                        >
+                          移除
+                        </button>
+                      </div>
+                      <textarea
+                        rows={4}
+                        value={a.task}
+                        onChange={(e) =>
+                          setAssignments((c) =>
+                            c.map((entry, i) =>
+                              i === idx
+                                ? { ...entry, task: e.target.value }
+                                : entry,
+                            ),
+                          )
+                        }
+                        className="mt-1 w-full resize-none rounded-md border border-[var(--theme-border)] bg-[var(--theme-bg)] px-2 py-1 text-[11px] text-[var(--theme-text)] focus:border-[var(--theme-accent)] focus:outline-none"
+                      />
+                      {a.rationale ? (
+                        <div className="mt-1 text-[10px] italic text-[var(--theme-muted-2)]">
+                          {a.rationale}
+                        </div>
+                      ) : null}
+                    </li>
                   ))}
-                </ul>
-              </div>
-            ) : null}
-          </div>
+                </ol>
+              )}
+              {unassigned.length > 0 ? (
+                <div className="rounded-md border border-[var(--theme-warning-border)] bg-[var(--theme-warning-soft)] px-2 py-1 text-[11px] text-[var(--theme-text)]">
+                  <div className="text-[10px] uppercase tracking-[0.18em] text-[var(--theme-muted)]">
+                    未路由说明
+                  </div>
+                  <ul className="list-disc pl-4">
+                    {unassigned.map((u, i) => (
+                      <li key={i}>{u}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
           ) : null}
         </div>
 
         {!embedded && results ? (
           <div className="max-h-64 overflow-y-auto border-t border-[var(--theme-border)] px-5 py-3">
             <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.18em] text-[var(--theme-muted)]">
-              <span>Dispatch results</span>
+              <span>分派结果</span>
               <span className="inline-flex items-center gap-1 text-[var(--theme-muted)]">
                 <HugeiconsIcon icon={Clock01Icon} size={11} />
                 {((results.completedAt - results.dispatchedAt) / 1000).toFixed(
@@ -532,7 +588,11 @@ export function RouterChat({
                       <HugeiconsIcon
                         icon={r.ok ? CheckmarkCircle02Icon : AlertCircleIcon}
                         size={11}
-                        className={r.ok ? 'text-[var(--theme-accent)]' : 'text-[var(--theme-danger)]'}
+                        className={
+                          r.ok
+                            ? 'text-[var(--theme-accent)]'
+                            : 'text-[var(--theme-danger)]'
+                        }
                       />
                       {r.workerId}
                     </span>
@@ -548,7 +608,7 @@ export function RouterChat({
                   {r.checkpoint ? (
                     <div className="mt-2 rounded-lg border border-[var(--theme-border)] bg-[var(--theme-bg)] p-2">
                       <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--theme-muted)]">
-                        Checkpoint · {r.checkpoint.stateLabel}
+                        检查点 · {r.checkpoint.stateLabel}
                       </div>
                       {r.checkpoint.result ? (
                         <div className="mt-1 line-clamp-4 text-[11px] text-[var(--theme-text)]">
@@ -557,19 +617,19 @@ export function RouterChat({
                       ) : null}
                       {r.checkpoint.nextAction ? (
                         <div className="mt-1 text-[10px] text-[var(--theme-muted)]">
-                          Next: {r.checkpoint.nextAction}
+                          下一步： {r.checkpoint.nextAction}
                         </div>
                       ) : null}
                     </div>
                   ) : r.checkpointStatus === 'timeout' ? (
                     <div className="mt-2 rounded-lg border border-[var(--theme-warning-border)] bg-[var(--theme-warning-soft)] p-2 text-[11px] text-[var(--theme-text)]">
-                      Delivered, waiting for checkpoint. Orchestrator loop can follow up.
+                      已送达，等待检查点；主智能体循环可继续跟进。
                     </div>
                   ) : null}
                   {r.output ? (
                     <pre className="mt-2 max-h-44 overflow-auto whitespace-pre-wrap text-[var(--theme-text)]">
                       {r.output.length > 1800
-                        ? `${r.output.slice(0, 1800)}…\n[truncated]`
+                        ? `${r.output.slice(0, 1800)}…\n[已截断]`
                         : r.output}
                     </pre>
                   ) : null}
@@ -582,14 +642,15 @@ export function RouterChat({
         {!embedded && followUp ? (
           <div className="border-t border-[var(--theme-border)] px-5 py-3 text-[11px] text-[var(--theme-text)]">
             <div className="font-semibold uppercase tracking-[0.18em] text-[var(--theme-muted)]">
-              Orchestrator follow-up
+              主智能体跟进
             </div>
             <div className="mt-1 text-[var(--theme-muted-2)]">
-              Parsed {followUp.summary?.checkpointed ?? 0} checkpoints · stale {followUp.summary?.stale ?? 0} · continuation {followUp.continuation ? 'sent' : 'not needed'}
+              已解析 {followUp.summary?.checkpointed ?? 0} 个检查点 · 过期{' '}
+              {followUp.summary?.stale ?? 0} · 续跑{' '}
+              {followUp.continuation ? '已发送' : '无需处理'}
             </div>
           </div>
         ) : null}
-
       </div>
     </div>
   )
@@ -611,18 +672,27 @@ function RouterClosedDock({
       className="flex w-full items-center justify-between gap-3 rounded-full border border-[var(--theme-border)] bg-[var(--theme-card)] px-4 py-3 text-left text-[var(--theme-text)] shadow-[0_-12px_34px_var(--theme-shadow)] transition-colors hover:border-[var(--theme-accent)]"
     >
       <span className="inline-flex min-w-0 items-center gap-2">
-        <HugeiconsIcon icon={FlashIcon} size={14} className="text-[var(--theme-accent)]" />
+        <HugeiconsIcon
+          icon={FlashIcon}
+          size={14}
+          className="text-[var(--theme-accent)]"
+        />
         <span className="min-w-0">
           <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--theme-muted)]">
-            Router
+            调度
           </span>
           <span className="block truncate text-sm text-[var(--theme-text)]">
-            {mode} · {targetLabel}
+            {mode === 'auto'
+              ? '自动'
+              : mode === 'manual'
+                ? '单个智能体'
+                : '广播'}{' '}
+            · {targetLabel}
           </span>
         </span>
       </span>
       <span className="shrink-0 rounded-full bg-[var(--theme-accent)] px-3 py-1 text-xs font-semibold text-primary-950">
-        Open
+        打开
       </span>
     </button>
   )
@@ -644,10 +714,12 @@ function ModeToggle({
           onClick={() => setMode(m)}
           className={cn(
             'rounded-lg px-3 py-1 transition-colors',
-            mode === m ? 'bg-[var(--theme-accent)] text-primary-950' : 'hover:bg-[var(--theme-card2)] hover:text-[var(--theme-text)]',
+            mode === m
+              ? 'bg-[var(--theme-accent)] text-primary-950'
+              : 'hover:bg-[var(--theme-card2)] hover:text-[var(--theme-text)]',
           )}
         >
-          {m === 'manual' ? 'one agent' : m}
+          {m === 'manual' ? '单个智能体' : m === 'auto' ? '自动' : '广播'}
         </button>
       ))}
     </div>

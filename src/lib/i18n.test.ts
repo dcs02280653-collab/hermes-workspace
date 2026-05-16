@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { LOCALE_LABELS, t, type LocaleId } from './i18n'
+import { LOCALE_LABELS, t } from './i18n'
+import type { LocaleId } from './i18n'
 
 function withLocale<T>(locale: LocaleId, fn: () => T): T {
   const originalWindow = globalThis.window
@@ -37,8 +38,11 @@ function withLocale<T>(locale: LocaleId, fn: () => T): T {
 describe('i18n translations', () => {
   it('uses Simplified Chinese labels for wired navigation keys', () => {
     withLocale('zh', () => {
-      expect(t('nav.dashboard')).toBe('仪表板')
-      expect(t('nav.profiles')).toBe('配置文件')
+      expect(t('nav.dashboard')).toBe('总览')
+      expect(t('nav.chat')).toBe('对话')
+      expect(t('nav.jobs')).toBe('自动任务')
+      expect(t('nav.profiles')).toBe('运行配置')
+      expect(t('skills.marketplace')).toBe('技能商店')
     })
   })
 
@@ -57,7 +61,7 @@ describe('i18n translations', () => {
   })
 
   it('exposes readable locale labels for contributor-targeted languages', () => {
-    expect(LOCALE_LABELS.zh).toBe('中文')
+    expect(LOCALE_LABELS.zh).toBe('中文（简体）')
     expect(LOCALE_LABELS.ru).toBe('Русский')
   })
 })

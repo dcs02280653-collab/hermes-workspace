@@ -1,6 +1,7 @@
 import { Component } from 'react'
 import type { ErrorInfo, ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
+import { t } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 type ErrorBoundaryProps = {
@@ -38,10 +39,8 @@ export class ErrorBoundary extends Component<
   render() {
     if (!this.state.error) return this.props.children
 
-    const title = this.props.title ?? 'Something went wrong'
-    const description =
-      this.props.description ??
-      'The chat encountered an unexpected issue. Reload to try again.'
+    const title = this.props.title ?? t('errorBoundary.title')
+    const description = this.props.description ?? t('errorBoundary.description')
 
     return (
       <div
@@ -65,7 +64,9 @@ export class ErrorBoundary extends Component<
             </pre>
           ) : null}
           <div className="mt-5 flex justify-center">
-            <Button onClick={() => this.reloadPage()}>Reload</Button>
+            <Button onClick={() => this.reloadPage()}>
+              {t('common.reload')}
+            </Button>
           </div>
         </div>
       </div>

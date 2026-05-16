@@ -27,12 +27,12 @@ import { filterResults, useSearchData } from '@/hooks/use-search-data'
 import { cn } from '@/lib/utils'
 
 const SCOPE_TABS: Array<{ value: SearchScope; label: string }> = [
-  { value: 'all', label: 'All' },
-  { value: 'chats', label: '💬 Chats' },
-  { value: 'files', label: '📁 Files' },
-  { value: 'agents', label: '🤖 Agents' },
-  { value: 'skills', label: '🛠️ Skills' },
-  { value: 'actions', label: '⚡ Actions' },
+  { value: 'all', label: '全部' },
+  { value: 'chats', label: '💬 对话' },
+  { value: 'files', label: '📁 文件' },
+  { value: 'agents', label: '🤖 智能体' },
+  { value: 'skills', label: '🛠️ 技能' },
+  { value: 'actions', label: '⚡ 快捷动作' },
 ]
 
 const RESULT_LIMITS = {
@@ -83,8 +83,8 @@ export function SearchModal() {
       {
         id: 'qa-new-chat',
         emoji: '💬',
-        label: 'New Chat',
-        description: 'Start a new conversation session',
+        label: '新建托管对话',
+        description: '从自然语言开始一次新任务',
         onSelect: () => {
           closeModal()
           // /chat redirects to last session — force the new sentinel. See #300.
@@ -94,8 +94,8 @@ export function SearchModal() {
       {
         id: 'qa-skills',
         emoji: '🛠️',
-        label: 'Skills',
-        description: 'Manage installed and available skills',
+        label: '技能',
+        description: '管理已安装和可用技能',
         onSelect: () => {
           closeModal()
           navigate({ to: '/skills' })
@@ -105,7 +105,7 @@ export function SearchModal() {
         id: 'qa-mcp',
         emoji: '🔌',
         label: 'MCP',
-        description: 'Manage MCP servers and presets',
+        description: '管理 MCP 服务和预设',
         onSelect: () => {
           closeModal()
           navigate({ to: '/mcp' })
@@ -114,8 +114,8 @@ export function SearchModal() {
       {
         id: 'qa-memory',
         emoji: '🧠',
-        label: 'Memory',
-        description: 'Browse durable memory entries',
+        label: '记忆',
+        description: '浏览长期记忆条目',
         onSelect: () => {
           closeModal()
           navigate({ to: '/memory' })
@@ -124,8 +124,8 @@ export function SearchModal() {
       {
         id: 'qa-files',
         emoji: '📁',
-        label: 'Files',
-        description: 'Toggle the file explorer sidebar',
+        label: '文件',
+        description: '打开或收起文件侧栏',
         onSelect: () => {
           closeModal()
           emitSearchModalEvent(SEARCH_MODAL_EVENTS.TOGGLE_FILE_EXPLORER)
@@ -134,8 +134,8 @@ export function SearchModal() {
       {
         id: 'qa-settings',
         emoji: '⚙️',
-        label: 'Settings',
-        description: 'Open the settings workspace',
+        label: '设置',
+        description: '打开工作台设置',
         onSelect: () => {
           closeModal()
           navigate({ to: '/settings', search: {} })
@@ -192,7 +192,7 @@ export function SearchModal() {
       scope: 'chats',
       icon: <HugeiconsIcon icon={Chat01Icon} size={20} strokeWidth={1.5} />,
       title: entry.title || entry.friendlyId,
-      snippet: entry.preview || `Session: ${entry.key}`,
+      snippet: entry.preview || `会话：${entry.key}`,
       meta: entry.updatedAt
         ? new Date(entry.updatedAt).toLocaleTimeString()
         : '',
@@ -242,8 +242,8 @@ export function SearchModal() {
       ),
       title: entry.name,
       snippet: entry.description,
-      meta: entry.installed ? 'Installed' : 'Available',
-      badge: entry.installed ? 'Installed' : 'Not Installed',
+      meta: entry.installed ? '已安装' : '可用',
+      badge: entry.installed ? '已安装' : '未安装',
       onSelect: () => {
         closeModal()
         navigate({ to: '/skills' })
@@ -266,7 +266,7 @@ export function SearchModal() {
         ),
         title: entry.label,
         snippet: entry.description,
-        meta: 'Action',
+        meta: '动作',
         onSelect: entry.onSelect,
       })
       if (actions.length >= RESULT_LIMITS.actions) break

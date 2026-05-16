@@ -1626,8 +1626,8 @@ function ChatComposerComponent({
 
   const hasDraft = value.trim().length > 0 || attachments.length > 0
   const promptPlaceholder = isMobileViewport
-    ? 'Message...'
-    : 'Ask anything... (↵ to send · ⇧↵ new line · ⌘⇧M switch model)'
+    ? '输入消息…'
+    : '直接说你想完成什么，例如：托管，继续项目收尾（↵ 发送 · ⇧↵ 换行）'
   const slashCommandQuery = useMemo(() => readSlashCommandQuery(value), [value])
   const isSlashMenuOpen =
     slashCommandQuery !== null && !disabled && !isSlashMenuDismissed
@@ -2161,7 +2161,7 @@ function ChatComposerComponent({
               {/* + button — opens bottom sheet actions menu */}
               <button
                 type="button"
-                aria-label="Actions"
+                aria-label="更多操作"
                 disabled={disabled}
                 onClick={(event) => {
                   event.stopPropagation()
@@ -2202,7 +2202,7 @@ function ChatComposerComponent({
                   <button
                     type="button"
                     onClick={handleAbort}
-                    aria-label="Stop generation"
+                    aria-label="停止生成"
                     className="size-9 rounded-full bg-red-500 flex items-center justify-center text-white transition-all duration-150"
                   >
                     <HugeiconsIcon icon={StopIcon} size={18} strokeWidth={2} />
@@ -2214,7 +2214,7 @@ function ChatComposerComponent({
                     type="button"
                     onClick={handleSubmit}
                     disabled={submitDisabled}
-                    aria-label="Send message"
+                    aria-label="发送消息"
                     className="size-9 rounded-full bg-accent-500 flex items-center justify-center text-white transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95"
                   >
                     <HugeiconsIcon
@@ -2240,10 +2240,10 @@ function ChatComposerComponent({
                     onPointerLeave={handleMicPointerUp}
                     aria-label={
                       voiceRecorder.isRecording
-                        ? 'Recording voice note'
+                        ? '正在录制语音笔记'
                         : voiceInput.isListening
-                          ? 'Stop listening'
-                          : 'Voice input'
+                          ? '停止听写'
+                          : '语音输入'
                     }
                     disabled={disabled}
                     className={cn(
@@ -2272,7 +2272,7 @@ function ChatComposerComponent({
                     type="button"
                     onClick={handleSubmit}
                     disabled={submitDisabled}
-                    aria-label="Send message"
+                    aria-label="发送消息"
                     className="size-9 rounded-full bg-accent-500 flex items-center justify-center text-white transition-all duration-150 disabled:opacity-30 disabled:cursor-not-allowed"
                   >
                     <HugeiconsIcon
@@ -2290,7 +2290,7 @@ function ChatComposerComponent({
                   <>
                     <button
                       type="button"
-                      aria-label="Close actions"
+                      aria-label="关闭操作菜单"
                       className="fixed inset-0 z-[199] bg-black/30"
                       onClick={() => {
                         setIsMobileActionsMenuOpen(false)
@@ -2300,12 +2300,12 @@ function ChatComposerComponent({
                     <div
                       className="fixed bottom-0 left-0 right-0 z-[200] rounded-t-2xl bg-white shadow-2xl pb-safe dark:bg-neutral-900 animate-in slide-in-from-bottom-10 duration-200"
                       role="dialog"
-                      aria-label="Actions"
+                      aria-label="更多操作"
                       onClick={(event) => event.stopPropagation()}
                     >
                       <div className="mx-auto mt-3 mb-4 h-1 w-10 rounded-full bg-neutral-300 dark:bg-neutral-600" />
                       <div className="px-4 pb-2 text-sm font-semibold text-neutral-500 dark:text-neutral-400">
-                        Actions
+                        更多操作
                       </div>
                       <div className="grid grid-cols-2 gap-2 px-4 pb-4">
                         {/* Attach File — keep sheet open so iOS picker can layer on top */}
@@ -2394,7 +2394,7 @@ function ChatComposerComponent({
                               />
                             </span>
                             <span className="text-sm font-medium text-neutral-800 dark:text-neutral-100">
-                              New Session
+                              新建对话
                             </span>
                           </button>
                         ) : null}
@@ -2631,12 +2631,12 @@ function ChatComposerComponent({
             />
             <PromptInputActions className="justify-between px-1.5 md:px-3 gap-0.5 md:gap-2">
               <div className="flex min-w-0 flex-1 items-center gap-0 md:gap-1">
-                <PromptInputAction tooltip="Add attachment">
+                <PromptInputAction tooltip="添加附件">
                   <Button
                     size="icon-sm"
                     variant="ghost"
                     className="rounded-lg text-primary-500 hover:bg-primary-100 dark:hover:bg-primary-800 hover:text-primary-500"
-                    aria-label="Add attachment"
+                    aria-label="添加附件"
                     disabled={disabled}
                     onClick={handleOpenAttachmentPicker}
                   >
@@ -2648,12 +2648,12 @@ function ChatComposerComponent({
                   </Button>
                 </PromptInputAction>
                 {hasDraft && !isLoading && (
-                  <PromptInputAction tooltip="Clear draft">
+                  <PromptInputAction tooltip="清空草稿">
                     <Button
                       size="icon-sm"
                       variant="ghost"
                       className="rounded-lg text-primary-400 hover:bg-primary-100 dark:hover:bg-primary-800 hover:text-red-600"
-                      aria-label="Clear draft"
+                      aria-label="清空草稿"
                       onClick={handleClearDraft}
                     >
                       <HugeiconsIcon
@@ -2685,8 +2685,8 @@ function ChatComposerComponent({
                         setIsModelMenuOpen(false)
                       }}
                       className="inline-flex h-8 items-center gap-1 rounded-full bg-primary-100/70 px-2 text-xs font-medium text-primary-600 transition-colors hover:bg-primary-200/80 dark:hover:bg-primary-800/60"
-                      title="Chat controls"
-                      aria-label="Chat controls"
+                      title="对话控制"
+                      aria-label="对话控制"
                     >
                       <svg
                         width="13"
@@ -2711,7 +2711,7 @@ function ChatComposerComponent({
                     {isControlsMenuOpen ? (
                       <div className="absolute bottom-full left-0 z-[190] mb-2 w-[min(32rem,calc(100vw-2rem))] min-w-[18rem] overflow-visible rounded-2xl border border-neutral-200 bg-white p-2 shadow-xl animate-in fade-in slide-in-from-bottom-2 duration-150 dark:border-neutral-700 dark:bg-neutral-900">
                         <div className="mb-2 px-2 pt-1 text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
-                          Chat controls
+                          对话控制
                         </div>
                         <div className="flex flex-wrap items-start gap-2">
                           <div
@@ -2982,10 +2982,10 @@ function ChatComposerComponent({
                       )}
                       aria-label={
                         voiceRecorder.isRecording
-                          ? 'Recording voice note'
+                          ? '正在录制语音笔记'
                           : voiceInput.isListening
-                            ? 'Stop listening'
-                            : 'Voice input'
+                            ? '停止听写'
+                            : '语音输入'
                       }
                       disabled={disabled}
                     >
@@ -3004,13 +3004,13 @@ function ChatComposerComponent({
                   </PromptInputAction>
                 ) : null}
                 {isLoading ? (
-                  <PromptInputAction tooltip="Stop generation">
+                  <PromptInputAction tooltip="停止生成">
                     <Button
                       onClick={handleAbort}
                       size="icon-sm"
                       variant="destructive"
                       className="rounded-md"
-                      aria-label="Stop generation"
+                      aria-label="停止生成"
                     >
                       <HugeiconsIcon
                         icon={StopIcon}
@@ -3021,14 +3021,14 @@ function ChatComposerComponent({
                   </PromptInputAction>
                 ) : (
                   <>
-                    <PromptInputAction tooltip="Send message">
+                    <PromptInputAction tooltip="发送消息">
                       <Button
                         type="button"
                         onClick={handleSubmit}
                         disabled={submitDisabled}
                         size="icon-sm"
                         className="rounded-full"
-                        aria-label="Send message"
+                        aria-label="发送消息"
                       >
                         <HugeiconsIcon
                           icon={ArrowUp02Icon}

@@ -50,6 +50,8 @@ const TerminalWorkspace = lazy(() =>
   })),
 )
 
+const STARTUP_OVERLAY_GRACE_MS = 6_000
+
 export const DESKTOP_SIDEBAR_BACKDROP_CLASS =
   'fixed left-0 bottom-0 top-[var(--titlebar-h,0px)] w-[300px] z-10 bg-black/10 backdrop-blur-[1px]'
 
@@ -112,6 +114,7 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
   // The ConnectionStartupScreen overlay verifies the real status on mount.
   const [authStatus, setAuthStatus] = useState<AuthStatus | null>(null)
   const [connectionVerified, setConnectionVerified] = useState(false)
+  const [startupOverlayReady, setStartupOverlayReady] = useState(false)
 
   const authState = {
     checked: !isClient || connectionVerified,
@@ -123,6 +126,19 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
     setAuthStatus(status)
     setConnectionVerified(true)
   }, [])
+
+  // Delay the heavyweight startup overlay. Daily work should show the shell
+  // first; only escalate to the full-screen setup guide if both quick checks and
+  // the background auto-start path still have not confirmed a usable backend.
+  useEffect(() => {
+    if (typeof window === 'undefined' || connectionVerified) return undefined
+    setStartupOverlayReady(false)
+    const timer = window.setTimeout(
+      () => setStartupOverlayReady(true),
+      STARTUP_OVERLAY_GRACE_MS,
+    )
+    return () => window.clearTimeout(timer)
+  }, [connectionVerified, pathname])
 
   // Fallback startup verification in the shell itself.
   // This prevents a bad loading loop if the splash component gets stuck even
@@ -187,14 +203,25 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
   const activeFriendlyId = chatMatch ? chatMatch[1] : 'main'
   const isOnChatRoute = Boolean(chatMatch) || pathname === '/new'
   const isOnTerminalRoute = pathname.startsWith('/terminal')
-  const isOnPlaygroundRoute = pathname === '/playground' || pathname.startsWith('/playground/')
-  const isOnHermesWorldLandingRoute = pathname === '/hermes-world' || pathname.startsWith('/hermes-world/') || pathname === '/world' || pathname.startsWith('/world/')
+  const isOnPlaygroundRoute =
+    pathname === '/playground' || pathname.startsWith('/playground/')
+  const isOnHermesWorldLandingRoute =
+    pathname === '/hermes-world' ||
+    pathname.startsWith('/hermes-world/') ||
+    pathname === '/world' ||
+    pathname.startsWith('/world/')
+  const isDailyEntryRoute =
+    pathname === '/' || pathname === '/dashboard' || isOnChatRoute
   const isEmbeddedSurface =
-    search?.embed === '1' || search?.embed === 'true' || search?.mode === 'embed'
+    search?.embed === '1' ||
+    search?.embed === 'true' ||
+    search?.mode === 'embed'
   const isChromeFreeSurface = isEmbeddedSurface || isOnHermesWorldLandingRoute
   const hideChatSidebar = isOnChatRoute && chatFocusMode
   const showDesktopSidebarBackdrop =
     !isChromeFreeSurface && !isMobile && !isOnChatRoute && !sidebarCollapsed
+  const shouldShowStartupOverlay =
+    !authState.checked && startupOverlayReady && !isDailyEntryRoute
 
   const isNewChat = activeFriendlyId === 'new'
 
@@ -309,7 +336,7 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
   return (
     <>
       <div
-        className="relative overflow-hidden theme-bg theme-text"
+        className="workspace-shell relative overflow-hidden theme-bg theme-text"
         style={shellStyle}
       >
         <ClaudeReconnectBanner enabled={authState.checked} />
@@ -342,7 +369,9 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
         <div
           className={cn(
             'grid h-full grid-cols-1 grid-rows-[minmax(0,1fr)] overflow-hidden',
-            hideChatSidebar || isChromeFreeSurface ? 'md:grid-cols-1' : 'md:grid-cols-[auto_1fr]',
+            hideChatSidebar || isChromeFreeSurface
+              ? 'md:grid-cols-1'
+              : 'md:grid-cols-[auto_1fr]',
           )}
         >
           {/* Activity ticker bar */}
@@ -433,11 +462,17 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
           </main>
 
           {/* Chat panel — visible on non-chat routes (but not in HermesWorld, which has its own in-game chat) */}
-          {!isOnChatRoute && !isOnPlaygroundRoute && !isChromeFreeSurface && !isMobile && <ChatPanel />}
+          {!isOnChatRoute &&
+            !isOnPlaygroundRoute &&
+            !isChromeFreeSurface &&
+            !isMobile && <ChatPanel />}
         </div>
 
         {/* Floating chat toggle — visible on non-chat routes (but not in HermesWorld) */}
-        {!isChromeFreeSurface && !isOnChatRoute && !isOnPlaygroundRoute && !isMobile && <ChatPanelToggle />}
+        {!isChromeFreeSurface &&
+          !isOnChatRoute &&
+          !isOnPlaygroundRoute &&
+          !isMobile && <ChatPanelToggle />}
 
         {showDesktopSidebarBackdrop ? (
           <button
@@ -448,16 +483,21 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
           />
         ) : null}
 
-        {!authState.checked ? (
+        {shouldShowStartupOverlay ? (
           <ConnectionStartupScreen onConnected={handleStartupConnected} />
         ) : null}
       </div>
 
       {!isChromeFreeSurface ? <MobileHamburgerMenu /> : null}
-      {!isChromeFreeSurface && !isMobile && !isOnChatRoute && settings.showSystemMetricsFooter ? (
+      {!isChromeFreeSurface &&
+      !isMobile &&
+      !isOnChatRoute &&
+      settings.showSystemMetricsFooter ? (
         <SystemMetricsFooter leftOffsetPx={sidebarCollapsed ? 48 : 300} />
       ) : null}
-      {!isChromeFreeSurface ? <CommandPalette pathname={pathname} sessions={sessions} /> : null}
+      {!isChromeFreeSurface ? (
+        <CommandPalette pathname={pathname} sessions={sessions} />
+      ) : null}
     </>
   )
 }

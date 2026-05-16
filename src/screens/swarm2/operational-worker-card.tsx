@@ -264,23 +264,23 @@ export function OperationalWorkerCard({
     }> = [
       {
         key: 'tasks',
-        label: 'Tasks',
-        meta: `${activeCount} active lanes`,
-        helper: 'Tracked work for this agent lives here.',
+        label: '任务',
+        meta: `${activeCount} 条活跃线索`,
+        helper: '这个智能体的任务会集中在这里。',
       },
       {
         key: 'output',
-        label: 'Output',
-        meta: `${artifacts.length} artifacts · ${previews.length} previews`,
-        helper: 'Published runtime artifacts, previews, and reports.',
+        label: '产出',
+        meta: `${artifacts.length} 个产物 · ${previews.length} 个预览`,
+        helper: '运行产物、预览和报告会显示在这里。',
       },
     ]
     if (cardChangedFiles.length > 0) {
       panels.push({
         key: 'files',
-        label: 'Files',
-        meta: `${cardChangedFiles.length} changed`,
-        helper: 'Git-inferred file changes until runtime artifacts replace them.',
+        label: '文件',
+        meta: `${cardChangedFiles.length} 个变更`,
+        helper: '在运行产物就绪前，先展示 Git 推断出的文件变更。',
       })
     }
     return panels
@@ -433,7 +433,7 @@ export function OperationalWorkerCard({
 
       {!member.profileFound ? (
         <div className="mb-2 rounded-xl border border-amber-400/35 bg-amber-500/10 px-3 py-2 text-center text-[11px] text-amber-200">
-          Roster-only agent, not provisioned yet. Configure now, bootstrap profile later.
+          该智能体还只是名册成员，尚未完成配置。可先配置身份，稍后再启动运行配置。
         </div>
       ) : null}
 
@@ -499,7 +499,7 @@ export function OperationalWorkerCard({
           </div>
 
           <p className="mb-2 mx-auto max-w-2xl text-center text-[11px] leading-relaxed text-[var(--theme-muted)]">
-            {activeFocusPanel?.helper ?? 'Worker details'}
+            {activeFocusPanel?.helper ?? '智能体详情'}
           </p>
 
           {focusPanel === 'tasks' ? (
@@ -555,7 +555,7 @@ export function OperationalWorkerCard({
           className="inline-flex items-center gap-1 rounded-full border border-[var(--theme-border)] bg-[var(--theme-bg)] px-2.5 py-1 text-[var(--theme-muted)] transition-colors hover:bg-[var(--theme-card2)] hover:text-[var(--theme-text)]"
         >
           <HugeiconsIcon icon={CheckListIcon} size={11} />
-          Route to agent
+          分派任务
         </button>
         <button
           type="button"
@@ -563,7 +563,7 @@ export function OperationalWorkerCard({
           className="inline-flex items-center gap-1 rounded-full border border-[var(--theme-border)] bg-[var(--theme-bg)] px-2.5 py-1 text-[var(--theme-muted)] transition-colors hover:bg-[var(--theme-card2)] hover:text-[var(--theme-text)]"
         >
           <HugeiconsIcon icon={ComputerTerminal01Icon} size={11} />
-          Open terminal
+          打开终端
         </button>
       </div>
       </>

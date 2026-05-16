@@ -17,20 +17,20 @@ type SuggestionChip = {
 
 const SUGGESTIONS: Array<SuggestionChip> = [
   {
-    label: 'Analyze workspace',
+    label: '托管推进项目',
     prompt:
-      'Analyze this workspace structure and give me 3 engineering risks. Use tools and keep it concise.',
+      '托管，继续当前项目的主线任务。先做影响面扫描，合理切片，完成后自审计并给我结论。',
     icon: CodeIcon,
   },
   {
-    label: 'Save a preference',
+    label: '沉淀这篇内容',
     prompt:
-      'Save this to memory exactly: "For demos, respond in 3 bullets max and put risk first." Then confirm saved.',
+      '分析我给出的链接或材料，提炼精髓，判断哪些应该进入长期记忆、知识库或工作流规则。',
     icon: BrainIcon,
   },
   {
-    label: 'Create a file',
-    prompt: 'Create demo-checklist.md with 5 launch checks for this app.',
+    label: '启动团队审查',
+    prompt: '启动多智能体审查：先找风险，再给修复顺序，最后形成可执行清单。',
     icon: PuzzleIcon,
   },
 ]
@@ -44,7 +44,9 @@ export function ChatEmptyState({
   onSuggestionClick,
   compact = false,
 }: ChatEmptyStateProps) {
-  const [activeProfile, setActiveProfile] = useState<ProfileSummary | null>(null)
+  const [activeProfile, setActiveProfile] = useState<ProfileSummary | null>(
+    null,
+  )
 
   useEffect(() => {
     fetch('/api/profiles/list')
@@ -64,6 +66,7 @@ export function ChatEmptyState({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: 'easeOut' }}
+      data-testid="chat-empty-state"
       className="flex h-full flex-col items-center justify-center px-4 py-8"
     >
       <div className="flex max-w-xl flex-col items-center text-center">
@@ -82,11 +85,8 @@ export function ChatEmptyState({
         </div>
 
         {/* Editorial micro-label */}
-        <p
-          className="micro-label mb-2"
-          style={{ color: 'var(--theme-muted)' }}
-        >
-          Hermes Workspace
+        <p className="micro-label mb-2" style={{ color: 'var(--theme-muted)' }}>
+          托管工作台
         </p>
 
         {/* Editorial display title */}
@@ -94,11 +94,14 @@ export function ChatEmptyState({
           className="editorial-display text-3xl"
           style={{ color: 'var(--theme-text)' }}
         >
-          Begin a session
+          把任务交给 Hermes
         </h2>
 
         {activeProfile && (
-          <span className="mt-2 text-xs" style={{ color: 'var(--theme-accent)' }}>
+          <span
+            className="mt-2 text-xs"
+            style={{ color: 'var(--theme-accent)' }}
+          >
             {activeProfile.name}
             {activeProfile.model ? ` · ${activeProfile.model}` : ''}
           </span>
@@ -107,7 +110,7 @@ export function ChatEmptyState({
         {!compact && (
           <>
             <p className="mt-3 text-sm" style={{ color: 'var(--theme-muted)' }}>
-              Agent chat · live tools · memory · full observability
+              自然语言入口 · 多智能体执行 · 记忆沉淀 · 全程可观察
             </p>
           </>
         )}

@@ -2704,6 +2704,16 @@ export function ChatScreen({
               onRefresh={handleRefreshHistory}
               loading={historyLoading}
               empty={historyEmpty}
+              loadingState={
+                isNewChat ? (
+                  <ChatEmptyState
+                    compact={compact}
+                    onSuggestionClick={(prompt) => {
+                      composerHandleRef.current?.setValue(prompt + ' ')
+                    }}
+                  />
+                ) : undefined
+              }
               emptyState={
                 <ChatEmptyState
                   compact={compact}

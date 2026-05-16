@@ -24,9 +24,9 @@ function classifyConnectionError(
 
   if (!normalizedError && !status) {
     return {
-      title: 'Not connected',
-      description: "Hermes Workspace can't reach Hermes Agent.",
-      action: 'Check that Hermes is running, then try again.',
+      title: '尚未连接',
+      description: 'Hermes Workspace 暂时无法连接 Hermes Agent。',
+      action: '确认 Hermes 正在运行后重试。',
     }
   }
 
@@ -37,9 +37,9 @@ function classifyConnectionError(
     lower.includes('unauthorized')
   ) {
     return {
-      title: 'Authentication required',
-      description: 'Hermes Agent rejected the connection token.',
-      action: 'Go to Settings -> Advanced -> Hermes Agent to update your token.',
+      title: '需要重新授权',
+      description: 'Hermes Agent 拒绝了当前连接令牌。',
+      action: '前往“设置 → 高级 → Hermes Agent”更新令牌。',
     }
   }
 
@@ -49,17 +49,17 @@ function classifyConnectionError(
     lower.includes('not paired')
   ) {
     return {
-      title: 'Pairing required',
-      description: "This device isn't paired with Hermes Agent yet.",
-      action: 'Check Hermes Agent connection.',
+      title: '需要配对设备',
+      description: '这台设备还没有与 Hermes Agent 配对。',
+      action: '检查 Hermes Agent 连接状态。',
     }
   }
 
   if (lower.includes('econnrefused') && lower.includes('8642')) {
     return {
-      title: 'Hermes Agent gateway not running',
-      description: 'The Hermes Agent gateway is not running on port 8642.',
-      action: 'Run the official Hermes installer, then start the gateway with: hermes gateway run',
+      title: 'Hermes Agent 网关未运行',
+      description: 'Hermes Agent 网关没有在 8642 端口运行。',
+      action: '先启动 Hermes Agent 网关，再回到工作台重试。',
     }
   }
 
@@ -71,16 +71,16 @@ function classifyConnectionError(
     lower.includes('timeout')
   ) {
     return {
-      title: 'Hermes Agent unreachable',
-      description: "Can't connect to Hermes Agent at the configured URL.",
-      action: 'Make sure Hermes is running and the URL is correct.',
+      title: '无法连接 Hermes Agent',
+      description: '无法连接到当前配置的 Hermes Agent 地址。',
+      action: '确认 Hermes 正在运行，并检查连接地址是否正确。',
     }
   }
 
   return {
-    title: 'Connection error',
-    description: normalizedError || 'Something went wrong.',
-    action: 'Try refreshing or check Settings -> Advanced -> Hermes.',
+    title: '连接异常',
+    description: normalizedError || '连接过程中出现未知问题。',
+    action: '刷新后重试，或检查“设置 → 高级 → Hermes”。',
   }
 }
 
@@ -133,7 +133,7 @@ export function ConnectionStatusMessage({
         />
         <div className="flex-1 text-xs">
           <p className="font-medium">
-            {isChecking ? 'Connecting to Hermes Agent...' : errorInfo.title}
+            {isChecking ? '正在连接 Hermes Agent…' : errorInfo.title}
           </p>
           {!isChecking ? (
             <>
@@ -150,7 +150,7 @@ export function ConnectionStatusMessage({
             onClick={onRetry}
             className="shrink-0 rounded-md border border-amber-300 bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700 transition-colors hover:bg-amber-200 dark:hover:bg-amber-900/30"
           >
-            Retry
+            重试
           </button>
         )}
       </div>

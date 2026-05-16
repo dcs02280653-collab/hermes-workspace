@@ -42,7 +42,7 @@ function buildSyntheticActiveSession(
   if (!activeFriendlyId || activeFriendlyId === 'new') return null
 
   const derivedTitle =
-    stored?.title ?? (activeFriendlyId === 'main' ? 'Hermes' : 'New Session')
+    stored?.title ?? (activeFriendlyId === 'main' ? 'Hermes' : '新建对话')
 
   return {
     key: forcedSessionKey || activeFriendlyId,
@@ -85,7 +85,10 @@ export function useChatSessions({
       (session) => session.friendlyId === activeFriendlyId,
     )
 
-    if (!activeAlreadyPresent && (forcedSessionKey || isRecentSession(activeFriendlyId))) {
+    if (
+      !activeAlreadyPresent &&
+      (forcedSessionKey || isRecentSession(activeFriendlyId))
+    ) {
       const synthetic = buildSyntheticActiveSession(
         activeFriendlyId,
         forcedSessionKey,
@@ -101,12 +104,7 @@ export function useChatSessions({
       const bTs = b.updatedAt ?? 0
       return bTs - aTs
     })
-  }, [
-    activeFriendlyId,
-    forcedSessionKey,
-    sessionsQuery.data,
-    storedTitles,
-  ])
+  }, [activeFriendlyId, forcedSessionKey, sessionsQuery.data, storedTitles])
 
   const activeSession = useMemo(() => {
     return sessions.find((session) => session.friendlyId === activeFriendlyId)
@@ -123,11 +121,13 @@ export function useChatSessions({
       if (activeSession.label) return activeSession.label
       if (activeSession.title) return activeSession.title
       if (activeSession.derivedTitle) return activeSession.derivedTitle
-      if (activeSession.titleStatus === 'generating') return 'Naming…'
-      if (activeSession.titleStatus === 'error') return 'New Session'
-      return 'New Session'
+      if (activeSession.titleStatus === 'generating') return '命名中…'
+      if (activeSession.titleStatus === 'error') return '新建会话'
+      return '新建会话'
     }
-    return activeFriendlyId === 'main' ? 'Hermes' : activeFriendlyId
+    if (activeFriendlyId === 'main') return 'Hermes'
+    if (activeFriendlyId === 'new') return '新建对话'
+    return activeFriendlyId
   }, [activeFriendlyId, activeSession])
 
   const sessionsError =

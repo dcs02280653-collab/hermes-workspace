@@ -21,13 +21,13 @@ function toTitleCase(value: string): string {
 
 function formatMobileSessionTitle(rawTitle: string): string {
   const title = rawTitle.trim()
-  if (!title) return 'New Chat'
+  if (!title) return '新建对话'
 
   const normalized = title.toLowerCase()
 
   // Agent session patterns
   if (normalized === 'agent:main:main' || normalized === 'agent:main') {
-    return 'Main Chat'
+    return '主会话'
   }
   const parts = title
     .split(':')
@@ -39,14 +39,14 @@ function formatMobileSessionTitle(rawTitle: string): string {
     parts[1].length > 0
   ) {
     const candidate = parts[parts.length - 1]
-    if (candidate.toLowerCase() === 'main') return 'Main Chat'
-    return `${toTitleCase(candidate)} Chat`
+    if (candidate.toLowerCase() === 'main') return '主会话'
+    return `${toTitleCase(candidate)} 会话`
   }
 
   // Common system prompts → friendly names
-  if (normalized.startsWith('read heartbeat')) return 'Main Chat'
-  if (normalized.startsWith('generate daily')) return 'Daily Brief'
-  if (normalized.startsWith('morning check')) return 'Morning Check-in'
+  if (normalized.startsWith('read heartbeat')) return '主会话'
+  if (normalized.startsWith('generate daily')) return '每日简报'
+  if (normalized.startsWith('morning check')) return '晨间检查'
 
   // If it looks like a command/prompt (starts with a verb + long), summarize it
   const MAX_LEN = 20
@@ -253,7 +253,7 @@ function ChatHeaderComponent({
             type="button"
             onClick={openHamburgerMenu}
             className="shrink-0 flex items-center justify-center w-11 h-11 -ml-1 rounded-xl active:bg-white/10 transition-colors z-10"
-            aria-label="Open navigation menu"
+            aria-label="打开导航菜单"
           >
             <svg
               width="20"
@@ -276,10 +276,10 @@ function ChatHeaderComponent({
             type="button"
             onClick={onOpenSessions}
             className="flex items-center gap-1 min-w-0 max-w-[55vw] px-3 py-1.5 rounded-full bg-primary-100/70 hover:bg-primary-200/80 dark:bg-neutral-700/80 dark:hover:bg-neutral-600/80 transition-colors"
-            aria-label="Switch session"
+            aria-label="切换会话"
           >
             <span className="truncate text-[13px] font-medium text-primary-600 dark:text-primary-300">
-              {mobileTitle === 'new' ? 'New Chat' : mobileTitle}
+              {mobileTitle === 'new' ? '新建对话' : mobileTitle}
             </span>
             <svg
               width="8"
@@ -299,7 +299,6 @@ function ChatHeaderComponent({
           </button>
 
           <div className="flex-1" />
-
         </div>
       </div>
     )
@@ -318,9 +317,7 @@ function ChatHeaderComponent({
                     size="icon-sm"
                     variant="ghost"
                     className="mr-2 text-primary-800 hover:bg-primary-100 dark:hover:bg-primary-800"
-                    aria-label={
-                      fileExplorerCollapsed ? 'Show files' : 'Hide files'
-                    }
+                    aria-label={fileExplorerCollapsed ? '显示文件' : '隐藏文件'}
                   >
                     <HugeiconsIcon
                       icon={Folder01Icon}
@@ -331,7 +328,7 @@ function ChatHeaderComponent({
                 }
               />
               <TooltipContent side="bottom">
-                {fileExplorerCollapsed ? 'Show files' : 'Hide files'}
+                {fileExplorerCollapsed ? '显示文件' : '隐藏文件'}
               </TooltipContent>
             </TooltipRoot>
           </TooltipProvider>
@@ -358,7 +355,7 @@ function ChatHeaderComponent({
                 }
               }}
               className="h-7 w-full min-w-0 border-b border-transparent bg-transparent px-0 text-sm font-medium text-balance text-ink outline-none transition-colors focus:border-primary-300"
-              aria-label="Session name"
+              aria-label="会话名称"
             />
           ) : (
             <div
@@ -369,7 +366,7 @@ function ChatHeaderComponent({
                 type="button"
                 onClick={() => setSessionPopoverOpen((p) => !p)}
                 className="min-w-0 truncate text-sm font-medium text-balance hover:text-accent-600 transition-colors rounded-sm text-left"
-                title="Click to switch session"
+                title="点击切换会话"
               >
                 {activeTitle}
               </button>
@@ -378,7 +375,7 @@ function ChatHeaderComponent({
                   type="button"
                   onClick={startTitleEdit}
                   className="text-xs text-primary-400 opacity-0 group-hover:opacity-100 hover:text-primary-600 transition-opacity shrink-0"
-                  title="Rename session"
+                  title="重命名会话"
                 >
                   ✏️
                 </button>
@@ -408,7 +405,7 @@ function ChatHeaderComponent({
                       <input
                         autoFocus
                         type="text"
-                        placeholder="Search sessions..."
+                        placeholder="搜索会话…"
                         value={sessionSearch}
                         onChange={(e) => setSessionSearch(e.target.value)}
                         className="flex-1 bg-transparent text-sm outline-none"
@@ -442,7 +439,7 @@ function ChatHeaderComponent({
                           s.derivedTitle ||
                           s.title ||
                           s.friendlyId?.slice(0, 8) ||
-                          'Session'
+                          '会话'
                         const isActive =
                           Boolean(activeFriendlyId) &&
                           (s.friendlyId === activeFriendlyId ||
@@ -476,7 +473,7 @@ function ChatHeaderComponent({
                       })}
                     {sessions.length === 0 && (
                       <p className="px-3 py-4 text-sm text-neutral-400">
-                        No sessions
+                        暂无会话
                       </p>
                     )}
                   </div>
@@ -488,7 +485,7 @@ function ChatHeaderComponent({
         {renamingTitle ? (
           <span
             className="mr-1 inline-flex size-3 animate-spin rounded-full border border-primary-300 border-t-primary-700"
-            aria-label="Saving session name"
+            aria-label="正在保存会话名称"
           />
         ) : null}
         {showThinkingIndicator ? (
@@ -498,7 +495,7 @@ function ChatHeaderComponent({
                 render={
                   <span
                     className="mr-2 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
-                    aria-label="Thinking: Adaptive"
+                    aria-label="思考模式：自适应"
                     role="status"
                     style={{ boxShadow: '0 0 6px 1px rgba(251,191,36,0.4)' }}
                   >
@@ -507,7 +504,7 @@ function ChatHeaderComponent({
                 }
               />
               <TooltipContent side="bottom">
-                Thinking: Adaptive — Hermes reasons before responding
+                思考模式：自适应 — Hermes 会先推理再回复
               </TooltipContent>
             </TooltipRoot>
           </TooltipProvider>
@@ -520,7 +517,7 @@ function ChatHeaderComponent({
                 render={
                   <button
                     type="button"
-                    aria-label={isStale ? 'Stale — click to sync' : 'Live'}
+                    aria-label={isStale ? '已过期，点击同步' : '实时'}
                     className={cn(
                       'mr-2 inline-flex items-center justify-center rounded-full transition-colors',
                       isRefreshing && 'animate-pulse',
@@ -539,7 +536,7 @@ function ChatHeaderComponent({
                 }
               />
               <TooltipContent side="bottom">
-                {isStale ? 'Stale — click to sync' : 'Live'}
+                {isStale ? '已过期，点击同步' : '实时'}
               </TooltipContent>
             </TooltipRoot>
           </TooltipProvider>
@@ -555,13 +552,13 @@ function ChatHeaderComponent({
                     size="icon-sm"
                     variant="ghost"
                     className="text-primary-500 hover:bg-primary-100 dark:hover:bg-primary-800"
-                    aria-label="Undo last message"
+                    aria-label="撤销上一条消息"
                   >
                     <span className="text-sm">↩️</span>
                   </Button>
                 }
               />
-              <TooltipContent side="bottom">Undo last message</TooltipContent>
+              <TooltipContent side="bottom">撤销上一条消息</TooltipContent>
             </TooltipRoot>
           </TooltipProvider>
         )}
@@ -586,9 +583,7 @@ function ChatHeaderComponent({
                       'hover:bg-primary-100 dark:hover:bg-primary-800',
                       clearConfirm ? 'text-red-500' : 'text-primary-500',
                     )}
-                    aria-label={
-                      clearConfirm ? 'Confirm clear' : 'Clear session'
-                    }
+                    aria-label={clearConfirm ? '确认清空' : '清空会话'}
                   >
                     <span className="text-sm">
                       {clearConfirm ? '⚠️' : '🗑️'}
@@ -597,7 +592,7 @@ function ChatHeaderComponent({
                 }
               />
               <TooltipContent side="bottom">
-                {clearConfirm ? 'Click again to confirm' : 'Clear session'}
+                {clearConfirm ? '再次点击确认' : '清空会话'}
               </TooltipContent>
             </TooltipRoot>
           </TooltipProvider>

@@ -21,7 +21,7 @@ import type { LoaderStyle } from '@/hooks/use-chat-settings'
 import type { BrailleSpinnerPreset } from '@/components/ui/braille-spinner'
 import type { ThemeId } from '@/lib/theme'
 import type { SettingsNavId } from '@/components/settings/settings-sidebar'
-import type {LocaleId} from '@/lib/i18n';
+import type { LocaleId } from '@/lib/i18n'
 import { GROQ_STT_MODELS, STT_PROVIDER_OPTIONS } from '@/lib/stt-config'
 import {
   SETTINGS_NAV_ITEMS,
@@ -32,7 +32,7 @@ import { usePageTitle } from '@/hooks/use-page-title'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { useSettings } from '@/hooks/use-settings'
-import { LOCALE_LABELS,  getLocale, setLocale } from '@/lib/i18n'
+import { LOCALE_LABELS, getLocale, setLocale } from '@/lib/i18n'
 import { THEMES, getTheme, isDarkTheme, setTheme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 import {
@@ -163,7 +163,7 @@ const THEME_PREVIEWS: Record<
     accent: '#b98a44',
     text: '#1a1f26',
   },
-  'matrix': {
+  matrix: {
     bg: '#020804',
     panel: '#07130A',
     border: 'rgba(0,255,65,0.28)',
@@ -184,7 +184,7 @@ const THEME_PREVIEWS: Record<
     accent: '#3b82f6',
     text: '#1F2328',
   },
-  'scifi': {
+  scifi: {
     bg: '#060b18',
     panel: '#0a1628',
     border: '#1a3a5c',
@@ -197,6 +197,20 @@ const THEME_PREVIEWS: Record<
     border: '#B0BEC5',
     accent: '#0097A7',
     text: '#0A1628',
+  },
+  'workspace-pro': {
+    bg: '#0F172A',
+    panel: '#172033',
+    border: 'rgba(148,163,184,0.22)',
+    accent: '#7C3AED',
+    text: '#E5E7EB',
+  },
+  'workspace-pro-light': {
+    bg: '#F6F7FB',
+    panel: '#FFFFFF',
+    border: '#DBE3EF',
+    accent: '#2563EB',
+    text: '#111827',
   },
 }
 
@@ -232,7 +246,7 @@ function WorkspaceThemePicker() {
               <span className="text-xs font-semibold">{t.label}</span>
               {isActive && (
                 <span className="ml-auto text-[9px] font-bold uppercase tracking-wide text-[var(--theme-accent)]">
-                  Active
+                  当前
                 </span>
               )}
             </div>
@@ -299,7 +313,7 @@ function SettingsRow({ label, description, children }: RowProps) {
 type SettingsSectionId = SettingsNavId
 
 function SettingsRoute() {
-  usePageTitle('Settings')
+  usePageTitle('设置')
   const { settings, updateSettings } = useSettings()
 
   // Phase 4.2: Fetch models for preferred model dropdowns
@@ -347,7 +361,7 @@ function SettingsRoute() {
 
         {/* Content area */}
         <div className="flex-1 min-w-0 flex flex-col gap-4">
-          {/* -- Connection ------------------ */}
+          {/* -- 连接 ------------------ */}
           {activeSection === 'connection' && <ConnectionSection />}
 
           {/* ── Hermes Agent ──────────────────────────────────── */}
@@ -371,18 +385,17 @@ function SettingsRoute() {
           {activeSection === 'appearance' && (
             <>
               <SettingsSection
-                title="Appearance"
-                description="Choose a workspace theme and accent color."
+                title="外观"
+                description="选择工作区主题和强调色。"
                 icon={PaintBoardIcon}
               >
                 <div className="space-y-2">
                   <div>
                     <p className="text-sm font-medium text-primary-900">
-                      Theme
+                      主题
                     </p>
                     <p className="text-xs text-primary-600 text-pretty">
-                      Choose the workspace palette. Light and dark variants are
-                      both available.
+                      选择工作区配色；浅色和深色版本都可用。
                     </p>
                   </div>
                   <WorkspaceThemePicker />
@@ -397,13 +410,13 @@ function SettingsRoute() {
           {/* ── Editor ──────────────────────────────────────────── */}
           {activeSection === ('editor' as SettingsSectionId) && (
             <SettingsSection
-              title="Editor"
-              description="Configure Monaco defaults for the files workspace."
+              title="编辑器"
+              description="配置文件工作区中的 Monaco 编辑器默认值。"
               icon={SourceCodeSquareIcon}
             >
               <SettingsRow
-                label="Font size"
-                description="Adjust editor font size between 12 and 20."
+                label="字体大小"
+                description="在 12 到 20 之间调整编辑器字号。"
               >
                 <div className="flex w-full items-center gap-2 md:max-w-xs">
                   <input
@@ -415,7 +428,7 @@ function SettingsRoute() {
                       updateSettings({ editorFontSize: Number(e.target.value) })
                     }
                     className="w-full accent-primary-900 dark:accent-primary-400"
-                    aria-label={`Editor font size: ${settings.editorFontSize} pixels`}
+                    aria-label={`编辑器字号：${settings.editorFontSize} 像素`}
                     aria-valuemin={12}
                     aria-valuemax={20}
                     aria-valuenow={settings.editorFontSize}
@@ -426,27 +439,27 @@ function SettingsRoute() {
                 </div>
               </SettingsRow>
               <SettingsRow
-                label="Word wrap"
-                description="Wrap long lines in the editor by default."
+                label="自动换行"
+                description="默认在编辑器中折行显示长行。"
               >
                 <Switch
                   checked={settings.editorWordWrap}
                   onCheckedChange={(checked) =>
                     updateSettings({ editorWordWrap: checked })
                   }
-                  aria-label="Word wrap"
+                  aria-label="自动换行"
                 />
               </SettingsRow>
               <SettingsRow
-                label="Minimap"
-                description="Show minimap preview in Monaco editor."
+                label="代码小地图"
+                description="在 Monaco 编辑器中显示小地图预览。"
               >
                 <Switch
                   checked={settings.editorMinimap}
                   onCheckedChange={(checked) =>
                     updateSettings({ editorMinimap: checked })
                   }
-                  aria-label="Show minimap"
+                  aria-label="显示代码小地图"
                 />
               </SettingsRow>
             </SettingsSection>
@@ -455,13 +468,13 @@ function SettingsRoute() {
           {/* ── Notifications ───────────────────────────────────── */}
           {activeSection === ('language' as SettingsSectionId) && (
             <SettingsSection
-              title="Language"
-              description="Choose the display language for the workspace UI."
+              title="语言"
+              description="选择工作区界面的显示语言。"
               icon={Settings02Icon}
             >
               <SettingsRow
-                label="Interface Language"
-                description="Translates navigation, labels, and buttons. Content from the agent remains in the agent's language."
+                label="界面语言"
+                description="翻译导航、标签和按钮；Agent 输出内容仍保持原语言。"
               >
                 <select
                   value={getLocale()}
@@ -486,25 +499,25 @@ function SettingsRoute() {
           {activeSection === 'notifications' && (
             <>
               <SettingsSection
-                title="Notifications"
-                description="Control alert delivery and usage warning threshold."
+                title="通知"
+                description="控制提醒发送和用量预警阈值。"
                 icon={Notification03Icon}
               >
                 <SettingsRow
-                  label="Enable alerts"
-                  description="Show usage and system alert notifications."
+                  label="启用提醒"
+                  description="显示用量和系统提醒通知。"
                 >
                   <Switch
                     checked={settings.notificationsEnabled}
                     onCheckedChange={(checked) =>
                       updateSettings({ notificationsEnabled: checked })
                     }
-                    aria-label="Enable alerts"
+                    aria-label="启用提醒"
                   />
                 </SettingsRow>
                 <SettingsRow
-                  label="Usage threshold"
-                  description="Set usage warning trigger between 50% and 100%."
+                  label="用量阈值"
+                  description="设置 50% 到 100% 之间的用量预警触发点。"
                 >
                   <div className="flex w-full items-center gap-2 md:max-w-xs">
                     <input
@@ -519,7 +532,7 @@ function SettingsRoute() {
                       }
                       className="w-full accent-primary-900 dark:accent-primary-400 disabled:opacity-50 disabled:cursor-not-allowed"
                       disabled={!settings.notificationsEnabled}
-                      aria-label={`Usage threshold: ${settings.usageThreshold} percent`}
+                      aria-label={`用量阈值：${settings.usageThreshold}%`}
                       aria-valuemin={50}
                       aria-valuemax={100}
                       aria-valuenow={settings.usageThreshold}
@@ -532,25 +545,25 @@ function SettingsRoute() {
               </SettingsSection>
 
               <SettingsSection
-                title="Smart Suggestions"
-                description="Get proactive model suggestions to optimize cost and quality."
+                title="智能建议"
+                description="获取主动模型建议，平衡成本和质量。"
                 icon={Settings02Icon}
               >
                 <SettingsRow
-                  label="Enable smart suggestions"
-                  description="Suggest cheaper models for simple tasks or better models for complex work."
+                  label="启用智能建议"
+                  description="简单任务建议更便宜的模型，复杂任务建议更强的模型。"
                 >
                   <Switch
                     checked={settings.smartSuggestionsEnabled}
                     onCheckedChange={(checked) =>
                       updateSettings({ smartSuggestionsEnabled: checked })
                     }
-                    aria-label="Enable smart suggestions"
+                    aria-label="启用智能建议"
                   />
                 </SettingsRow>
                 <SettingsRow
-                  label="Preferred budget model"
-                  description="Default model for cheaper suggestions (leave empty for auto-detect)."
+                  label="偏好的省钱模型"
+                  description="用于省钱建议的默认模型；留空则自动检测。"
                 >
                   <select
                     value={settings.preferredBudgetModel}
@@ -558,11 +571,11 @@ function SettingsRoute() {
                       updateSettings({ preferredBudgetModel: e.target.value })
                     }
                     className="h-9 w-full rounded-lg border border-primary-200 dark:border-gray-600 bg-primary-50 dark:bg-gray-800 px-3 text-sm text-primary-900 dark:text-gray-100 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary-400 dark:focus-visible:ring-primary-500 md:max-w-xs"
-                    aria-label="Preferred budget model"
+                    aria-label="偏好的省钱模型"
                   >
-                    <option value="">Auto-detect</option>
+                    <option value="">自动检测</option>
                     {modelsError && (
-                      <option disabled>Failed to load models</option>
+                      <option disabled>模型加载失败</option>
                     )}
                     {availableModels.map((model) => (
                       <option key={model.id} value={model.id}>
@@ -572,8 +585,8 @@ function SettingsRoute() {
                   </select>
                 </SettingsRow>
                 <SettingsRow
-                  label="Preferred premium model"
-                  description="Default model for upgrade suggestions (leave empty for auto-detect)."
+                  label="偏好的高性能模型"
+                  description="用于升级建议的默认模型；留空则自动检测。"
                 >
                   <select
                     value={settings.preferredPremiumModel}
@@ -581,11 +594,11 @@ function SettingsRoute() {
                       updateSettings({ preferredPremiumModel: e.target.value })
                     }
                     className="h-9 w-full rounded-lg border border-primary-200 dark:border-gray-600 bg-primary-50 dark:bg-gray-800 px-3 text-sm text-primary-900 dark:text-gray-100 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary-400 dark:focus-visible:ring-primary-500 md:max-w-xs"
-                    aria-label="Preferred premium model"
+                    aria-label="偏好的高性能模型"
                   >
-                    <option value="">Auto-detect</option>
+                    <option value="">自动检测</option>
                     {modelsError && (
-                      <option disabled>Failed to load models</option>
+                      <option disabled>模型加载失败</option>
                     )}
                     {availableModels.map((model) => (
                       <option key={model.id} value={model.id}>
@@ -595,15 +608,15 @@ function SettingsRoute() {
                   </select>
                 </SettingsRow>
                 <SettingsRow
-                  label="Only suggest cheaper models"
-                  description="Never suggest upgrades, only suggest cheaper alternatives."
+                  label="只建议更便宜的模型"
+                  description="不建议升级，只推荐更便宜的替代模型。"
                 >
                   <Switch
                     checked={settings.onlySuggestCheaper}
                     onCheckedChange={(checked) =>
                       updateSettings({ onlySuggestCheaper: checked })
                     }
-                    aria-label="Only suggest cheaper models"
+                    aria-label="只建议更便宜的模型"
                   />
                 </SettingsRow>
               </SettingsSection>
@@ -618,7 +631,7 @@ function SettingsRoute() {
                 strokeWidth={1.5}
               />
               <span className="text-pretty">
-                Changes are saved automatically to local storage.
+                改动会自动保存到本地存储。
               </span>
             </div>
           </footer>
@@ -643,7 +656,7 @@ function _ProfileSection() {
 
   function handleNameChange(value: string) {
     if (value.length > 50) {
-      setNameError('Display name too long (max 50 characters)')
+      setNameError('显示名称过长（最多 50 个字符）')
       return
     }
     setNameError(null)
@@ -657,11 +670,11 @@ function _ProfileSection() {
     event.target.value = ''
     if (!file) return
     if (!file.type.startsWith('image/')) {
-      setProfileError('Unsupported file type.')
+      setProfileError('不支持的文件类型。')
       return
     }
     if (file.size > PROFILE_IMAGE_MAX_FILE_SIZE) {
-      setProfileError('Image too large (max 10MB).')
+      setProfileError('图片过大（最大 10MB）。')
       return
     }
     setProfileError(null)
@@ -671,7 +684,7 @@ function _ProfileSection() {
       const img = await new Promise<HTMLImageElement>((resolve, reject) => {
         const i = new Image()
         i.onload = () => resolve(i)
-        i.onerror = () => reject(new Error('Failed to load image'))
+        i.onerror = () => reject(new Error('图片加载失败'))
         i.src = url
       })
       const max = PROFILE_IMAGE_MAX_DIMENSION
@@ -688,7 +701,7 @@ function _ProfileSection() {
       const outputType = file.type === 'image/png' ? 'image/png' : 'image/jpeg'
       updateChatSettings({ avatarDataUrl: canvas.toDataURL(outputType, 0.82) })
     } catch {
-      setProfileError('Failed to process image.')
+      setProfileError('图片处理失败。')
     } finally {
       setProfileProcessing(false)
     }
@@ -943,8 +956,8 @@ function _LoaderStyleSection() {
 
   return (
     <SettingsSection
-      title="Loading Animation"
-      description="Choose the animation while the assistant is streaming."
+      title="加载动画"
+      description="选择助手流式输出时显示的动画。"
       icon={Settings02Icon}
     >
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -1022,17 +1035,22 @@ function resolveCustomBaseUrlFromConfig(
   config: Record<string, unknown>,
   activeProvider: string,
 ): string {
-  const providersConfig = config.providers as Record<string, unknown> | undefined
+  const providersConfig = config.providers as
+    | Record<string, unknown>
+    | undefined
   const customBlock = (providersConfig?.manifest || providersConfig?.custom) as
     | Record<string, unknown>
     | undefined
-  let url = typeof customBlock?.base_url === 'string' ? customBlock.base_url.trim() : ''
+  let url =
+    typeof customBlock?.base_url === 'string' ? customBlock.base_url.trim() : ''
   if (!url && Array.isArray(config.custom_providers)) {
     const aid = activeProvider.trim().toLowerCase()
     for (const e of config.custom_providers) {
       if (!e || typeof e !== 'object' || Array.isArray(e)) continue
       const rec = e as Record<string, unknown>
-      const name = String(rec.name ?? '').trim().toLowerCase()
+      const name = String(rec.name ?? '')
+        .trim()
+        .toLowerCase()
       if (name && name === aid && typeof rec.base_url === 'string') {
         url = rec.base_url.trim()
         break
@@ -1063,9 +1081,7 @@ function readFallbackInputsFromConfig(config: Record<string, unknown>): {
   }
 }
 
-function normalizeCustomProviderEntry(
-  entry: Record<string, unknown>,
-): {
+function normalizeCustomProviderEntry(entry: Record<string, unknown>): {
   name: string
   title: string
   base_url: string
@@ -1074,9 +1090,11 @@ function normalizeCustomProviderEntry(
 } {
   const name = typeof entry.name === 'string' ? entry.name.trim() : ''
   const title = typeof entry.title === 'string' ? entry.title.trim() : ''
-  const base_url = typeof entry.base_url === 'string' ? entry.base_url.trim() : ''
+  const base_url =
+    typeof entry.base_url === 'string' ? entry.base_url.trim() : ''
   const api_key = typeof entry.api_key === 'string' ? entry.api_key : undefined
-  const api_mode = typeof entry.api_mode === 'string' ? entry.api_mode : undefined
+  const api_mode =
+    typeof entry.api_mode === 'string' ? entry.api_mode : undefined
   return { name, title, base_url, api_key, api_mode }
 }
 
@@ -1103,11 +1121,15 @@ function entryCoveredByCustomProviderList(
 }
 
 function readManifestBlockBaseUrl(config: Record<string, unknown>): string {
-  const providersConfig = config.providers as Record<string, unknown> | undefined
+  const providersConfig = config.providers as
+    | Record<string, unknown>
+    | undefined
   const customBlock = (providersConfig?.manifest || providersConfig?.custom) as
     | Record<string, unknown>
     | undefined
-  return typeof customBlock?.base_url === 'string' ? customBlock.base_url.trim() : ''
+  return typeof customBlock?.base_url === 'string'
+    ? customBlock.base_url.trim()
+    : ''
 }
 
 function deriveCustomProviderNameFromBaseUrl(url: string): string {
@@ -1123,7 +1145,9 @@ function deriveCustomProviderNameFromBaseUrl(url: string): string {
 /** e.g. Qwen3.6.Eclipse from model filename + URL hostname first label */
 function suggestCustomProviderTitle(model: string, baseUrl: string): string {
   let modelPart = (model || '').trim()
-  const lastSeg = modelPart.includes('/') ? modelPart.split('/').pop() || modelPart : modelPart
+  const lastSeg = modelPart.includes('/')
+    ? modelPart.split('/').pop() || modelPart
+    : modelPart
   modelPart = (lastSeg || 'model').replace(/\.gguf$/i, '')
   const dashIdx = modelPart.indexOf('-')
   if (dashIdx > 0) modelPart = modelPart.slice(0, dashIdx)
@@ -1161,7 +1185,11 @@ function mergeModelForManifestSave(
   modelInputTrimmed: string,
 ): Record<string, unknown> {
   const existing = config.model
-  if (typeof existing === 'object' && existing !== null && !Array.isArray(existing)) {
+  if (
+    typeof existing === 'object' &&
+    existing !== null &&
+    !Array.isArray(existing)
+  ) {
     const o = { ...(existing as Record<string, unknown>) }
     o.provider = 'manifest'
     if (typeof o.default !== 'string' || !o.default.trim()) {
@@ -1287,7 +1315,7 @@ function ClaudeConfigSection({
       }
       setTimeout(() => setSaveMessage(null), 3000)
     } catch {
-      setSaveMessage('Failed to save')
+      setSaveMessage('保存失败')
     }
     setSaving(false)
   }
@@ -1322,7 +1350,7 @@ function ClaudeConfigSection({
     return (
       <SettingsSection
         title="Hermes Agent"
-        description="Loading configuration..."
+        description="正在加载配置…"
         icon={Settings02Icon}
       >
         <div
@@ -1362,7 +1390,9 @@ function ClaudeConfigSection({
     data.config,
     data.activeProvider,
   )
-  const customProviderCatalogEntry = data.providers.find((p) => p.id === 'custom')
+  const customProviderCatalogEntry = data.providers.find(
+    (p) => p.id === 'custom',
+  )
   const customApiKeyConfigured = Boolean(customProviderCatalogEntry?.configured)
   const customEndpointConfigured =
     customApiKeyConfigured || Boolean(resolvedCustomBaseUrl)
@@ -1385,7 +1415,11 @@ function ClaudeConfigSection({
 
   const extraManifestNotInList =
     manifestBlockOnlyUrl &&
-    !entryCoveredByCustomProviderList('', manifestBlockOnlyUrl, customProviders) &&
+    !entryCoveredByCustomProviderList(
+      '',
+      manifestBlockOnlyUrl,
+      customProviders,
+    ) &&
     urlNormForDedupe(manifestBlockOnlyUrl) !==
       urlNormForDedupe(primaryConfigBaseUrl || '') &&
     !(
@@ -1404,11 +1438,15 @@ function ClaudeConfigSection({
     const n = name.trim()
     const u = base_url.trim()
     if (!n || !u) {
-      setSaveMessage('Provider id and base URL are both required to save a row.')
+      setSaveMessage(
+        'Provider id and base URL are both required to save a row.',
+      )
       setTimeout(() => setSaveMessage(null), 4000)
       return
     }
-    const others = customProviders.filter((e) => String(e.name ?? '').trim() !== n)
+    const others = customProviders.filter(
+      (e) => String(e.name ?? '').trim() !== n,
+    )
     const prev = customProviders.find((e) => String(e.name ?? '').trim() === n)
     const api_mode =
       prev && typeof prev.api_mode === 'string' && prev.api_mode
@@ -1443,7 +1481,9 @@ function ClaudeConfigSection({
     const title = addCpTitle.trim()
     const url = addCpBaseUrl.trim()
     if (!title) {
-      setSaveMessage('Add a title so you can recognize this endpoint (e.g. Qwen3.6.Eclipse).')
+      setSaveMessage(
+        'Add a title so you can recognize this endpoint (e.g. Qwen3.6.Eclipse).',
+      )
       setTimeout(() => setSaveMessage(null), 4000)
       return
     }
@@ -1465,7 +1505,9 @@ function ClaudeConfigSection({
 
   function saveCurrentToCustomProvidersList() {
     if (!providerInput.trim() || !baseUrlInput.trim()) {
-      setSaveMessage('Enter both provider and base URL in Model & Provider, then try again.')
+      setSaveMessage(
+        'Enter both provider and base URL in Model & Provider, then try again.',
+      )
       setTimeout(() => setSaveMessage(null), 4000)
       return
     }
@@ -1569,7 +1611,7 @@ function ClaudeConfigSection({
                   setModelInput(e.target.value)
                 }
                 placeholder={
-                  loadingModels ? 'Loading models...' : 'e.g. qwen3.5:35b'
+                  loadingModels ? '正在加载模型…' : '例如 qwen3.5:35b'
                 }
                 className="flex-1 font-mono"
               />
@@ -1599,8 +1641,9 @@ function ClaudeConfigSection({
                 Fallback model (optional)
               </p>
               <p className="text-xs text-primary-600">
-                Used only if the primary model fails. Keep empty to disable — avoids mixing this
-                up with your main provider (for example OpenRouter only here, local primary above).
+                Used only if the primary model fails. Keep empty to disable —
+                avoids mixing this up with your main provider (for example
+                OpenRouter only here, local primary above).
               </p>
             </div>
             <Button
@@ -1610,14 +1653,18 @@ function ClaudeConfigSection({
               className="shrink-0"
               onClick={() => setShowFallbackRow((v) => !v)}
             >
-              {showFallbackRow ? 'Hide fallback fields' : 'Show fallback fields'}
+              {showFallbackRow
+                ? 'Hide fallback fields'
+                : 'Show fallback fields'}
             </Button>
           </div>
           {showFallbackRow ? (
             <div className="mt-3 space-y-3 border-t border-primary-200 pt-3">
               <div className="grid gap-3 md:grid-cols-2">
                 <label className="space-y-1">
-                  <span className="text-xs font-medium text-primary-600">Fallback provider</span>
+                  <span className="text-xs font-medium text-primary-600">
+                    Fallback provider
+                  </span>
                   <Input
                     value={fallbackProviderInput}
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -1628,7 +1675,9 @@ function ClaudeConfigSection({
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-xs font-medium text-primary-600">Fallback model id</span>
+                  <span className="text-xs font-medium text-primary-600">
+                    Fallback model id
+                  </span>
                   <Input
                     value={fallbackModelInput}
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -1640,7 +1689,9 @@ function ClaudeConfigSection({
                 </label>
               </div>
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-primary-600">Fallback base URL</span>
+                <span className="text-xs font-medium text-primary-600">
+                  Fallback base URL
+                </span>
                 <Input
                   value={fallbackBaseUrlInput}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -1680,7 +1731,7 @@ function ClaudeConfigSection({
               void saveConfig({ config: configUpdate })
             }}
           >
-            {saving ? 'Saving...' : 'Save Model'}
+            {saving ? '保存中…' : '保存模型'}
           </Button>
         </div>
       </SettingsSection>
@@ -1831,18 +1882,23 @@ function ClaudeConfigSection({
       >
         <div className="space-y-4 rounded-xl border border-primary-200 bg-primary-50/80 p-4">
           <div>
-            <p className="text-sm font-medium text-primary-900">Add custom provider</p>
+            <p className="text-sm font-medium text-primary-900">
+              Add custom provider
+            </p>
             <p className="mt-1 text-xs text-primary-600">
-              <span className="font-medium">Title</span> is for your list only (e.g.{' '}
-              <span className="font-mono">Qwen3.6.Eclipse</span> = model + host).{' '}
-              <span className="font-medium">Provider id</span> is the config name Hermes uses — leave
-              blank to derive a safe id from the title. Optional row API key is stored on this
-              provider entry, not in .env.
+              <span className="font-medium">Title</span> is for your list only
+              (e.g. <span className="font-mono">Qwen3.6.Eclipse</span> = model +
+              host). <span className="font-medium">Provider id</span> is the
+              config name Hermes uses — leave blank to derive a safe id from the
+              title. Optional row API key is stored on this provider entry, not
+              in .env.
             </p>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
             <label className="space-y-1 md:col-span-2">
-              <span className="text-xs font-medium text-primary-600">Title</span>
+              <span className="text-xs font-medium text-primary-600">
+                Title
+              </span>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                 <Input
                   value={addCpTitle}
@@ -1871,7 +1927,9 @@ function ClaudeConfigSection({
               </div>
             </label>
             <label className="space-y-1">
-              <span className="text-xs font-medium text-primary-600">Provider id (optional)</span>
+              <span className="text-xs font-medium text-primary-600">
+                Provider id (optional)
+              </span>
               <Input
                 value={addCpProviderId}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -1882,7 +1940,9 @@ function ClaudeConfigSection({
               />
             </label>
             <label className="space-y-1">
-              <span className="text-xs font-medium text-primary-600">Base URL</span>
+              <span className="text-xs font-medium text-primary-600">
+                Base URL
+              </span>
               <Input
                 value={addCpBaseUrl}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -1903,7 +1963,10 @@ function ClaudeConfigSection({
                   setAddCpTitle((t) =>
                     t.trim()
                       ? t
-                      : suggestCustomProviderTitle(modelInput, baseUrlInput.trim()),
+                      : suggestCustomProviderTitle(
+                          modelInput,
+                          baseUrlInput.trim(),
+                        ),
                   )
                 }}
               >
@@ -1938,7 +2001,9 @@ function ClaudeConfigSection({
         <div className="overflow-x-auto rounded-xl border border-primary-200 bg-white/90">
           <div className="flex flex-col gap-2 border-b border-primary-200 px-3 py-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-primary-700">
-              <span className="font-medium text-primary-900">Saved &amp; detected endpoints</span>
+              <span className="font-medium text-primary-900">
+                已保存和检测到的端点
+              </span>
               <span className="text-primary-600">
                 {' '}
                 (
@@ -1977,10 +2042,12 @@ function ClaudeConfigSection({
                     colSpan={5}
                     className="px-3 py-4 text-xs leading-relaxed text-primary-600"
                   >
-                    No rows in <span className="font-mono">custom_providers</span> yet, and no
-                    primary base URL or manifest URL was detected. Use{' '}
-                    <span className="font-medium">Add custom provider</span>, or set Model &amp;
-                    Provider and click &quot;Save current model setup to list&quot;.
+                    No rows in{' '}
+                    <span className="font-mono">custom_providers</span> yet, and
+                    no primary base URL or manifest URL was detected. Use{' '}
+                    <span className="font-medium">Add custom provider</span>, or
+                    set Model &amp; Provider and click &quot;Save current model
+                    setup to list&quot;.
                   </td>
                 </tr>
               ) : null}
@@ -1992,7 +2059,9 @@ function ClaudeConfigSection({
                     key={`saved-${key}-${index}`}
                     className="border-b border-primary-100 odd:bg-primary-50/40"
                   >
-                    <td className="px-3 py-2 align-top text-xs text-primary-600">Saved</td>
+                    <td className="px-3 py-2 align-top text-xs text-primary-600">
+                      Saved
+                    </td>
                     <td className="max-w-[160px] px-3 py-2 align-top text-xs font-medium text-primary-900 break-words">
                       {entry.title || '—'}
                     </td>
@@ -2022,7 +2091,11 @@ function ClaudeConfigSection({
                           onClick={() => removeCustomProviderAt(index)}
                           aria-label={`Remove ${entry.name || 'custom provider'}`}
                         >
-                          <HugeiconsIcon icon={Delete02Icon} size={16} strokeWidth={1.5} />
+                          <HugeiconsIcon
+                            icon={Delete02Icon}
+                            size={16}
+                            strokeWidth={1.5}
+                          />
                         </Button>
                       </div>
                     </td>
@@ -2031,9 +2104,14 @@ function ClaudeConfigSection({
               })}
               {extraPrimaryNotInList ? (
                 <tr className="border-b border-primary-100 bg-amber-50/50">
-                  <td className="px-3 py-2 align-top text-xs text-amber-900">Active (not in list)</td>
+                  <td className="px-3 py-2 align-top text-xs text-amber-900">
+                    当前（不在列表中）
+                  </td>
                   <td className="max-w-[160px] px-3 py-2 align-top text-xs text-primary-800 break-words">
-                    {suggestCustomProviderTitle(modelInput, extraPrimaryNotInList.base_url)}
+                    {suggestCustomProviderTitle(
+                      modelInput,
+                      extraPrimaryNotInList.base_url,
+                    )}
                   </td>
                   <td className="px-3 py-2 align-top font-mono text-xs font-medium text-primary-900">
                     {extraPrimaryNotInList.name}
@@ -2051,7 +2129,9 @@ function ClaudeConfigSection({
                         onClick={() => {
                           setProviderInput(extraPrimaryNotInList.name)
                           setBaseUrlInput(extraPrimaryNotInList.base_url)
-                          void fetchModelsForProvider(extraPrimaryNotInList.name)
+                          void fetchModelsForProvider(
+                            extraPrimaryNotInList.name,
+                          )
                         }}
                       >
                         Apply
@@ -2082,11 +2162,14 @@ function ClaudeConfigSection({
               ) : null}
               {extraManifestNotInList ? (
                 <tr className="border-b border-primary-100 bg-sky-50/50">
-                  <td className="px-3 py-2 align-top text-xs text-sky-900">Manifest block</td>
+                  <td className="px-3 py-2 align-top text-xs text-sky-900">
+                    Manifest block
+                  </td>
                   <td className="max-w-[160px] px-3 py-2 align-top text-xs text-primary-800 break-words">
                     {(() => {
                       try {
-                        const h = new URL(extraManifestNotInList.base_url).hostname
+                        const h = new URL(extraManifestNotInList.base_url)
+                          .hostname
                         const short = h.split('.')[0] || h
                         return `Manifest.${short.charAt(0).toUpperCase()}${short.slice(1).toLowerCase()}`
                       } catch {
@@ -2108,17 +2191,21 @@ function ClaudeConfigSection({
                       disabled={saving}
                       onClick={() => {
                         const u = extraManifestNotInList.base_url
-                        persistCustomProviderRow(deriveCustomProviderNameFromBaseUrl(u), u, {
-                          title: (() => {
-                            try {
-                              const h = new URL(u).hostname
-                              const short = h.split('.')[0] || h
-                              return `Manifest.${short.charAt(0).toUpperCase()}${short.slice(1).toLowerCase()}`
-                            } catch {
-                              return 'Manifest'
-                            }
-                          })(),
-                        })
+                        persistCustomProviderRow(
+                          deriveCustomProviderNameFromBaseUrl(u),
+                          u,
+                          {
+                            title: (() => {
+                              try {
+                                const h = new URL(u).hostname
+                                const short = h.split('.')[0] || h
+                                return `Manifest.${short.charAt(0).toUpperCase()}${short.slice(1).toLowerCase()}`
+                              } catch {
+                                return 'Manifest'
+                              }
+                            })(),
+                          },
+                        )
                       }}
                     >
                       Add to list
@@ -2134,15 +2221,16 @@ function ClaudeConfigSection({
           label="Manifest: CUSTOM_API_KEY"
           description={
             customApiKeyConfigured
-              ? '✅ Saved in ~/.hermes/.env for the manifest OpenAI provider.'
+              ? '✅ 已保存到 ~/.hermes/.env，供 manifest OpenAI 服务商使用。'
               : customEndpointConfigured
-                ? '○ Not set — optional when your endpoint is local or needs no env key.'
-                : '○ Optional. Leave blank if you do not use providers.manifest + CUSTOM_API_KEY.'
+                ? '○ 未设置；如果端点是本地或不需要环境变量 Key，可保持为空。'
+                : '○ 可选。如果不使用 providers.manifest + CUSTOM_API_KEY，请留空。'
           }
         >
           <div className="flex w-full max-w-sm flex-col gap-1">
             <p className="text-[11px] text-primary-500">
-              Leave blank if unused. Add only when your manifest integration requires this key.
+              Leave blank if unused. Add only when your manifest integration
+              requires this key.
             </p>
             <div className="flex items-center gap-2">
               <div className="flex-1">
@@ -2162,7 +2250,9 @@ function ClaudeConfigSection({
                       onClick={() => {
                         void saveConfig({
                           env: {
-                            CUSTOM_API_KEY: customApiKey.trim() ? customApiKey.trim() : null,
+                            CUSTOM_API_KEY: customApiKey.trim()
+                              ? customApiKey.trim()
+                              : null,
                           },
                         })
                         setEditingCustomKey(false)
@@ -2185,7 +2275,9 @@ function ClaudeConfigSection({
                       style={{ color: 'var(--theme-muted)' }}
                     >
                       {customApiKeyConfigured
-                        ? customProviderCatalogEntry.maskedKeys['CUSTOM_API_KEY'] || 'Set'
+                        ? customProviderCatalogEntry.maskedKeys[
+                            'CUSTOM_API_KEY'
+                          ] || 'Set'
                         : 'Not set'}
                     </span>
                     <Button
@@ -2214,8 +2306,8 @@ function ClaudeConfigSection({
         >
           <div className="flex w-full max-w-sm flex-col gap-1">
             <p className="text-[11px] text-primary-500">
-              This updates <span className="font-mono">providers.manifest</span> only. Primary model
-              base URL stays under Model &amp; Provider.
+              This updates <span className="font-mono">providers.manifest</span>{' '}
+              only. Primary model base URL stays under Model &amp; Provider.
             </p>
             <div className="flex items-center gap-2">
               <div className="flex-1">
@@ -2234,13 +2326,18 @@ function ClaudeConfigSection({
                       onClick={() => {
                         const u = customBaseUrl.trim()
                         if (!u) {
-                          setSaveMessage('Enter a manifest base URL, or cancel.')
+                          setSaveMessage(
+                            'Enter a manifest base URL, or cancel.',
+                          )
                           setTimeout(() => setSaveMessage(null), 3000)
                           return
                         }
                         void saveConfig({
                           config: {
-                            model: mergeModelForManifestSave(data.config, modelInput.trim()),
+                            model: mergeModelForManifestSave(
+                              data.config,
+                              modelInput.trim(),
+                            ),
                             providers: {
                               manifest: {
                                 type: 'openai',
@@ -2282,7 +2379,7 @@ function ClaudeConfigSection({
                         setEditingCustomBaseUrl(true)
                       }}
                     >
-                      {manifestBaseUrlOnly ? 'Edit' : 'Add'}
+                      {manifestBaseUrlOnly ? '编辑' : '添加'}
                     </Button>
                   </div>
                 )}
@@ -2309,8 +2406,8 @@ function ClaudeConfigSection({
           </span>
         </SettingsRow>
         <SettingsRow
-          label="Active provider"
-          description="Current inference provider."
+          label="当前服务商"
+          description="当前用于推理的服务商。"
         >
           <span
             className="text-sm font-medium"
@@ -2634,7 +2731,9 @@ function ClaudeConfigSection({
                 value={(sttGroq.model as string) || GROQ_STT_MODELS[0]}
                 onChange={(e) =>
                   void saveConfig({
-                    config: { stt: { groq: { ...sttGroq, model: e.target.value } } },
+                    config: {
+                      stt: { groq: { ...sttGroq, model: e.target.value } },
+                    },
                   })
                 }
                 className={selectClassName}
@@ -2818,10 +2917,10 @@ function ConnectionSection() {
       const data = (await res.json()) as ConnectionSettings & { error?: string }
       if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`)
       setCurrent(data)
-      setMessage('Saved. Connection updated — no restart needed.')
+      setMessage('已保存。连接设置已更新，无需重启。')
     } catch (err) {
       setIsError(true)
-      setMessage(err instanceof Error ? err.message : 'Failed to save')
+      setMessage(err instanceof Error ? err.message : '保存失败')
     } finally {
       setSaving(false)
       setTimeout(() => setMessage(null), 6000)
@@ -2863,16 +2962,16 @@ function ConnectionSection() {
 
   return (
     <SettingsSection
-      title="Connection"
+      title="连接"
       description="Point the workspace at your Hermes Agent services. Useful for Tailscale, LAN, or remote-server setups (#101)."
       icon={Link01Icon}
     >
       <div className="text-xs text-primary-600">
-        {current ? sourceLabel[current.source] : 'Loading…'}
+        {current ? sourceLabel[current.source] : '正在加载…'}
       </div>
 
       <SettingsRow
-        label="Gateway URL"
+        label="网关 URL"
         description="Core chat + completions + health. Default http://127.0.0.1:8645."
       >
         <input
@@ -2903,7 +3002,7 @@ function ConnectionSection() {
 
       <div className="flex items-center gap-2 pt-2">
         <Button size="sm" onClick={save} disabled={saving}>
-          {saving ? 'Saving…' : 'Save & reprobe'}
+          {saving ? '保存中…' : '保存并重新检测'}
         </Button>
         <Button
           size="sm"
@@ -2911,7 +3010,7 @@ function ConnectionSection() {
           onClick={reset}
           disabled={saving || current?.source === 'default'}
         >
-          Reset to defaults
+          恢复默认值
         </Button>
         {message ? (
           <span
