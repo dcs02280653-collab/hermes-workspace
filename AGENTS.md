@@ -17,6 +17,21 @@ This workspace uses semantic Hermes swarm workers, not numbered-only lanes. The 
 | 架构研判 | `strategist` | `strategist:review` | gbrain, web, session_search, file, skills, todo, clarify | strategist-core, gstack-for-hermes, gbrain, writing-plans, polymarket | gbrain | none |
 | 入口分流 | `inbox-triage` | `inbox:triage` | gbrain, web, file, session_search, todo, skills, terminal | inbox-triage-core, gbrain, obsidian-markdown, gstack-for-hermes, defuddle, youtube-content | gbrain | none |
 
+## Agent boundary doctrine
+
+Hermes uses **single control plane + scoped agents/subagents**. The orchestrator plus Kanban/evidence store is the canonical state authority; workers are scoped execution, verification, research, knowledge, or operations boundaries, not independent brains that free-style context handoffs.
+
+Before adding or broadening a worker, classify why it must exist as a persistent lane instead of a stateless subcall:
+
+- `control-plane`: owns routing, greenlight gates, and canonical next action.
+- `scoped-worker`: executes bounded implementation or curation tasks from a proof contract.
+- `verification-gate`: stays isolated to avoid author-intent contamination.
+- `long-running-watch`: owns durable monitoring or lifecycle state.
+- `channel-security-boundary`: isolates channel, account, auth, sandbox, or tool permissions.
+- `stateless-subcall`: should not become a persistent worker unless the above boundary is proven.
+
+Default policy: checkpoint-only handoffs. Workers return evidence to the control plane; they do not silently reroute, merge, publish, send external messages, or expand scope.
+
 ## Operating rules
 
 - Keep `swarm.yaml`, profile `config.yaml`, profile core skills, and wrappers aligned when changing a worker.
