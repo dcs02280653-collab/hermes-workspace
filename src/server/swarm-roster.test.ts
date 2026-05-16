@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SwarmRosterSchema, SwarmRosterUpsertSchema, isSwarmWorkerId } from './swarm-roster'
+import { readSwarmRoster, SwarmRosterSchema, SwarmRosterUpsertSchema, isSwarmWorkerId } from './swarm-roster'
 
 describe('swarm roster semantic workers', () => {
   it('accepts both legacy swarm ids and semantic profile ids for upsert', () => {
@@ -47,6 +47,11 @@ describe('swarm roster semantic workers', () => {
           capabilities: ['gbrain', 'obsidian', 'drift-audit'],
           preferredTaskTypes: ['knowledge', 'curation'],
           greenlightRequiredFor: ['delete', 'purge', 'publish'],
+          authority: 'scoped-worker',
+          contextOwnership: 'bounded',
+          independenceReason: ['knowledge-curation'],
+          handoffPolicy: 'checkpoint-only',
+          canReceiveDirectUserIntent: false,
           maxConcurrentTasks: 1,
         },
       ],
@@ -63,6 +68,28 @@ describe('swarm roster semantic workers', () => {
       mcpServers: ['gbrain'],
       wrapper: 'km:health',
       greenlightRequiredFor: ['delete', 'purge', 'publish'],
+      authority: 'scoped-worker',
+      contextOwnership: 'bounded',
+      independenceReason: ['knowledge-curation'],
+      handoffPolicy: 'checkpoint-only',
+      canReceiveDirectUserIntent: false,
+    })
+  })
+
+  it('parses the checked-in roster boundary metadata', () => {
+    const roster = readSwarmRoster()
+
+    expect(roster.workers.every((worker) => worker.handoffPolicy === 'checkpoint-only')).toBe(true)
+    expect(roster.workers.every((worker) => worker.independenceReason.length > 0)).toBe(true)
+    expect(roster.workers.find((worker) => worker.id === 'orchestrator')).toMatchObject({
+      authority: 'control-plane',
+      contextOwnership: 'canonical',
+      canReceiveDirectUserIntent: true,
+    })
+    expect(roster.workers.find((worker) => worker.id === 'reviewer')).toMatchObject({
+      authority: 'verification-gate',
+      contextOwnership: 'isolated',
+      canReceiveDirectUserIntent: false,
     })
   })
 })
