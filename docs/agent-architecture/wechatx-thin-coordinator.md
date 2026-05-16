@@ -1,7 +1,7 @@
 # WeChatX + Hermes Agent 架构：薄协调器 + 专职 Agent
 
-**决策日期**: 2026-05-15  
-**决策依据**: WeChatX runtime 验证 + agency-agents-zh 筛选 + 重叠审计  
+**决策日期**: 2026-05-15
+**决策依据**: WeChatX runtime 验证 + agency-agents-zh 筛选 + 重叠审计
 **Engram topic**: `workflow/wechatx-agent-architecture`, `workflow/wechatx-splitting-strategy`
 
 ---
