@@ -9,6 +9,7 @@ Each role has:
 - default model
 - when to use it
 - canonical spec reference
+- boundary justification: why this should be a persistent lane instead of a stateless subcall
 
 Canonical project specs live in the swarm specs directory at:
 
@@ -365,8 +366,10 @@ Custom workers should still get:
 - a mission
 - a checkpoint contract
 - a clear approval boundary
+- an explicit independence reason: permission, channel/security, verification isolation, long-running state, or proven parallelism
+- a downgrade plan if it can be handled as a stateless subcall
 
-Blank custom workers become expensive autocomplete. Add structure first.
+Blank custom workers become expensive autocomplete. Add structure first. If the only justification is role-play, extra planning, or another summary layer, do not create the worker.
 
 ## Choosing the right role
 

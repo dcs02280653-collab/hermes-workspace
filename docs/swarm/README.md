@@ -30,6 +30,8 @@ Eric -> Aurora -> orchestrator -> role workers -> checkpoints -> reports/inbox -
 
 The important move is that dispatch becomes a system, not a vibe. The worker is not just "another model call." It is a named lane with memory, runtime state, default skills, a profile, and a job.
 
+Swarm Mode should still start simple. A task becomes a persistent Hermes Agent only when it needs a real boundary: control-plane authority, separate permissions/auth/tooling, isolated verification, long-running state, or parallel work whose result can be checkpointed back to the source of truth. Otherwise it should stay a normal tool call or stateless subcall.
+
 ## What ships in v1
 
 ### Orchestrator Chat
@@ -82,6 +84,16 @@ You should not need to babysit every step. You should be able to ask for a relea
 - Research + build loops where one worker scouts and another ships.
 - Long-running lab experiments that should not pollute the product lane.
 - Handoffs where context preservation matters more than raw model cleverness.
+
+## When not to spawn a worker
+
+Do **not** create a worker just because a Planner/Executor/Critic diagram looks tidy. Keep the task in the orchestrator or a stateless subcall when:
+
+- all required context already lives in the current control-plane turn;
+- no separate permission, auth, sandbox, model, or channel policy is needed;
+- the output can be produced faster as a direct tool call;
+- the lane would only summarize another lane without adding independent evidence;
+- no checkpoint, eval, or reviewer-visible proof will be produced.
 
 ## What Swarm Mode deliberately does not do
 

@@ -21,9 +21,12 @@ import { Swarm2OrchestratorCard } from './swarm2-orchestrator-card'
 import { Swarm2Wires } from './swarm2-wires'
 import { Swarm2ActivityFeed } from './swarm2-activity-feed'
 import { Swarm2KanbanBoard } from './swarm2-kanban-board'
-import { Swarm2ReportsView, buildSwarm2InboxLanes } from './swarm2-reports-view'
-import type { CSSProperties } from 'react'
+import {
+  Swarm2ReportsView,
+  buildSwarm2InboxLanes,
+} from './swarm2-reports-view'
 import type { Swarm2InboxItem } from './swarm2-reports-view'
+import type { CSSProperties } from 'react'
 import type { CrewMember } from '@/hooks/use-crew-status'
 import { toast } from '@/components/ui/toast'
 import { getOnlineStatus, useCrewStatus } from '@/hooks/use-crew-status'
@@ -204,6 +207,11 @@ type SwarmRosterWorker = {
   mission?: string
   skills?: Array<string>
   capabilities?: Array<string>
+  authority?: string
+  contextOwnership?: string
+  independenceReason?: Array<string>
+  handoffPolicy?: string
+  canReceiveDirectUserIntent?: boolean
   defaultCwd?: string
   preferredTaskTypes?: Array<string>
   maxConcurrentTasks?: number
@@ -1993,6 +2001,11 @@ export function Swarm2Screen() {
         mission: roster?.mission,
         skills: roster?.skills ?? [],
         capabilities: roster?.capabilities ?? [],
+        authority: roster?.authority,
+        contextOwnership: roster?.contextOwnership,
+        independenceReason: roster?.independenceReason ?? [],
+        handoffPolicy: roster?.handoffPolicy,
+        canReceiveDirectUserIntent: roster?.canReceiveDirectUserIntent,
         model: roster?.model || member.model,
       }
     })
@@ -2013,6 +2026,11 @@ export function Swarm2Screen() {
         mission: worker.mission,
         skills: worker.skills ?? [],
         capabilities: worker.capabilities ?? [],
+        authority: worker.authority,
+        contextOwnership: worker.contextOwnership,
+        independenceReason: worker.independenceReason ?? [],
+        handoffPolicy: worker.handoffPolicy,
+        canReceiveDirectUserIntent: worker.canReceiveDirectUserIntent,
         lastSessionTitle: worker.mission || null,
         lastSessionAt: null,
         sessionCount: 0,
