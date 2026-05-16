@@ -1,8 +1,10 @@
 import {
   BubbleChatAddIcon,
   CheckmarkCircle02Icon,
+  CommandLineIcon,
   ConsoleIcon,
   Edit02Icon,
+  File01Icon,
   Moon02Icon,
   PuzzleIcon,
   Settings02Icon,
@@ -522,6 +524,41 @@ type HermesDesktopAPI = {
   }
 }
 
+
+type SwarmMissionDashboardSummary = {
+  id: string
+  title: string
+  state: string
+  updatedAt: number
+  assignments?: Array<{
+    id?: string
+    workerId?: string
+    task?: string
+    state?: string
+    reviewRequired?: boolean
+    reviewedAt?: number | null
+  }>
+}
+
+type SwarmMissionListResponse = {
+  ok?: boolean
+  missions?: Array<SwarmMissionDashboardSummary>
+}
+
+type KnowledgeDashboardPage = {
+  path: string
+  title: string
+  status?: string
+  updated?: string
+  modified: string
+}
+
+type KnowledgeDashboardResponse = {
+  pages?: Array<KnowledgeDashboardPage>
+  exists?: boolean
+}
+
+
 function getHermesDesktopAPI(): HermesDesktopAPI | null {
   if (typeof window === 'undefined') return null
   return (
@@ -709,16 +746,28 @@ function TodayContextCard({
   palette,
   overview,
   sessionRows,
+
+  missions,
+  knowledge,
   onOpenLatestSession,
   onOpenSwarm,
   onOpenLogs,
+  onOpenTasks,
+  onOpenKnowledge,
+
 }: {
   palette: ReturnType<typeof readDashboardPalette>
   overview: DashboardOverview | null
   sessionRows: Array<SessionRowData>
+
+  missions: Array<SwarmMissionDashboardSummary>
+  knowledge: KnowledgeDashboardResponse | null
   onOpenLatestSession: (sessionKey: string) => void
   onOpenSwarm: () => void
   onOpenLogs: () => void
+  onOpenTasks: () => void
+  onOpenKnowledge: () => void
+
 }) {
   const latestSession: SessionRowData | null =
     sessionRows.length > 0 ? sessionRows[0] : null
@@ -730,29 +779,75 @@ function TodayContextCard({
   const gatewayState = overview?.status?.gatewayState ?? 'unknown'
   const nextRunAt = overview?.cron?.nextRunAt ?? null
 
-  const recommendation = incident
+
+  const missionAssignments = missions.flatMap((mission) => mission.assignments ?? [])
+  const openAssignments = missionAssignments.filter((assignment) => {
+    const state = assignment.state ?? ''
+    return state !== 'done' && state !== 'cancelled'
+  })
+  const reviewAssignments = openAssignments.filter((assignment) => {
+    const state = assignment.state ?? ''
+    return state === 'reviewing' || (assignment.reviewRequired && state === 'checkpointed')
+  })
+  const blockedAssignments = openAssignments.filter((assignment) => {
+    const state = assignment.state ?? ''
+    return state === 'blocked' || state === 'needs_input'
+  })
+  const latestMissionTitle = missions.length > 0 ? missions[0].title : null
+
+  const knowledgePages = knowledge?.pages ?? []
+  const reviewLikePages = knowledgePages.filter((page) => {
+    const status = (page.status ?? '').toLowerCase()
+    return status.includes('review') || status.includes('pending') || status.includes('todo')
+  })
+  const recentlyUpdatedKnowledgeTitle = knowledgePages.length > 0
+    ? [...knowledgePages]
+        .sort((a, b) => Date.parse(b.updated ?? b.modified) - Date.parse(a.updated ?? a.modified))[0]
+        .title
+    : null
+
+  const recommendation = blockedAssignments.length > 0
     ? {
-        label: 'Check logs',
-        reason: incident.label,
-        onSelect: onOpenLogs,
+        label: 'Resolve blocked work',
+        reason: `${blockedAssignments.length} swarm assignment${blockedAssignments.length === 1 ? '' : 's'} blocked`,
+        onSelect: onOpenTasks,
       }
-    : cronFailure
+    : incident
       ? {
-          label: 'Inspect failed cron',
-          reason: cronFailure.name,
+          label: 'Check logs',
+          reason: incident.label,
           onSelect: onOpenLogs,
         }
-    : hasLatestSession
+      : cronFailure
         ? {
-            label: 'Continue latest session',
-            reason: latestSession.title,
-            onSelect: () => onOpenLatestSession(latestSession.key),
+            label: 'Inspect failed cron',
+            reason: cronFailure.name,
+            onSelect: onOpenLogs,
           }
-        : {
-            label: 'Open Swarm',
-            reason: 'No recent session yet',
-            onSelect: onOpenSwarm,
-          }
+        : reviewAssignments.length > 0
+          ? {
+              label: 'Review queued work',
+              reason: `${reviewAssignments.length} assignment${reviewAssignments.length === 1 ? '' : 's'} waiting for review`,
+              onSelect: onOpenSwarm,
+            }
+          : hasLatestSession
+            ? {
+                label: 'Continue latest session',
+                reason: latestSession.title,
+                onSelect: () => onOpenLatestSession(latestSession.key),
+              }
+            : reviewLikePages.length > 0
+              ? {
+                  label: 'Open knowledge inbox',
+                  reason: `${reviewLikePages.length} knowledge page${reviewLikePages.length === 1 ? '' : 's'} pending/review`,
+                  onSelect: onOpenKnowledge,
+                }
+              : {
+                  label: 'Open Swarm',
+                  reason: 'No recent session yet',
+                  onSelect: onOpenSwarm,
+                }
+
 
   return (
     <GlassCard
@@ -777,18 +872,26 @@ function TodayContextCard({
         </div>
         <div className="rounded-lg border px-3 py-2" style={{ borderColor: palette.border }}>
           <div className="text-[10px] uppercase tracking-[0.14em] text-muted">
-            Latest session
+
+            Open work
           </div>
-          <div className="mt-1 line-clamp-2 text-sm font-semibold text-ink">
-            {latestSession ? latestSession.title : 'none'}
+          <div className="mt-1 text-sm font-semibold text-ink">
+            {openAssignments.length > 0 ? `${openAssignments.length} active` : 'none'}
           </div>
+          {latestMissionTitle ? (
+            <div className="mt-1 line-clamp-1 text-[11px] text-muted">{latestMissionTitle}</div>
+          ) : null}
         </div>
         <div className="rounded-lg border px-3 py-2" style={{ borderColor: palette.border }}>
           <div className="text-[10px] uppercase tracking-[0.14em] text-muted">
-            Next cron
+            Knowledge pulse
           </div>
           <div className="mt-1 text-sm font-semibold text-ink">
-            {nextRunAt ? new Date(nextRunAt).toLocaleString() : 'none'}
+            {reviewLikePages.length > 0 ? `${reviewLikePages.length} review` : recentlyUpdatedKnowledgeTitle ? 'updated' : 'none'}
+          </div>
+          <div className="mt-1 line-clamp-1 text-[11px] text-muted">
+            {recentlyUpdatedKnowledgeTitle ? recentlyUpdatedKnowledgeTitle : nextRunAt ? `next cron ${new Date(nextRunAt).toLocaleString()}` : 'no recent knowledge update'}
+
           </div>
         </div>
       </div>
@@ -830,6 +933,32 @@ function TodayContextCard({
             Top skill: {topSkill}
           </span>
         ) : null}
+
+        {reviewAssignments.length > 0 ? (
+          <span
+            className="rounded-full border px-2 py-1 font-semibold uppercase tracking-[0.12em]"
+            style={{
+              borderColor: alpha(palette.accentSecondary, 0.3),
+              background: alpha(palette.accentSecondary, 0.1),
+              color: palette.accentSecondary,
+            }}
+          >
+            Review: {reviewAssignments.length}
+          </span>
+        ) : null}
+        {reviewLikePages.length > 0 ? (
+          <span
+            className="rounded-full border px-2 py-1 font-semibold uppercase tracking-[0.12em]"
+            style={{
+              borderColor: alpha(palette.success, 0.3),
+              background: alpha(palette.success, 0.1),
+              color: palette.success,
+            }}
+          >
+            Knowledge: {reviewLikePages.length}
+          </span>
+        ) : null}
+
       </div>
 
       <div
@@ -860,8 +989,20 @@ function TodayContextCard({
           onClick={onOpenSwarm}
         />
         <SecondaryAction
-          label="Open logs"
+
+          label="Open tasks"
+          icon={CheckmarkCircle02Icon}
+          onClick={onOpenTasks}
+        />
+        <SecondaryAction
+          label="Open knowledge"
           icon={File01Icon}
+          onClick={onOpenKnowledge}
+        />
+        <SecondaryAction
+          label="Open logs"
+          icon={ConsoleIcon}
+
           onClick={onOpenLogs}
         />
         {hasLatestSession ? (
@@ -1362,6 +1503,32 @@ export function DashboardScreen() {
     staleTime: 5_000,
     refetchInterval: 30_000,
   })
+
+  const missionsQuery = useQuery<Array<SwarmMissionDashboardSummary>>({
+    queryKey: ['dashboard', 'swarm-missions'],
+    queryFn: async () => {
+      const res = await fetch('/api/swarm-missions?limit=20')
+      if (!res.ok) throw new Error(`swarm missions ${res.status}`)
+      const data = (await res.json()) as SwarmMissionListResponse
+      return Array.isArray(data.missions) ? data.missions : []
+    },
+    staleTime: 10_000,
+    refetchInterval: 30_000,
+    retry: 1,
+  })
+
+  const knowledgeQuery = useQuery<KnowledgeDashboardResponse | null>({
+    queryKey: ['dashboard', 'knowledge-list'],
+    queryFn: async () => {
+      const res = await fetch('/api/knowledge/list')
+      if (!res.ok) throw new Error(`knowledge list ${res.status}`)
+      return (await res.json()) as KnowledgeDashboardResponse
+    },
+    staleTime: 60_000,
+    refetchInterval: 120_000,
+    retry: 1,
+  })
+
   const overview = overviewQuery.data ?? null
 
   const palette = useDashboardPalette()
@@ -1640,6 +1807,10 @@ export function DashboardScreen() {
           palette={palette}
           overview={overview ?? null}
           sessionRows={sessionRows}
+
+          missions={missionsQuery.data ?? []}
+          knowledge={knowledgeQuery.data ?? null}
+
           onOpenLatestSession={(sessionKey) =>
             void navigate({
               to: '/chat/$sessionKey',
@@ -1650,6 +1821,10 @@ export function DashboardScreen() {
           onOpenLogs={() => {
             void desktopApi?.bootstrap.openLogs()
           }}
+
+          onOpenTasks={() => void navigate({ to: '/tasks' })}
+          onOpenKnowledge={() => void navigate({ to: '/memory' })}
+
         />
 
         {/* ── Hero Metrics: 3 analytics tiles + Active Model KPI in slot 4 ── */}

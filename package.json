@@ -32,7 +32,8 @@
     "test:workbench": "vitest run src/components/workspace-shell.test.ts src/lib/i18n.test.ts",
     "lint:debt:app": "eslint --quiet src/routes src/components src/screens src/hooks src/lib src/stores",
     "lint:debt:server": "eslint --quiet src/server src/routes/api",
-    "lint:debt:all": "eslint --quiet ."
+    "lint:debt:all": "eslint --quiet .",
+    "smoke:desktop-shell": "node scripts/desktop-shell-smoke.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.1.0",
