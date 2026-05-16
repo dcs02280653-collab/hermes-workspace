@@ -56,7 +56,7 @@ type ScoredAction = CommandAction & {
   score: number
 }
 
-const SCREEN_GROUP_ORDER = ['页面', '最近会话', '斜杠命令'] as const
+const SCREEN_GROUP_ORDER = ['桌面', '页面', '最近会话', '斜杠命令'] as const
 
 function getSessionLabel(session: SessionMeta) {
   return (
@@ -99,6 +99,23 @@ function scoreCommandAction(action: CommandAction, query: string) {
   return 180 - gaps - Math.max(0, haystack.length - normalizedQuery.length)
 }
 
+type HermesDesktopAPI = {
+  bootstrap: {
+    showWindow: (pathname?: string) => Promise<unknown>
+    openRoute: (pathname?: string) => Promise<unknown>
+    startBackend: () => Promise<unknown>
+    openLogs: () => Promise<unknown>
+  }
+}
+
+function getHermesDesktopAPI(): HermesDesktopAPI | null {
+  if (typeof window === 'undefined') return null
+  return (
+    (window as Window & { hermesDesktop?: HermesDesktopAPI }).hermesDesktop ??
+    null
+  )
+}
+
 export function CommandPalette({ pathname, sessions }: CommandPaletteProps) {
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
@@ -112,6 +129,7 @@ export function CommandPalette({ pathname, sessions }: CommandPaletteProps) {
     if (typeof navigator === 'undefined') return true
     return navigator.platform.toLowerCase().includes('mac')
   }, [])
+  const desktop = useMemo(() => getHermesDesktopAPI(), [])
 
   const runSlashCommand = (command: string) => {
     if (command === '/new') {
@@ -159,6 +177,49 @@ export function CommandPalette({ pathname, sessions }: CommandPaletteProps) {
     window.sessionStorage.setItem(CHAT_PENDING_COMMAND_STORAGE_KEY, command)
     void navigate({ to: '/chat' })
   }
+
+  const desktopActions = useMemo<Array<CommandAction>>(() => {
+    if (!desktop) return []
+
+    return [
+      {
+        id: 'desktop-home',
+        group: '桌面',
+        label: '打开主界面',
+        keywords: 'home root window desktop',
+        shortcut: '打开',
+        icon: Chat01Icon,
+        onSelect: () => void desktop.bootstrap.showWindow('/'),
+      },
+      {
+        id: 'desktop-swarm',
+        group: '桌面',
+        label: '进入 Swarm',
+        keywords: 'swarm agent orchestration workspace team',
+        shortcut: '打开',
+        icon: CommandLineIcon,
+        onSelect: () => void desktop.bootstrap.openRoute('/swarm'),
+      },
+      {
+        id: 'desktop-repair',
+        group: '桌面',
+        label: '修复后台',
+        keywords: 'restart backend gateway dashboard health',
+        shortcut: '运行',
+        icon: PuzzleIcon,
+        onSelect: () => void desktop.bootstrap.startBackend(),
+      },
+      {
+        id: 'desktop-logs',
+        group: '桌面',
+        label: '打开日志',
+        keywords: 'logs tmp debug files',
+        shortcut: '打开',
+        icon: File01Icon,
+        onSelect: () => void desktop.bootstrap.openLogs(),
+      },
+    ]
+  }, [desktop])
 
   const screenActions = useMemo<Array<CommandAction>>(
     () => [
@@ -320,8 +381,13 @@ export function CommandPalette({ pathname, sessions }: CommandPaletteProps) {
   )
 
   const actions = useMemo(
-    () => [...screenActions, ...recentSessionActions, ...slashCommandActions],
-    [recentSessionActions, screenActions, slashCommandActions],
+    () => [
+      ...desktopActions,
+      ...screenActions,
+      ...recentSessionActions,
+      ...slashCommandActions,
+    ],
+    [desktopActions, recentSessionActions, screenActions, slashCommandActions],
   )
 
   const filteredActions = useMemo<Array<ScoredAction>>(() => {
@@ -444,7 +510,7 @@ export function CommandPalette({ pathname, sessions }: CommandPaletteProps) {
           onValueChange={setQuery}
           mode="none"
         >
-          <CommandInput placeholder="搜索页面、会话和命令" />
+          <CommandInput placeholder="搜索桌面、页面、会话和命令" />
           <CommandPanel className="flex min-h-0 flex-1 flex-col">
             {groupedActions.length === 0 ? (
               <div className="flex h-72 items-center justify-center text-sm text-primary-600">

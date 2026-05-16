@@ -1,13 +1,13 @@
-# Swarm2 Agent IDE Spec
+# Swarm Agent IDE Spec
 
 Status: Draft v1
 Date: 2026-04-27
 Owner: Aurora / Eric
-Surface: `/swarm2`, plus shared agent surfaces in main workspace chat
+Surface: `/swarm` canonical route; `/swarm2` is a temporary compatibility redirect
 
 ## 1. Product Thesis
 
-Swarm2 is not a dashboard. Swarm2 is the control plane and IDE for **sub-Claude agents**.
+Swarm is not a dashboard. Swarm is the control plane and IDE for **sub-Claude agents**.
 
 A user should be able to clone their main Claude agent as many times as needed. Each clone has the same core access, context shape, skills, memory conventions, workspace tools, and project capabilities as the parent agent, but can run independently on a lane of work.
 
@@ -30,7 +30,7 @@ The swarm product promise:
 
 The main agent is the orchestrator.
 
-In `/swarm2`, the main agent should appear as a compact hub node/card, not as a giant chat panel. Its job is to:
+In `/swarm`, the main agent should appear as a compact hub node/card, not as a giant chat panel. Its job is to:
 
 - route work
 - monitor agents
@@ -176,7 +176,7 @@ Task sources:
 
 ### 3.5 Live Terminal / TUI
 
-Swarm2 should host the actual live worker terminal/TUI when available.
+Swarm should host the actual live worker terminal/TUI when available.
 
 Required:
 
@@ -189,12 +189,12 @@ Required:
 
 Acceptance:
 
-- User can use the agent's TUI directly from Swarm2.
+- User can use the agent's TUI directly from Swarm.
 - Runtime view should not require manually knowing a tmux session name.
 
 ### 3.6 Project Preview
 
-If an agent is working on a local project/site, Swarm2 should expose it.
+If an agent is working on a local project/site, Swarm should expose it.
 
 Required:
 
@@ -206,11 +206,11 @@ Required:
 
 Acceptance:
 
-- If swarm4 is working on BenchLoop and a local preview is running, the user can view it inside Swarm2 without leaving the page.
+- If swarm4 is working on BenchLoop and a local preview is running, the user can view it inside Swarm without leaving the page.
 
 ### 3.7 Editor / Diff Surface
 
-Swarm2 should evolve into a Bolt-like agent IDE.
+Swarm should evolve into a Bolt-like agent IDE.
 
 Phase 1:
 
@@ -265,12 +265,12 @@ Required:
 - status/current task
 - latest output
 - issues/PRs solved
-- quick open into Swarm2 card/session/terminal/preview
+- quick open into Swarm card/session/terminal/preview
 - Claude-inspired avatars
 
 Acceptance:
 
-- User can monitor all agent work from the main chat surface without opening Swarm2.
+- User can monitor all agent work from the main chat surface without opening Swarm.
 
 ## 4. Data Contracts
 
@@ -368,7 +368,7 @@ Returns:
 
 ## 5. UX Layout
 
-### Default `/swarm2` Layout
+### Default `/swarm` Layout
 
 1. Header/stat strip
 2. Compact hub node
@@ -402,7 +402,7 @@ Tabs:
 
 ## 6. Implementation Phases
 
-### Phase 1 — Make Swarm2 operationally useful
+### Phase 1 — Make Swarm operationally useful
 
 - Remove giant main-agent chat from hub
 - Make hub compact
@@ -440,14 +440,14 @@ Tabs:
 - Active cloned agents/sub-Claude list
 - latest output/status
 - issues/PR solved summaries
-- jump into Swarm2 views
+- jump into Swarm views
 
 ## 7. Acceptance Criteria
 
-Swarm2 is solid when:
+Swarm is solid when:
 
 - User can clone multiple full Claude agents and see them as persistent workers.
-- User can understand what every worker is doing without leaving `/swarm2`.
+- User can understand what every worker is doing without leaving `/swarm`.
 - User can chat with any worker and see real recent messages.
 - User can see each worker's tasks and blockers.
 - User can attach to live terminals/TUIs or live log fallback.
@@ -458,9 +458,9 @@ Swarm2 is solid when:
 
 ## 7.1 Promotion & Deprecation Path
 
-`/swarm` is v0 and got cluttered. `/swarm2` is the keeper. Lock-in:
+`/swarm` is now the keeper surface. `/swarm2` only remains as a compatibility alias during transition. Lock-in:
 
-1. Promote `/swarm2` to `/swarm`. Keep `/swarm2` as a redirect for one release.
+1. Keep `/swarm` as the canonical route. `/swarm2` should only redirect to `/swarm` for one release.
 2. Delete legacy components and screen:
    - `screens/swarm/swarm-screen.tsx`
    - `components/swarm/topology-band.tsx`
@@ -484,13 +484,13 @@ Acceptance: one Swarm route, no duplicates, all swarm tests green, docs/README/n
 - Full visual editor parity with Bolt in Phase 1
 - Perfect cross-machine terminal streaming before local attach works
 - Full PR/issue automation UI before worker/task runtime is reliable
-- Replacing `/swarm`; `/swarm2` remains the new product surface until stable
+- Replacing `/swarm`; `/swarm` is already the canonical product surface and `/swarm2` is compatibility-only
 
 ## 9. Immediate Next Build Pass
 
 Execution contract for this mission:
 - Context, memory, and handoffs come from `/Users/aurora/.openclaw/workspace`
-- Swarm2 code, git, build, and tests run in `/Users/aurora/hermes-workspace`
+- Swarm code, git, build, and tests run in `/Users/aurora/hermes-workspace`
 - Do not use legacy workspace aliases
 - Before any build/test/git loop, run:
 
@@ -503,11 +503,11 @@ jq -r .name package.json
 
 Start here:
 
-1. Shrink `Swarm2OrchestratorCard` to hub-only, no embedded main chat.
+1. Shrink the orchestrator card to hub-only, no embedded main chat.
 2. Add `/api/swarm-chat` and wire worker cards to real history.
 3. Add per-card task queue preview.
 4. Add active project/cwd/preview badges from runtime/project API.
 5. Make runtime view auto-populate active workers and attach/fallback cleanly.
 6. After new route-module changes, prefer a full dev-server restart over trusting hot reload.
 
-This turns `/swarm2` from a beautiful control surface into the first version of the actual sub-Claude IDE.
+This turns Swarm from a beautiful control surface into the first version of the actual sub-Claude IDE.

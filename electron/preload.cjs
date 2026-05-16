@@ -7,6 +7,10 @@ contextBridge.exposeInMainWorld('hermesDesktop', {
     status: () => ipcRenderer.invoke('desktop:status'),
     installHermes: () => ipcRenderer.invoke('desktop:install-hermes'),
     startBackend: () => ipcRenderer.invoke('desktop:start-backend'),
+    setCurrentRoute: (pathname) =>
+      ipcRenderer.invoke('desktop:set-current-route', pathname),
+    showWindow: (pathname) => ipcRenderer.invoke('desktop:show-window', pathname),
+    openRoute: (pathname) => ipcRenderer.invoke('desktop:open-route', pathname),
     openLogs: () => ipcRenderer.invoke('desktop:open-logs'),
   },
   updates: {

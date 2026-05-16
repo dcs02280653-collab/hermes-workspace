@@ -503,6 +503,379 @@ function SkillsWidget({
   )
 }
 
+type DesktopBootstrapStatus = {
+  hermesInstalled: boolean
+  gatewayReachable: boolean
+  dashboardReachable: boolean
+  installerRunning: boolean
+  localServerReady: boolean
+  localServerPort: number
+}
+
+type HermesDesktopAPI = {
+  bootstrap: {
+    status: () => Promise<DesktopBootstrapStatus>
+    startBackend: () => Promise<unknown>
+    openLogs: () => Promise<unknown>
+    showWindow: (pathname?: string) => Promise<unknown>
+    openRoute: (pathname?: string) => Promise<unknown>
+  }
+}
+
+function getHermesDesktopAPI(): HermesDesktopAPI | null {
+  if (typeof window === 'undefined') return null
+  return (
+    (window as Window & { hermesDesktop?: HermesDesktopAPI }).hermesDesktop ??
+    null
+  )
+}
+
+function DesktopHealthCard({
+  palette,
+}: {
+  palette: ReturnType<typeof readDashboardPalette>
+}) {
+  const desktop = useMemo(() => getHermesDesktopAPI(), [])
+  const [status, setStatus] = useState<DesktopBootstrapStatus | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [refreshing, setRefreshing] = useState(false)
+
+  const refresh = useCallback(async () => {
+    if (!desktop) return
+    setRefreshing(true)
+    setError(null)
+    try {
+      const next = await desktop.bootstrap.status()
+      setStatus(next)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setRefreshing(false)
+    }
+  }, [desktop])
+
+  useEffect(() => {
+    void refresh()
+    if (!desktop) return undefined
+    const timer = window.setInterval(() => {
+      void refresh()
+    }, 5_000)
+    return () => window.clearInterval(timer)
+  }, [desktop, refresh])
+
+  const repair = useCallback(async () => {
+    if (!desktop) return
+    setRefreshing(true)
+    setError(null)
+    try {
+      await desktop.bootstrap.startBackend()
+      await refresh()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setRefreshing(false)
+    }
+  }, [desktop, refresh])
+
+  const openLogs = useCallback(async () => {
+    await desktop?.bootstrap.openLogs()
+  }, [desktop])
+
+  const openSwarm = useCallback(async () => {
+    if (!desktop) return
+    await desktop.bootstrap.openRoute('/swarm')
+  }, [desktop])
+
+  const openRoot = useCallback(async () => {
+    if (!desktop) return
+    await desktop.bootstrap.showWindow('/')
+  }, [desktop])
+
+  if (!desktop) return null
+
+  const renderStatus = (
+    label: string,
+    ok: boolean,
+    detail?: string,
+  ): ReactNode => (
+    <div
+      className="flex items-center justify-between rounded-lg border px-3 py-2 text-xs"
+      style={{
+        borderColor: palette.border,
+        background: alpha(palette.card, 0.75),
+      }}
+    >
+      <div className="flex flex-col gap-0.5">
+        <span className="font-semibold text-ink">{label}</span>
+        {detail ? <span className="text-[10px] text-muted">{detail}</span> : null}
+      </div>
+      <span
+        className="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em]"
+        style={{
+          background: ok
+            ? alpha(palette.success, 0.18)
+            : alpha(palette.danger, 0.18),
+          color: ok ? palette.success : palette.danger,
+        }}
+      >
+        {ok ? 'ready' : 'offline'}
+      </span>
+    </div>
+  )
+
+  return (
+    <GlassCard
+      title="Desktop health"
+      titleRight={
+        <span className="text-[10px] text-muted">
+          {refreshing ? 'refreshing…' : 'live bridge'}
+        </span>
+      }
+      accentColor={palette.success}
+    >
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+        {renderStatus(
+          'Workspace server',
+          Boolean(status?.localServerReady),
+          `port ${status?.localServerPort ?? '—'}`,
+        )}
+        {renderStatus(
+          'Hermes gateway',
+          Boolean(status?.gatewayReachable),
+          status?.hermesInstalled ? 'backend reachable' : 'not installed yet',
+        )}
+        {renderStatus(
+          'Dashboard backend',
+          Boolean(status?.dashboardReachable),
+          status?.dashboardReachable ? 'dashboard ready' : 'waiting for dashboard',
+        )}
+        {renderStatus(
+          'Installer',
+          !status?.installerRunning,
+          status?.installerRunning ? 'bootstrap in progress' : 'idle',
+        )}
+      </div>
+
+      {error ? (
+        <div
+          className="mt-3 rounded-lg border px-3 py-2 text-xs"
+          style={{
+            borderColor: alpha(palette.danger, 0.35),
+            background: alpha(palette.danger, 0.08),
+            color: palette.danger,
+          }}
+        >
+          {error}
+        </div>
+      ) : null}
+
+      <div className="mt-3 flex flex-wrap gap-2">
+        <SecondaryAction
+          label={refreshing ? 'Refreshing' : 'Refresh'}
+          icon={Settings02Icon}
+          onClick={() => void refresh()}
+          disabled={refreshing}
+        />
+        <SecondaryAction
+          label="Repair backend"
+          icon={PuzzleIcon}
+          onClick={() => void repair()}
+          disabled={refreshing}
+        />
+        <SecondaryAction
+          label="Open logs"
+          icon={ConsoleIcon}
+          onClick={() => void openLogs()}
+          disabled={refreshing}
+        />
+        <SecondaryAction
+          label="Open Swarm"
+          icon={BubbleChatAddIcon}
+          onClick={() => void openSwarm()}
+          disabled={refreshing}
+        />
+        <SecondaryAction
+          label="Open home"
+          icon={Edit02Icon}
+          onClick={() => void openRoot()}
+          disabled={refreshing}
+        />
+      </div>
+    </GlassCard>
+  )
+}
+
+function TodayContextCard({
+  palette,
+  overview,
+  sessionRows,
+  onOpenLatestSession,
+  onOpenSwarm,
+  onOpenLogs,
+}: {
+  palette: ReturnType<typeof readDashboardPalette>
+  overview: DashboardOverview | null
+  sessionRows: Array<SessionRowData>
+  onOpenLatestSession: (sessionKey: string) => void
+  onOpenSwarm: () => void
+  onOpenLogs: () => void
+}) {
+  const latestSession: SessionRowData | null =
+    sessionRows.length > 0 ? sessionRows[0] : null
+  const hasLatestSession = latestSession !== null
+  const incident = overview?.incidents[0] ?? null
+  const cronFailure = overview?.cron?.recentFailures[0] ?? null
+  const topSkill = overview?.skillsUsage?.topSkills[0]?.skill ?? null
+  const activeAgents = overview?.status?.activeAgents ?? null
+  const gatewayState = overview?.status?.gatewayState ?? 'unknown'
+  const nextRunAt = overview?.cron?.nextRunAt ?? null
+
+  const recommendation = incident
+    ? {
+        label: 'Check logs',
+        reason: incident.label,
+        onSelect: onOpenLogs,
+      }
+    : cronFailure
+      ? {
+          label: 'Inspect failed cron',
+          reason: cronFailure.name,
+          onSelect: onOpenLogs,
+        }
+    : hasLatestSession
+        ? {
+            label: 'Continue latest session',
+            reason: latestSession.title,
+            onSelect: () => onOpenLatestSession(latestSession.key),
+          }
+        : {
+            label: 'Open Swarm',
+            reason: 'No recent session yet',
+            onSelect: onOpenSwarm,
+          }
+
+  return (
+    <GlassCard
+      title="Today’s context"
+      titleRight={<span className="text-[10px] text-muted">auto summary</span>}
+      accentColor={palette.accentSecondary}
+    >
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+        <div className="rounded-lg border px-3 py-2" style={{ borderColor: palette.border }}>
+          <div className="text-[10px] uppercase tracking-[0.14em] text-muted">
+            Gateway
+          </div>
+          <div className="mt-1 text-sm font-semibold text-ink">{gatewayState}</div>
+        </div>
+        <div className="rounded-lg border px-3 py-2" style={{ borderColor: palette.border }}>
+          <div className="text-[10px] uppercase tracking-[0.14em] text-muted">
+            Active agents
+          </div>
+          <div className="mt-1 text-sm font-semibold text-ink">
+            {activeAgents === null ? '—' : String(activeAgents)}
+          </div>
+        </div>
+        <div className="rounded-lg border px-3 py-2" style={{ borderColor: palette.border }}>
+          <div className="text-[10px] uppercase tracking-[0.14em] text-muted">
+            Latest session
+          </div>
+          <div className="mt-1 line-clamp-2 text-sm font-semibold text-ink">
+            {latestSession ? latestSession.title : 'none'}
+          </div>
+        </div>
+        <div className="rounded-lg border px-3 py-2" style={{ borderColor: palette.border }}>
+          <div className="text-[10px] uppercase tracking-[0.14em] text-muted">
+            Next cron
+          </div>
+          <div className="mt-1 text-sm font-semibold text-ink">
+            {nextRunAt ? new Date(nextRunAt).toLocaleString() : 'none'}
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-2 text-[10px]">
+        {incident ? (
+          <span
+            className="rounded-full border px-2 py-1 font-semibold uppercase tracking-[0.12em]"
+            style={{
+              borderColor: alpha(palette.danger, 0.3),
+              background: alpha(palette.danger, 0.1),
+              color: palette.danger,
+            }}
+          >
+            Incident: {incident.label}
+          </span>
+        ) : null}
+        {cronFailure ? (
+          <span
+            className="rounded-full border px-2 py-1 font-semibold uppercase tracking-[0.12em]"
+            style={{
+              borderColor: alpha(palette.warning, 0.3),
+              background: alpha(palette.warning, 0.1),
+              color: palette.warning,
+            }}
+          >
+            Cron: {cronFailure.name}
+          </span>
+        ) : null}
+        {topSkill ? (
+          <span
+            className="rounded-full border px-2 py-1 font-semibold uppercase tracking-[0.12em]"
+            style={{
+              borderColor: alpha(palette.accent, 0.3),
+              background: alpha(palette.accent, 0.1),
+              color: palette.accent,
+            }}
+          >
+            Top skill: {topSkill}
+          </span>
+        ) : null}
+      </div>
+
+      <div
+        className="mt-3 rounded-lg border px-3 py-2"
+        style={{
+          borderColor: alpha(palette.accentSecondary, 0.25),
+          background: alpha(palette.accentSecondary, 0.08),
+        }}
+      >
+        <div className="text-[10px] uppercase tracking-[0.14em] text-muted">
+          Recommended next step
+        </div>
+        <div className="mt-1 text-sm font-semibold text-ink">
+          {recommendation.label}
+        </div>
+        <div className="mt-0.5 text-xs text-muted">{recommendation.reason}</div>
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-2">
+        <SecondaryAction
+          label={recommendation.label}
+          icon={Chat01Icon}
+          onClick={() => recommendation.onSelect()}
+        />
+        <SecondaryAction
+          label="Open Swarm"
+          icon={CommandLineIcon}
+          onClick={onOpenSwarm}
+        />
+        <SecondaryAction
+          label="Open logs"
+          icon={File01Icon}
+          onClick={onOpenLogs}
+        />
+        {hasLatestSession ? (
+          <SecondaryAction
+            label="Open latest"
+            icon={Chat01Icon}
+            onClick={() => onOpenLatestSession(latestSession.key)}
+          />
+        ) : null}
+      </div>
+    </GlassCard>
+  )
+}
+
 // ── Secondary action (smaller, monochrome) ─────────────────────
 
 function SecondaryAction({
@@ -992,6 +1365,7 @@ export function DashboardScreen() {
   const overview = overviewQuery.data ?? null
 
   const palette = useDashboardPalette()
+  const desktopApi = useMemo(() => getHermesDesktopAPI(), [])
 
   const updateSettings = useSettingsStore((state) => state.updateSettings)
   const [isDark, setIsDark] = useState(() => {
@@ -1259,6 +1633,23 @@ export function DashboardScreen() {
           status={overview?.status ?? null}
           cron={overview?.cron ?? null}
           platforms={overview?.platforms ?? []}
+        />
+
+        <DesktopHealthCard palette={palette} />
+        <TodayContextCard
+          palette={palette}
+          overview={overview ?? null}
+          sessionRows={sessionRows}
+          onOpenLatestSession={(sessionKey) =>
+            void navigate({
+              to: '/chat/$sessionKey',
+              params: { sessionKey },
+            })
+          }
+          onOpenSwarm={() => void navigate({ to: '/swarm' })}
+          onOpenLogs={() => {
+            void desktopApi?.bootstrap.openLogs()
+          }}
         />
 
         {/* ── Hero Metrics: 3 analytics tiles + Active Model KPI in slot 4 ── */}

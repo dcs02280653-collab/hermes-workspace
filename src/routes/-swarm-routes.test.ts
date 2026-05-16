@@ -9,10 +9,11 @@ describe('swarm routes stay client-only to avoid hydration/loading loops', () =>
     expect(source).toContain('正在加载多智能体团队…')
   })
 
-  it('disables SSR for the /swarm2 route alias', () => {
+  it('keeps /swarm2 as a redirect alias to canonical /swarm', () => {
     const source = readFileSync('src/routes/swarm2.tsx', 'utf8')
     expect(source).toContain("createFileRoute('/swarm2')")
     expect(source).toContain('ssr: false')
-    expect(source).toContain('Loading Swarm...')
+    expect(source).toContain("to: '/swarm' as string")
+    expect(source).toContain('replace: true')
   })
 })

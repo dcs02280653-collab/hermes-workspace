@@ -89,7 +89,7 @@ export function StandaloneRuntimePane({
                 Swarm tmux control
               </h2>
               <p className="mt-1 max-w-2xl text-sm text-emerald-50/55">
-                Native Swarm2 TUI cards attached directly to the worker tmux sessions. Click a terminal to focus and type.
+                Native Swarm TUI cards attached directly to the worker tmux sessions. Click a terminal to focus and type.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">

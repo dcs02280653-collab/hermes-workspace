@@ -78,8 +78,8 @@ export const SWARM2_INFORMATION_HIERARCHY = [
 ] as const
 
 export const SWARM2_SURFACE_CONTRACT = {
-  route: '/swarm2',
-  keepsLegacySwarmRoute: true,
+  route: '/swarm',
+  keepsLegacySwarmRoute: false,
   primarySurface: 'orchestrator-card-topology',
   workerSurface: 'operations-card-patterns',
   connectionLayer: 'visible-routing-wires',
