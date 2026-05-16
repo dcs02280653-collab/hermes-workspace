@@ -6,7 +6,7 @@ describe('swarm routes stay client-only to avoid hydration/loading loops', () =>
     const source = readFileSync('src/routes/swarm.tsx', 'utf8')
     expect(source).toContain("createFileRoute('/swarm')")
     expect(source).toContain('ssr: false')
-    expect(source).toContain('Loading swarm...')
+    expect(source).toContain('正在加载多智能体团队…')
   })
 
   it('disables SSR for the /swarm2 route alias', () => {
