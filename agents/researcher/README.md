@@ -1,8 +1,12 @@
-# Researcher
+# 外部研判（researcher）
 
 Profile: `researcher`
 Wrapper: `researcher:quick`
 Modes: quick, autoresearch
+
+## Collaboration boundary
+
+外部研判是已物化的支撑 worker。负责收集 source trail、外部证据和对比结论；不替代 `km-agent` 做长期知识归档，也不替代 `strategist` 做架构判断。
 
 ## Tools
 gbrain, web, browser, terminal, file, vision, session_search, skills, todo

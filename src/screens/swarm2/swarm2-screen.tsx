@@ -173,6 +173,15 @@ type RuntimeEntry = {
   terminalKind?: TerminalKind
   lastSessionStartedAt?: number | null
   source?: 'runtime.json' | 'fallback'
+  wrapperPath?: string | null
+  dispatch?: {
+    preferredDelivery?: 'tmux' | 'oneshot'
+    supportsLiveDispatch?: boolean
+    supportsOneShotDispatch?: boolean
+    lastDispatchAt?: number | null
+    lastDispatchMode?: string | null
+    lastDispatchResult?: string | null
+  }
   artifacts?: Array<RuntimeArtifact>
   previews?: Array<RuntimePreview>
 }
@@ -376,6 +385,111 @@ const ROLE_PRESETS: ReadonlyArray<RolePreset> = [
 
 const ROLE_NAMES = ROLE_PRESETS.map((p) => p.role)
 
+
+type HermesCoreWorkerIntegration = {
+  id: 'orchestrator' | 'builder' | 'reviewer' | 'qa'
+  label: string
+  absorbed: string
+  responsibility: string
+  contract: string
+  risk: string
+}
+
+type HermesSupportWorkerIntegration = {
+  id:
+    | 'researcher'
+    | 'strategist'
+    | 'km-agent'
+    | 'ops-watch'
+    | 'maintainer'
+    | 'inbox-triage'
+  label: string
+  wave: 'P1' | 'P2' | '已接入'
+  responsibility: string
+}
+
+const HERMES_COLLABORATION_FLOW = [
+  'Plan / Impact Scan',
+  'Build / Minimal Diff',
+  'Review / Code Gate',
+  'Verify / Evidence Gate',
+  'Summarize / User Handoff',
+] as const
+
+const HERMES_CORE_WORKER_INTEGRATIONS: ReadonlyArray<HermesCoreWorkerIntegration> = [
+  {
+    id: 'orchestrator',
+    label: '协作编排',
+    absorbed: '工作流架构师 → 协作编排 / Impact Scan 2.0',
+    responsibility: '统一入口后的任务拆解、影响面扫描、Kanban 派发和最终证据汇总。',
+    contract: '只规划和路由，不直接写代码。',
+    risk: '若边界不清，会和 strategist / builder 重叠。',
+  },
+  {
+    id: 'builder',
+    label: '切片实现',
+    absorbed: '最小变更工程师 → 切片实现 / Minimal Change Guardrail',
+    responsibility: '按 child task 做最小切片实现，写回 changed_files 和局部验证。',
+    contract: '只改严格必要文件，不顺手重构。',
+    risk: '最常见风险是范围蔓延和提前抽象。',
+  },
+  {
+    id: 'reviewer',
+    label: '代码评审',
+    absorbed: '代码审查员 → 代码评审 / Review Gate',
+    responsibility: '独立审查正确性、安全性、回归风险和 PR 前质量门禁。',
+    contract: '给 verdict，不替代 QA 做真实页面验收。',
+    risk: '若和 QA 混在一起，会漏掉运行时/浏览器证据。',
+  },
+  {
+    id: 'qa',
+    label: '验收验证',
+    absorbed: '现实检验者 → 验收验证 / Evidence Gate',
+    responsibility: '验证真实端口、HTTP/API、浏览器路径、console/page error 和截图证据。',
+    contract: '不凭启动日志或 HTTP 200 单独判定完成。',
+    risk: '若只做表面 smoke，会放过“看起来完成”。',
+  },
+] as const
+
+const HERMES_SUPPORT_WORKER_INTEGRATIONS: ReadonlyArray<HermesSupportWorkerIntegration> = [
+  {
+    id: 'researcher',
+    label: '外部研判',
+    wave: '已接入',
+    responsibility: '外部资料研判、source trail、对比验证和 bounded research。',
+  },
+  {
+    id: 'strategist',
+    label: '架构研判',
+    wave: 'P1',
+    responsibility: '架构取舍、保留/替换/扩展/废弃研判和 kill criteria。',
+  },
+  {
+    id: 'km-agent',
+    label: '知识归档',
+    wave: 'P1',
+    responsibility: 'Engram / Research KB / GBrain 归档、漂移审计和知识边界。',
+  },
+  {
+    id: 'ops-watch',
+    label: '运行巡检',
+    wave: 'P2',
+    responsibility: '本地服务、gateway、MCP、cron 和运行状态巡检。',
+  },
+  {
+    id: 'maintainer',
+    label: '仓库维护',
+    wave: 'P2',
+    responsibility: 'upstream、fork、依赖、patch hygiene 和 PR 准备维护。',
+  },
+  {
+    id: 'inbox-triage',
+    label: '入口分流',
+    wave: 'P2',
+    responsibility: '入口材料分流、capture/discard/route 和 reading queue。',
+  },
+] as const
+
 const WECHATX_COORDINATOR_LANES = [
   {
     id: 'router',
@@ -482,6 +596,73 @@ type WeChatXCoordinatorStatus = {
       phaseReadiness?: { ok?: boolean }
     }
   }
+}
+
+type HermesCollaborationTask = {
+  id: string
+  title: string
+  assignee?: string | null
+  status?: string | null
+  latest_summary?: string | null
+  event_count?: number
+  run_count?: number
+  comment_count?: number
+  latest_event?: {
+    kind?: string
+    created_at?: number
+    run_id?: number | null
+  } | null
+  latest_run?: {
+    status?: string
+    outcome?: string | null
+    summary?: string | null
+    started_at?: number | null
+    completed_at?: number | null
+  } | null
+}
+
+type HermesCollaborationFlow = {
+  dryRun?: boolean
+  board: string
+  parent: HermesCollaborationTask
+  children: Array<HermesCollaborationTask>
+}
+
+type HermesCollaborationFlowResponse = {
+  ok?: boolean
+  kind?: 'collaboration-flow'
+  flow?: HermesCollaborationFlow
+  error?: string
+}
+
+type HermesCollaborationGreenlight = {
+  dryRun?: boolean
+  board: string
+  parent: HermesCollaborationTask
+  children: Array<HermesCollaborationTask>
+  updates: Array<{ id: string; from: string; to: string }>
+  safety?: string
+}
+
+type HermesCollaborationGreenlightResponse = {
+  ok?: boolean
+  kind?: 'greenlight-collaboration-flow'
+  greenlight?: HermesCollaborationGreenlight
+  error?: string
+}
+
+type HermesCollaborationStatus = {
+  board: string
+  parent: HermesCollaborationTask
+  children: Array<HermesCollaborationTask>
+  checkedAt?: number
+}
+
+type HermesCollaborationStatusResponse = {
+  ok?: boolean
+  kind?: 'collaboration-flow-status'
+  status?: HermesCollaborationStatus
+  error?: string
 }
 
 const WECHATX_ABILITY_LANES = [
@@ -610,6 +791,66 @@ async function fetchWeChatXCoordinatorStatus(): Promise<WeChatXCoordinatorStatus
   return res.json()
 }
 
+async function createHermesCollaborationFlow(): Promise<HermesCollaborationFlow> {
+  const res = await fetch('/api/swarm-kanban', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      kind: 'collaboration-flow',
+      title: 'Hermes core multi-agent collaboration run',
+      objective:
+        '从 Hermes 唯一入口启动一次 profile + Kanban 多 Agent 协作流；先规划，再最小实现，再 review gate，再 evidence gate。',
+      idempotencyKey: `hermes-ui-collaboration-${new Date().toISOString().slice(0, 10)}`,
+      createdBy: 'swarm-ui',
+    }),
+  })
+  const data = (await res.json().catch(() => ({}))) as HermesCollaborationFlowResponse
+  if (!res.ok || data.ok === false || !data.flow) {
+    throw new Error(data.error || `HTTP ${res.status}`)
+  }
+  return data.flow
+}
+
+async function greenlightHermesCollaborationFlow(input: {
+  board: string
+  parentId: string
+  dryRun?: boolean
+}): Promise<HermesCollaborationGreenlight> {
+  const res = await fetch('/api/swarm-kanban', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      kind: 'greenlight-collaboration-flow',
+      board: input.board,
+      parentId: input.parentId,
+      createdBy: 'swarm-ui',
+      dryRun: Boolean(input.dryRun),
+    }),
+  })
+  const data = (await res.json().catch(() => ({}))) as HermesCollaborationGreenlightResponse
+  if (!res.ok || data.ok === false || !data.greenlight) {
+    throw new Error(data.error || `HTTP ${res.status}`)
+  }
+  return data.greenlight
+}
+
+async function fetchHermesCollaborationStatus(input: {
+  board: string
+  parentId: string
+}): Promise<HermesCollaborationStatus> {
+  const params = new URLSearchParams({
+    kind: 'collaboration-flow-status',
+    board: input.board,
+    parentId: input.parentId,
+  })
+  const res = await fetch(`/api/swarm-kanban?${params.toString()}`)
+  const data = (await res.json().catch(() => ({}))) as HermesCollaborationStatusResponse
+  if (!res.ok || data.ok === false || !data.status) {
+    throw new Error(data.error || `HTTP ${res.status}`)
+  }
+  return data.status
+}
+
 function mapWeChatXRuntimeStatus(
   status: WeChatXRuntimeAbility['status'] | undefined,
   requiresApproval?: boolean,
@@ -664,6 +905,59 @@ function buildWeChatXAbilityLanes(
       prompt: ability.prompt,
     }
   })
+}
+
+function formatKanbanEventTime(seconds?: number | null): string {
+  if (typeof seconds !== 'number' || !Number.isFinite(seconds)) return '无时间'
+  return new Date(seconds * 1000).toLocaleTimeString('zh-CN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  })
+}
+
+function latestKanbanActivity(task: HermesCollaborationTask): {
+  label: string
+  detail: string
+  seconds?: number | null
+} | null {
+  const eventSeconds = task.latest_event?.created_at ?? null
+  const runSeconds =
+    task.latest_run?.completed_at ?? task.latest_run?.started_at ?? null
+  const hasRun =
+    task.latest_run &&
+    (runSeconds === null || eventSeconds === null || runSeconds >= eventSeconds)
+
+  if (hasRun) {
+    const status = task.latest_run?.status ?? 'unknown'
+    const outcome = task.latest_run?.outcome
+      ? ` / ${task.latest_run.outcome}`
+      : ''
+    return {
+      label: `最新 run：${status}${outcome}`,
+      detail: compactText(task.latest_run?.summary || '暂无 run 摘要', 96),
+      seconds: runSeconds,
+    }
+  }
+
+  if (task.latest_event) {
+    return {
+      label: `最新事件：${task.latest_event.kind ?? 'unknown'}`,
+      detail: task.latest_event.run_id
+        ? `关联 run #${task.latest_event.run_id}`
+        : 'Kanban 事件已记录',
+      seconds: eventSeconds,
+    }
+  }
+
+  if (task.latest_summary) {
+    return {
+      label: '最新摘要',
+      detail: compactText(task.latest_summary, 96),
+    }
+  }
+
+  return null
 }
 
 function useUpdatedAgo(fetchedAt: number | null): string {
@@ -1477,6 +1771,7 @@ function ControlPlaneStage({
           </div>
         </div>
       </div>
+
     </section>
   )
 }
@@ -1510,6 +1805,22 @@ export function Swarm2Screen() {
     prompt: string
     mode: 'auto' | 'manual' | 'broadcast'
   } | null>(null)
+  const [collaborationCreating, setCollaborationCreating] = useState(false)
+  const [collaborationError, setCollaborationError] = useState<string | null>(null)
+  const [lastCollaborationFlow, setLastCollaborationFlow] =
+    useState<HermesCollaborationFlow | null>(null)
+  const [collaborationGreenlighting, setCollaborationGreenlighting] =
+    useState(false)
+  const [collaborationGreenlightPreviewing, setCollaborationGreenlightPreviewing] =
+    useState(false)
+  const [collaborationGreenlightPreview, setCollaborationGreenlightPreview] =
+    useState<HermesCollaborationGreenlight | null>(null)
+  const [collaborationGreenlight, setCollaborationGreenlight] =
+    useState<HermesCollaborationGreenlight | null>(null)
+  const [collaborationStatusRefreshing, setCollaborationStatusRefreshing] =
+    useState(false)
+  const [collaborationStatus, setCollaborationStatus] =
+    useState<HermesCollaborationStatus | null>(null)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [addSwarmOpen, setAddSwarmOpen] = useState(false)
   const [addSwarmSaving, setAddSwarmSaving] = useState(false)
@@ -1938,6 +2249,161 @@ export function Swarm2Screen() {
     setNotificationsOpen(false)
   }, [])
 
+  const openHermesCollaborationPrompt = useCallback(async () => {
+    setCollaborationCreating(true)
+    setCollaborationError(null)
+    setCollaborationGreenlightPreview(null)
+    setCollaborationGreenlight(null)
+    setCollaborationStatus(null)
+    try {
+      const flow = await createHermesCollaborationFlow()
+      setLastCollaborationFlow(flow)
+      setCollaborationStatus({
+        board: flow.board,
+        parent: flow.parent,
+        children: flow.children,
+        checkedAt: Date.now(),
+      })
+      setRouterSeed({
+        key: Date.now(),
+        mode: 'auto',
+        prompt: [
+          '托管：按 Hermes 多 Agent 协作流继续执行。',
+          '',
+          `Kanban board：${flow.board}`,
+          `Parent task：${flow.parent.id} · ${flow.parent.title}`,
+          '',
+          'Child tasks：',
+          ...flow.children.map(
+            (task) =>
+              `- ${task.assignee ?? 'unassigned'}：${task.id} · ${task.title}（${task.status ?? 'unknown'}）`,
+          ),
+          '',
+          '要求：Hermes 保持唯一入口；协作编排（orchestrator）先做影响面扫描并确认是否推进；切片实现（builder）只做最小变更；代码评审（reviewer）做代码门禁；验收验证（qa）做真实证据验收；最后由协作编排汇总给用户。不要新增六个常驻 Agent，不拆散 WeChatX shared policy。',
+        ].join('\n'),
+      })
+      setRouterOpen(true)
+      setNotificationsOpen(false)
+      void missionsQuery.refetch()
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : '创建 Hermes Kanban 协作流失败'
+      setCollaborationError(message)
+      toast(`创建协作流失败：${message}`, { type: 'error' })
+    } finally {
+      setCollaborationCreating(false)
+    }
+  }, [missionsQuery])
+
+  const refreshHermesCollaborationStatus = useCallback(async () => {
+    if (!lastCollaborationFlow) return
+    setCollaborationStatusRefreshing(true)
+    setCollaborationError(null)
+    try {
+      const status = await fetchHermesCollaborationStatus({
+        board: lastCollaborationFlow.board,
+        parentId: lastCollaborationFlow.parent.id,
+      })
+      setCollaborationStatus(status)
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : '刷新 Hermes Kanban 协作状态失败'
+      setCollaborationError(message)
+      toast(`刷新协作状态失败：${message}`, { type: 'error' })
+    } finally {
+      setCollaborationStatusRefreshing(false)
+    }
+  }, [lastCollaborationFlow])
+
+  const previewHermesCollaborationGreenlight = useCallback(async () => {
+    if (!lastCollaborationFlow) return
+    setCollaborationGreenlightPreviewing(true)
+    setCollaborationError(null)
+    try {
+      const preview = await greenlightHermesCollaborationFlow({
+        board: lastCollaborationFlow.board,
+        parentId: lastCollaborationFlow.parent.id,
+        dryRun: true,
+      })
+      setCollaborationGreenlightPreview(preview)
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : '预览 Hermes Kanban 绿灯推进失败'
+      setCollaborationError(message)
+      toast(`绿灯预览失败：${message}`, { type: 'error' })
+    } finally {
+      setCollaborationGreenlightPreviewing(false)
+    }
+  }, [lastCollaborationFlow])
+
+  const greenlightHermesCollaboration = useCallback(async () => {
+    if (!lastCollaborationFlow) return
+    setCollaborationGreenlighting(true)
+    setCollaborationError(null)
+    try {
+      const greenlight = await greenlightHermesCollaborationFlow({
+        board: lastCollaborationFlow.board,
+        parentId: lastCollaborationFlow.parent.id,
+      })
+      setCollaborationGreenlight(greenlight)
+      setCollaborationStatus({
+        board: greenlight.board,
+        parent: greenlight.parent,
+        children: greenlight.children,
+        checkedAt: Date.now(),
+      })
+      setCollaborationGreenlightPreview(null)
+      setRouterSeed({
+        key: Date.now(),
+        mode: 'auto',
+        prompt: [
+          '托管：Hermes 多 Agent 协作流已通过显式绿灯门禁。',
+          '',
+          `Kanban board：${greenlight.board}`,
+          `Parent task：${greenlight.parent.id} · ${greenlight.parent.title}（${greenlight.parent.status ?? 'unknown'}）`,
+          '',
+          'Greenlight updates：',
+          ...greenlight.updates.map((update) => `- ${update.id}: ${update.from} → ${update.to}`),
+          '',
+          '要求：只执行已进入 ready/todo 的协作任务；保持 Hermes 唯一入口；每个 worker 必须写回证据和残余风险。',
+        ].join('\n'),
+      })
+      setRouterOpen(true)
+      setNotificationsOpen(false)
+      void runtimeQuery.refetch()
+      void missionsQuery.refetch()
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : '绿灯推进 Hermes Kanban 协作流失败'
+      setCollaborationError(message)
+      toast(`绿灯推进失败：${message}`, { type: 'error' })
+    } finally {
+      setCollaborationGreenlighting(false)
+    }
+  }, [lastCollaborationFlow, missionsQuery, runtimeQuery])
+
+  const openHermesWorkerPrompt = useCallback(
+    (worker: HermesCoreWorkerIntegration) => {
+      setSelectedId(worker.id)
+      setRouterSeed({
+        key: Date.now(),
+        mode: 'manual',
+        prompt: [
+          `核心 worker：${worker.label}（${worker.id}）`,
+          `吸收能力：${worker.absorbed}`,
+          `职责：${worker.responsibility}`,
+          `契约：${worker.contract}`,
+          `风险：${worker.risk}`,
+          '',
+          '托管：围绕这个 worker 检查当前任务是否需要它参与；如果需要，请通过 Hermes Kanban/RouterChat 形成最小 handoff，不要新增常驻 Agent。',
+        ].join('\n'),
+      })
+      setRouterOpen(true)
+      setNotificationsOpen(false)
+    },
+    [],
+  )
+
   const swarmNotifications = useMemo(() => {
     const laneItems = [
       ...inboxLanes.needs_review.map((item) => ({
@@ -2239,6 +2705,36 @@ export function Swarm2Screen() {
           </div>
         </header>
 
+        <HermesCollaborationRuntime
+          members={members}
+          runtimeByWorker={runtimeByWorker}
+          isCreating={collaborationCreating}
+          isGreenlighting={collaborationGreenlighting}
+          isGreenlightPreviewing={collaborationGreenlightPreviewing}
+          isStatusRefreshing={collaborationStatusRefreshing}
+          error={collaborationError}
+          lastFlow={lastCollaborationFlow}
+          status={collaborationStatus}
+          greenlightPreview={collaborationGreenlightPreview}
+          greenlight={collaborationGreenlight}
+          onStartCollaboration={() => {
+            void openHermesCollaborationPrompt()
+          }}
+          onPreviewGreenlight={() => {
+            void previewHermesCollaborationGreenlight()
+          }}
+          onCancelGreenlightPreview={() => {
+            setCollaborationGreenlightPreview(null)
+          }}
+          onRefreshStatus={() => {
+            void refreshHermesCollaborationStatus()
+          }}
+          onGreenlightCollaboration={() => {
+            void greenlightHermesCollaboration()
+          }}
+          onWorkerSelect={openHermesWorkerPrompt}
+        />
+
         <div className="grid min-h-0 grid-cols-1 gap-3">
           <WeChatXCoordinatorMap
             abilities={wechatXAbilities}
@@ -2526,6 +3022,432 @@ export function Swarm2Screen() {
         }}
       />
     </div>
+  )
+}
+
+
+function HermesCollaborationRuntime({
+  members,
+  runtimeByWorker,
+  isCreating,
+  isGreenlighting,
+  isGreenlightPreviewing,
+  isStatusRefreshing,
+  error,
+  lastFlow,
+  status,
+  greenlightPreview,
+  greenlight,
+  onStartCollaboration,
+  onPreviewGreenlight,
+  onCancelGreenlightPreview,
+  onRefreshStatus,
+  onGreenlightCollaboration,
+  onWorkerSelect,
+}: {
+  members: Array<CrewMember>
+  runtimeByWorker: Map<string, RuntimeEntry>
+  isCreating: boolean
+  isGreenlighting: boolean
+  isGreenlightPreviewing: boolean
+  isStatusRefreshing: boolean
+  error: string | null
+  lastFlow: HermesCollaborationFlow | null
+  status: HermesCollaborationStatus | null
+  greenlightPreview: HermesCollaborationGreenlight | null
+  greenlight: HermesCollaborationGreenlight | null
+  onStartCollaboration: () => void
+  onPreviewGreenlight: () => void
+  onCancelGreenlightPreview: () => void
+  onRefreshStatus: () => void
+  onGreenlightCollaboration: () => void
+  onWorkerSelect: (worker: HermesCoreWorkerIntegration) => void
+}) {
+  const memberById = new Map(members.map((member) => [member.id, member]))
+  const materializedCount = HERMES_CORE_WORKER_INTEGRATIONS.filter((worker) => {
+    const member = memberById.get(worker.id)
+    return Boolean(member?.profileFound)
+  }).length
+  const wrapperReadyCount = HERMES_CORE_WORKER_INTEGRATIONS.filter((worker) =>
+    Boolean(runtimeByWorker.get(worker.id)?.wrapperPath),
+  ).length
+  const assignedCount = HERMES_CORE_WORKER_INTEGRATIONS.reduce((sum, worker) => {
+    const member = memberById.get(worker.id)
+    const runtime = runtimeByWorker.get(worker.id)
+    return sum + (runtime?.assignedTaskCount ?? member?.assignedTaskCount ?? 0)
+  }, 0)
+  const supportMaterializedCount = HERMES_SUPPORT_WORKER_INTEGRATIONS.filter(
+    (worker) => Boolean(memberById.get(worker.id)?.profileFound),
+  ).length
+
+  return (
+    <section className="rounded-2xl border border-[var(--theme-border)] bg-primary-50/80 p-4 shadow-sm">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--theme-muted)]">
+            Multi-Agent Runtime
+          </div>
+          <h2 className="mt-1 text-lg font-semibold text-primary-900">
+            Hermes：唯一入口 + profile worker + Kanban 协作
+          </h2>
+          <p className="mt-1 max-w-3xl text-sm text-[var(--theme-muted-2)]">
+            独立 Agent 不是新增六个平行人格，而是物化现有 Hermes worker；六个精选 Agent 作为能力契约被吸收到核心 worker。
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <button
+            type="button"
+            disabled={isCreating}
+            onClick={onStartCollaboration}
+            className={cn(
+              'rounded-full border border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--theme-accent-strong)] shadow-sm transition-colors hover:bg-[var(--theme-accent-soft-strong)]',
+              isCreating && 'cursor-not-allowed opacity-60',
+            )}
+          >
+            {isCreating ? '写入 Kanban…' : '启动协作流'}
+          </button>
+          <a
+            href="/docs/agent-architecture/hermes-multi-agent-collaboration.html"
+            className="rounded-full border border-[var(--theme-border)] bg-[var(--theme-card)] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--theme-muted)] shadow-sm transition-colors hover:border-[var(--theme-border2)] hover:text-primary-900"
+          >
+            协作文档
+          </a>
+          <a
+            href="/docs/agent-architecture/hermes-agent-integration-map.html"
+            className="rounded-full border border-[var(--theme-border)] bg-[var(--theme-card)] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--theme-muted)] shadow-sm transition-colors hover:border-[var(--theme-border2)] hover:text-primary-900"
+          >
+            整合矩阵
+          </a>
+        </div>
+      </div>
+
+      <div className="mb-3 grid gap-2 md:grid-cols-4">
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 px-3 py-2">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-700">
+            Profiles
+          </div>
+          <div className="mt-1 text-sm font-semibold text-emerald-950">
+            {materializedCount}/4 核心 worker 已物化
+          </div>
+        </div>
+        <div className="rounded-2xl border border-cyan-200 bg-cyan-50/70 px-3 py-2">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cyan-700">
+            Dispatch
+          </div>
+          <div className="mt-1 text-sm font-semibold text-cyan-950">
+            {wrapperReadyCount}/4 wrapper 已对齐
+          </div>
+        </div>
+        <div className="rounded-2xl border border-amber-200 bg-amber-50/70 px-3 py-2">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-700">
+            Kanban
+          </div>
+          <div className="mt-1 text-sm font-semibold text-amber-950">
+            {assignedCount > 0 ? `${assignedCount} 个任务关联` : '可写入协作板'}
+          </div>
+        </div>
+        <div className="rounded-2xl border border-violet-200 bg-violet-50/70 px-3 py-2">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-violet-700">
+            Next wave
+          </div>
+          <div className="mt-1 text-sm font-semibold text-violet-950">
+            {supportMaterializedCount}/6 支撑 worker 已物化
+          </div>
+        </div>
+      </div>
+
+      <div className="mb-3 flex flex-wrap items-center gap-1.5 text-[11px] text-primary-600">
+        {HERMES_COLLABORATION_FLOW.map((step, index) => (
+          <span key={step} className="inline-flex items-center gap-1">
+            <span className="rounded-full border border-[var(--theme-border)] bg-white/75 px-2 py-1 font-medium text-primary-700">
+              {step}
+            </span>
+            {index < HERMES_COLLABORATION_FLOW.length - 1 ? (
+              <span className="text-primary-300">→</span>
+            ) : null}
+          </span>
+        ))}
+      </div>
+
+      {lastFlow || error ? (
+        <div
+          className={cn(
+            'mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3 py-2 text-xs',
+            error
+              ? 'border-red-200 bg-red-50 text-red-700'
+              : 'border-emerald-200 bg-emerald-50 text-emerald-800',
+          )}
+        >
+          <div className="min-w-0">
+            {error ? (
+              <span>Kanban 操作失败：{error}</span>
+            ) : greenlight ? (
+              <span>
+                已通过绿灯门禁：{greenlight.board} · {greenlight.updates.length} 个任务已推进 · parent {greenlight.parent.status ?? 'unknown'}
+              </span>
+            ) : lastFlow ? (
+              <span>
+                已写入 Hermes Kanban：{lastFlow.board} · parent {lastFlow.parent.id} · {lastFlow.children.length} 个 child tasks（等待绿灯）
+              </span>
+            ) : null}
+          </div>
+          {lastFlow && !error ? (
+            <button
+              type="button"
+              disabled={isGreenlightPreviewing || isGreenlighting}
+              onClick={onPreviewGreenlight}
+              className={cn(
+                'shrink-0 rounded-full border border-emerald-300 bg-white/85 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-800 shadow-sm transition-colors hover:bg-emerald-100',
+                (isGreenlightPreviewing || isGreenlighting) && 'cursor-not-allowed opacity-60',
+              )}
+              title="先预览将要改变的 Kanban 状态，再确认推进，避免误触发 worker 执行。"
+            >
+              {isGreenlightPreviewing ? '预览中…' : greenlight ? '重新预览' : '预览绿灯'}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+
+      {greenlightPreview ? (
+        <div className="mb-3 rounded-2xl border border-amber-200 bg-amber-50/80 px-3 py-2 text-xs text-amber-900">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <div className="font-semibold">绿灯预览：确认后才会写入 Kanban</div>
+              <div className="mt-1 text-amber-800">
+                {greenlightPreview.updates.length > 0
+                  ? greenlightPreview.updates.map((update) => `${update.id}: ${update.from} → ${update.to}`).join('；')
+                  : '没有需要推进的 triage 任务'}
+              </div>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={isGreenlighting}
+                onClick={onCancelGreenlightPreview}
+                className="rounded-full border border-amber-200 bg-white/70 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-700 shadow-sm transition-colors hover:bg-amber-100"
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                disabled={isGreenlighting}
+                onClick={onGreenlightCollaboration}
+                className={cn(
+                  'rounded-full border border-amber-300 bg-white px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-900 shadow-sm transition-colors hover:bg-amber-100',
+                  isGreenlighting && 'cursor-not-allowed opacity-60',
+                )}
+              >
+                {isGreenlighting ? '推进中…' : '确认绿灯推进'}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {status ? (
+        <div className="mb-3 rounded-2xl border border-sky-200 bg-sky-50/80 px-3 py-2 text-xs text-sky-950">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="font-semibold">Kanban 状态 Inspector</div>
+              <div className="mt-0.5 text-sky-700">
+                {status.board} · parent {status.parent.id}
+                {status.checkedAt ? ` · ${new Date(status.checkedAt).toLocaleTimeString()}` : ''}
+              </div>
+            </div>
+            <button
+              type="button"
+              disabled={isStatusRefreshing}
+              onClick={onRefreshStatus}
+              className={cn(
+                'rounded-full border border-sky-300 bg-white px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-sky-800 shadow-sm transition-colors hover:bg-sky-100',
+                isStatusRefreshing && 'cursor-not-allowed opacity-60',
+              )}
+            >
+              {isStatusRefreshing ? '刷新中…' : '刷新状态'}
+            </button>
+          </div>
+          <div className="grid gap-1.5 md:grid-cols-2 xl:grid-cols-5">
+            {[status.parent, ...status.children].map((task, index) => {
+              const activity = latestKanbanActivity(task)
+              return (
+                <div
+                  key={task.id}
+                  className="rounded-xl border border-sky-100 bg-white/75 px-2.5 py-2 shadow-sm"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="truncate font-medium text-primary-950">
+                        {index === 0 ? 'Parent' : task.assignee ?? 'child'}
+                      </div>
+                      <div className="mt-0.5 truncate font-mono text-[10px] text-primary-400">
+                        {task.id}
+                      </div>
+                    </div>
+                    <span
+                      className={cn(
+                        'shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                        task.status === 'triage' &&
+                          'border-slate-200 bg-slate-50 text-slate-700',
+                        task.status === 'todo' &&
+                          'border-amber-200 bg-amber-50 text-amber-700',
+                        task.status === 'ready' &&
+                          'border-emerald-200 bg-emerald-50 text-emerald-700',
+                        task.status === 'running' &&
+                          'border-blue-200 bg-blue-50 text-blue-700',
+                        task.status === 'done' &&
+                          'border-violet-200 bg-violet-50 text-violet-700',
+                      )}
+                    >
+                      {task.status ?? 'unknown'}
+                    </span>
+                  </div>
+                  <div className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-primary-500">
+                    {task.title}
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-1 text-[10px] font-semibold text-sky-700">
+                    <span className="rounded-full bg-sky-100 px-2 py-0.5">
+                      events {task.event_count ?? 0}
+                    </span>
+                    <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-indigo-700">
+                      runs {task.run_count ?? 0}
+                    </span>
+                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-600">
+                      comments {task.comment_count ?? 0}
+                    </span>
+                  </div>
+                  {activity ? (
+                    <div className="mt-2 rounded-lg border border-sky-100 bg-sky-50/70 px-2 py-1.5 text-[10px] leading-relaxed text-sky-800">
+                      <div className="font-semibold">
+                        {activity.label}
+                        {activity.seconds
+                          ? ` · ${formatKanbanEventTime(activity.seconds)}`
+                          : ''}
+                      </div>
+                      <div className="mt-0.5 line-clamp-2 text-sky-700">
+                        {activity.detail}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="mt-2 rounded-lg border border-slate-100 bg-slate-50/70 px-2 py-1.5 text-[10px] text-slate-500">
+                      暂无事件 / run / comment 证据
+                    </div>
+                  )}
+                  {task.latest_summary ? (
+                    <div className="mt-1.5 line-clamp-2 text-[10px] leading-relaxed text-primary-500">
+                      摘要：{task.latest_summary}
+                    </div>
+                  ) : null}
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      ) : null}
+
+      <div className="grid gap-2 lg:grid-cols-4">
+        {HERMES_CORE_WORKER_INTEGRATIONS.map((worker) => {
+          const member = memberById.get(worker.id)
+          const runtime = runtimeByWorker.get(worker.id)
+          const profileReady = Boolean(member?.profileFound)
+          const wrapperReady = Boolean(runtime?.wrapperPath)
+          const gateway = member?.gatewayState ?? 'unknown'
+          return (
+            <button
+              key={worker.id}
+              type="button"
+              onClick={() => onWorkerSelect(worker)}
+              className="group rounded-2xl border border-[var(--theme-border)] bg-white/75 p-3 text-left shadow-sm transition-colors hover:border-[var(--theme-border2)] hover:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--theme-accent-soft-strong)]"
+              title="点击后打开底部智能体调度，并预填该 worker 的协作提示"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="text-sm font-semibold text-primary-950">
+                    {worker.label}
+                  </div>
+                  <div className="mt-0.5 font-mono text-[10px] text-primary-400">
+                    {worker.id}
+                  </div>
+                  <div className="mt-1 text-[11px] text-primary-600">
+                    {worker.absorbed}
+                  </div>
+                </div>
+                <span
+                  className={cn(
+                    'shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium',
+                    profileReady
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                      : 'border-slate-200 bg-slate-50 text-slate-600',
+                  )}
+                >
+                  {profileReady ? '已物化' : '待物化'}
+                </span>
+              </div>
+              <p className="mt-2 line-clamp-3 text-[11px] leading-relaxed text-primary-500 group-hover:text-primary-700">
+                {worker.responsibility}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-1.5 text-[10px] text-primary-500">
+                <span className="rounded-full border border-primary-200 bg-primary-50 px-2 py-0.5">
+                  {wrapperReady ? 'wrapper ready' : 'wrapper pending'}
+                </span>
+                <span className="rounded-full border border-primary-200 bg-primary-50 px-2 py-0.5">
+                  gateway {gateway}
+                </span>
+              </div>
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="mt-3 rounded-2xl border border-violet-200 bg-violet-50/60 p-3">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <div className="text-xs font-semibold text-violet-950">
+            第二批支撑 worker（已物化，不自动启动）
+          </div>
+          <div className="text-[11px] text-violet-700">
+            外部研判 / 架构研判 / 知识归档 / 运行巡检 / 仓库维护 / 入口分流
+          </div>
+        </div>
+        <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+          {HERMES_SUPPORT_WORKER_INTEGRATIONS.map((worker) => {
+            const member = memberById.get(worker.id)
+            const runtime = runtimeByWorker.get(worker.id)
+            const profileReady = Boolean(member?.profileFound)
+            const wrapperReady = Boolean(runtime?.wrapperPath)
+            return (
+              <div
+                key={worker.id}
+                className="rounded-xl border border-violet-100 bg-white/75 px-3 py-2 shadow-sm"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <div className="text-sm font-semibold text-primary-950">
+                      {worker.label}
+                    </div>
+                    <div className="mt-0.5 font-mono text-[10px] text-primary-400">
+                      {worker.id}
+                    </div>
+                  </div>
+                  <span className="rounded-full border border-violet-200 bg-violet-50 px-2 py-0.5 text-[10px] font-medium text-violet-700">
+                    {worker.wave}
+                  </span>
+                </div>
+                <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-primary-500">
+                  {worker.responsibility}
+                </p>
+                <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] text-primary-500">
+                  <span className="rounded-full border border-primary-200 bg-primary-50 px-2 py-0.5">
+                    {profileReady ? 'profile ready' : 'profile pending'}
+                  </span>
+                  <span className="rounded-full border border-primary-200 bg-primary-50 px-2 py-0.5">
+                    {wrapperReady ? 'wrapper ready' : 'wrapper pending'}
+                  </span>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+    </section>
   )
 }
 
