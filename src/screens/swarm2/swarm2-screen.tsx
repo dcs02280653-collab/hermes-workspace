@@ -7,7 +7,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
 } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -17,19 +16,17 @@ import {
   MessageMultiple01Icon,
   UserMultipleIcon,
 } from '@hugeicons/core-free-icons'
-import type { CrewMember } from '@/hooks/use-crew-status'
-import { getOnlineStatus, useCrewStatus } from '@/hooks/use-crew-status'
-import { toast } from '@/components/ui/toast'
 import { OperationalWorkerCard } from './operational-worker-card'
 import { Swarm2OrchestratorCard } from './swarm2-orchestrator-card'
 import { Swarm2Wires } from './swarm2-wires'
 import { Swarm2ActivityFeed } from './swarm2-activity-feed'
 import { Swarm2KanbanBoard } from './swarm2-kanban-board'
-import {
-  Swarm2ReportsView,
-  buildSwarm2InboxLanes,
-  type Swarm2InboxItem,
-} from './swarm2-reports-view'
+import { Swarm2ReportsView, buildSwarm2InboxLanes } from './swarm2-reports-view'
+import type { CSSProperties } from 'react'
+import type { Swarm2InboxItem } from './swarm2-reports-view'
+import type { CrewMember } from '@/hooks/use-crew-status'
+import { toast } from '@/components/ui/toast'
+import { getOnlineStatus, useCrewStatus } from '@/hooks/use-crew-status'
 import { RouterChat } from '@/components/swarm/router-chat'
 import { SwarmTerminal } from '@/components/swarm/swarm-terminal'
 import { WorkflowHelpModal } from '@/components/workflow-help-modal'
@@ -379,6 +376,185 @@ const ROLE_PRESETS: ReadonlyArray<RolePreset> = [
 
 const ROLE_NAMES = ROLE_PRESETS.map((p) => p.role)
 
+const WECHATX_COORDINATOR_LANES = [
+  {
+    id: 'router',
+    name: 'router',
+    role: '路由 / 风险判断',
+    policy: '保留在薄协调器',
+    evidence: '421 runs · current errors 0',
+    tone: 'policy',
+  },
+  {
+    id: 'approval-gate',
+    name: 'approval-gate',
+    role: '高风险阻断',
+    policy: '共享策略层，不拆',
+    evidence: 'manual-only safety evidence',
+    tone: 'policy',
+  },
+  {
+    id: 'visible-context',
+    name: 'visible-context',
+    role: '结果追问上下文',
+    policy: '共享短期上下文',
+    evidence: '303 visible contexts',
+    tone: 'policy',
+  },
+  {
+    id: 'stability-gate',
+    name: 'stability-gate',
+    role: '长期稳定门禁',
+    policy: '统一验收门禁',
+    evidence: 'phase readiness ok',
+    tone: 'policy',
+  },
+] as const
+
+const WECHATX_SPECIALIST_LANES = [
+  {
+    id: 'knowledge',
+    name: 'knowledge',
+    role: '内容分析 / 分类 / 知识沉淀',
+    policy: '可独立专职 Agent',
+    evidence: '77 runs · link trust / Research KB',
+    tone: 'specialist',
+  },
+  {
+    id: 'project-codex',
+    name: 'project-codex',
+    role: '项目分析 / Codex 执行交接',
+    policy: '可独立专职 Agent',
+    evidence: '306 runs · SDD bridge',
+    tone: 'specialist',
+  },
+  {
+    id: 'general',
+    name: 'general',
+    role: '低频兜底处理',
+    policy: '暂保留，不主动扩张',
+    evidence: '2 runs · fallback only',
+    tone: 'fallback',
+  },
+] as const
+
+type WeChatXAbilityStatus = 'ready' | 'advisory' | 'needs-setup'
+
+type WeChatXAbility = {
+  id: string
+  name: string
+  status: WeChatXAbilityStatus
+  route: string
+  summary: string
+  prompt: string
+}
+
+type WeChatXRuntimeAbility = {
+  id: string
+  nameZh?: string
+  description?: string
+  backingAgents?: Array<{ id?: string; available?: boolean; runtime?: string }>
+  riskLevel?: 'low' | 'medium' | 'high' | string
+  requiresApproval?: boolean
+  status?: 'available' | 'advisory' | 'needs-setup' | string
+  primaryAction?: { label?: string; endpoint?: string }
+  evidenceEndpoint?: string
+  stats?: { recent?: number; pending?: number; lastUsedAt?: string }
+}
+
+type WeChatXCoordinatorStatus = {
+  ok?: boolean
+  checkedAt?: number
+  source?: string
+  data?: {
+    status?: {
+      ok?: boolean
+      now?: string
+      errorCount?: number
+      historicalErrorCount?: number
+      blockedManualOnlyCount?: number
+      health?: { ok?: boolean; phaseReadinessOk?: boolean; note?: string }
+      abilities?: Array<WeChatXRuntimeAbility>
+      agentRunDistribution?: Record<string, number>
+      visibleContextHealth?: { total?: number; useful?: number }
+      waitingNoise?: { actionableWaiting?: number; suppressedWaiting?: number }
+      stabilityGate?: { ok?: boolean }
+      phaseReadiness?: { ok?: boolean }
+    }
+  }
+}
+
+const WECHATX_ABILITY_LANES = [
+  {
+    id: 'impact-scan',
+    name: '影响面扫描',
+    runtimeIds: ['impact-scan'],
+    fallbackStatus: 'needs-setup',
+    fallbackRoute: 'project-codex + knowledge',
+    fallbackSummary: '开发/重构前先扫真实入口、影响文件和风险边界。',
+    prompt:
+      '托管：先做影响面扫描，确认真实入口、相关文件、运行链路和风险边界；只提出最小可执行切片，并在执行后自审计。',
+  },
+  {
+    id: 'link-trust',
+    name: '链接真实性分析',
+    runtimeIds: ['link-trust-analysis'],
+    fallbackStatus: 'needs-setup',
+    fallbackRoute: 'knowledge',
+    fallbackSummary: '按授权登录态复用边界分析内容平台链接。',
+    prompt:
+      '托管：分析我提供的内容平台链接。先做 HTTP 快速预检，失败时升级真实浏览器可见页面；不要保存 cookie/token；最后提取正文、元信息和可复用结论。',
+  },
+  {
+    id: 'knowledge-capture',
+    name: '知识库沉淀',
+    runtimeIds: ['research-kb-capture'],
+    fallbackStatus: 'needs-setup',
+    fallbackRoute: 'knowledge + Research KB',
+    fallbackSummary: '原文进知识库，结论/偏好/坑点进 Engram。',
+    prompt:
+      '托管：把当前资料沉淀为知识库条目。原文/截图/长资料进入 Research KB，只有可复用决策、规则、偏好和坑点进入 Engram，并给我摘要。',
+  },
+  {
+    id: 'codex-execution',
+    name: 'Codex 项目执行',
+    runtimeIds: ['codex-project-execution'],
+    fallbackStatus: 'needs-setup',
+    fallbackRoute: 'project-codex',
+    fallbackSummary: '按最小切片执行项目任务并自审计提交。',
+    prompt:
+      '托管：继续当前项目开发。先验证真实入口和当前 git 状态，按最小切片执行，完成后运行相关验证、真实页面验收，并精确 stage/commit/push。',
+  },
+  {
+    id: 'approval-gate',
+    name: '高风险审批',
+    runtimeIds: ['approval-gate'],
+    fallbackStatus: 'advisory',
+    fallbackRoute: 'router policy',
+    fallbackSummary: '只做风险识别和确认点整理，不自动执行高风险动作。',
+    prompt:
+      '托管：检查当前任务是否涉及 push、发布、权限、密钥、群发、删除或生产变更。低风险继续执行；高风险先列出证据、影响和需要我确认的单一决策点。',
+  },
+  {
+    id: 'stability-gate',
+    name: '长期稳定门禁',
+    runtimeIds: ['stability-gate'],
+    fallbackStatus: 'advisory',
+    fallbackRoute: 'router + project-codex',
+    fallbackSummary: '验证真实进程、页面、API 和日志，形成上线前门禁意见。',
+    prompt:
+      '托管：按长期稳定标准自审计当前项目。验证真实进程、端口、页面、关键 API、日志和用户可见结果；不要把启动日志或 HTTP 200 当作充分证据。',
+  },
+] as const satisfies ReadonlyArray<{
+  id: string
+  name: string
+  runtimeIds: Array<string>
+  fallbackStatus: WeChatXAbilityStatus
+  fallbackRoute: string
+  fallbackSummary: string
+  prompt: string
+}>
+
 async function fetchAvailableModels(): Promise<
   Array<{ id: string; name: string; provider: string }>
 > {
@@ -415,7 +591,7 @@ async function fetchRoster(): Promise<Array<SwarmRosterWorker>> {
   const res = await fetch('/api/swarm-roster')
   if (!res.ok) throw new Error(`Roster request failed: ${res.status}`)
   const data = (await res.json()) as SwarmRosterResponse
-  return Array.isArray(data.roster?.workers) ? data.roster!.workers! : []
+  return Array.isArray(data.roster?.workers) ? data.roster.workers : []
 }
 
 async function fetchMissions(): Promise<Array<SwarmMissionSummary>> {
@@ -423,6 +599,71 @@ async function fetchMissions(): Promise<Array<SwarmMissionSummary>> {
   if (!res.ok) throw new Error(`Missions request failed: ${res.status}`)
   const data = (await res.json()) as SwarmMissionsResponse
   return Array.isArray(data.missions) ? data.missions : []
+}
+
+async function fetchWeChatXCoordinatorStatus(): Promise<WeChatXCoordinatorStatus> {
+  const res = await fetch('/api/wechatx/coordinator-status')
+  if (!res.ok) {
+    const text = await res.text().catch(() => '')
+    throw new Error(text || `WeChatX coordinator request failed: ${res.status}`)
+  }
+  return res.json()
+}
+
+function mapWeChatXRuntimeStatus(
+  status: WeChatXRuntimeAbility['status'] | undefined,
+  requiresApproval?: boolean,
+): WeChatXAbilityStatus {
+  if (status === 'available') return requiresApproval ? 'advisory' : 'ready'
+  if (status === 'advisory') return 'advisory'
+  return 'needs-setup'
+}
+
+function buildWeChatXAbilityLanes(
+  coordinatorStatus: WeChatXCoordinatorStatus | undefined,
+): Array<WeChatXAbility> {
+  const runtimeAbilities =
+    coordinatorStatus?.data?.status?.abilities?.filter(
+      (ability) => ability.id,
+    ) ?? []
+  const runtimeById = new Map(
+    runtimeAbilities.map((ability) => [ability.id, ability]),
+  )
+
+  return WECHATX_ABILITY_LANES.map((ability) => {
+    const runtime = ability.runtimeIds
+      .map((id) => runtimeById.get(id))
+      .find(Boolean)
+    const backingAgents = runtime?.backingAgents
+      ?.map((agent) => agent.id)
+      .filter((id): id is string => Boolean(id))
+    const route = backingAgents?.length
+      ? backingAgents.join(' + ')
+      : ability.fallbackRoute
+    const status = runtime
+      ? mapWeChatXRuntimeStatus(runtime.status, runtime.requiresApproval)
+      : ability.fallbackStatus
+    const pending = runtime?.stats?.pending
+    const recent = runtime?.stats?.recent
+    const evidence = [
+      runtime?.evidenceEndpoint ? `证据：${runtime.evidenceEndpoint}` : '',
+      typeof recent === 'number' ? `最近 ${recent}` : '',
+      typeof pending === 'number' ? `待处理 ${pending}` : '',
+    ]
+      .filter(Boolean)
+      .join(' · ')
+
+    return {
+      id: ability.id,
+      name: runtime?.nameZh ?? ability.name,
+      status,
+      route,
+      summary: [runtime?.description ?? ability.fallbackSummary, evidence]
+        .filter(Boolean)
+        .join('｜'),
+      prompt: ability.prompt,
+    }
+  })
 }
 
 function useUpdatedAgo(fetchedAt: number | null): string {
@@ -557,7 +798,7 @@ function scrollNodeToTop(node: HTMLElement | null) {
 function withInstantScroll<T>(anchor: HTMLElement | null, fn: () => T): T {
   if (typeof window === 'undefined') return fn()
 
-  const targets: HTMLElement[] = []
+  const targets: Array<HTMLElement> = []
   if (document.documentElement instanceof HTMLElement)
     targets.push(document.documentElement)
   if (document.body instanceof HTMLElement) targets.push(document.body)
@@ -628,8 +869,8 @@ function scheduleScrollContextToTop(anchor: HTMLElement | null) {
   if (typeof window === 'undefined') return () => {}
 
   let cancelled = false
-  const timers: number[] = []
-  const frames: number[] = []
+  const timers: Array<number> = []
+  const frames: Array<number> = []
 
   const run = () => {
     if (cancelled) return
@@ -675,8 +916,7 @@ function progressForRuntime(runtime: RuntimeEntry | undefined): number {
   )
     return 100
   if (!runtime.currentTask?.trim()) return 0
-  const text =
-    `${runtime.phase ?? ''} ${runtime.currentTask ?? ''}`.toLowerCase()
+  const text = `${runtime.phase ?? ''} ${runtime.currentTask}`.toLowerCase()
   if (text.includes('review')) return 72
   if (text.includes('test') || text.includes('qa')) return 78
   if (
@@ -1314,6 +1554,16 @@ export function Swarm2Screen() {
     queryFn: fetchMissions,
     refetchInterval: 30_000,
   })
+  const wechatXCoordinatorQuery = useQuery({
+    queryKey: ['swarm2', 'wechatx-coordinator-status'],
+    queryFn: fetchWeChatXCoordinatorStatus,
+    refetchInterval: 30_000,
+    retry: 1,
+  })
+  const wechatXAbilities = useMemo(
+    () => buildWeChatXAbilityLanes(wechatXCoordinatorQuery.data),
+    [wechatXCoordinatorQuery.data],
+  )
 
   const startAgentSession = useCallback(
     async (workerId: string) => {
@@ -1338,7 +1588,7 @@ export function Swarm2Screen() {
           } else {
             toast(`启动 ${workerId} 失败：${msg}`, { type: 'error' })
           }
-          // eslint-disable-next-line no-console
+
           console.error('[swarm2] start session failed:', res.status, text)
         }
       } catch (err) {
@@ -1369,7 +1619,7 @@ export function Swarm2Screen() {
         })
         if (!res.ok) {
           const text = await res.text().catch(() => '')
-          // eslint-disable-next-line no-console
+
           console.error('[swarm2] stop session failed:', res.status, text)
         }
       } finally {
@@ -1398,11 +1648,10 @@ export function Swarm2Screen() {
         })
         if (!res.ok) {
           const text = await res.text().catch(() => '')
-          // eslint-disable-next-line no-console
+
           console.error('[swarm2] tmux scroll failed:', res.status, text)
         }
       } catch (error) {
-        // eslint-disable-next-line no-console
         console.error('[swarm2] tmux scroll exception:', error)
       }
     },
@@ -1667,6 +1916,26 @@ export function Swarm2Screen() {
     })
     setRouterOpen(true)
     setViewMode('reports')
+  }, [])
+
+  const openWeChatXAbility = useCallback((ability: WeChatXAbility) => {
+    setRouterSeed({
+      key: Date.now(),
+      mode: 'auto',
+      prompt: [
+        `能力卡：${ability.name}`,
+        `状态：${wechatXAbilityStatusLabel(ability.status)}`,
+        `推荐路由：${ability.route}`,
+        '',
+        ability.summary,
+        '',
+        ability.prompt,
+        '',
+        '要求：保持薄协调器策略；优先调用已有 knowledge / project-codex 能力；不要新增常驻 Agent；完成后给出证据和下一步建议。',
+      ].join('\n'),
+    })
+    setRouterOpen(true)
+    setNotificationsOpen(false)
   }, [])
 
   const swarmNotifications = useMemo(() => {
@@ -1971,6 +2240,15 @@ export function Swarm2Screen() {
         </header>
 
         <div className="grid min-h-0 grid-cols-1 gap-3">
+          <WeChatXCoordinatorMap
+            abilities={wechatXAbilities}
+            coordinatorStatus={wechatXCoordinatorQuery.data}
+            isLoading={wechatXCoordinatorQuery.isLoading}
+            isError={wechatXCoordinatorQuery.isError}
+            onRefresh={() => void wechatXCoordinatorQuery.refetch()}
+            onAbilitySelect={openWeChatXAbility}
+          />
+
           <ControlPlaneStage
             members={members}
             selectedId={selectedId}
@@ -2247,6 +2525,197 @@ export function Swarm2Screen() {
           void missionsQuery.refetch()
         }}
       />
+    </div>
+  )
+}
+
+function WeChatXCoordinatorMap({
+  abilities,
+  coordinatorStatus,
+  isLoading,
+  isError,
+  onRefresh,
+  onAbilitySelect,
+}: {
+  abilities: Array<WeChatXAbility>
+  coordinatorStatus?: WeChatXCoordinatorStatus
+  isLoading: boolean
+  isError: boolean
+  onRefresh: () => void
+  onAbilitySelect: (ability: WeChatXAbility) => void
+}) {
+  const status = coordinatorStatus?.data?.status
+  const liveLabel = isLoading
+    ? '正在读取 doctor/API'
+    : isError
+      ? 'doctor/API 不可用'
+      : status?.health?.ok
+        ? 'doctor/API 已接入'
+        : 'doctor/API 需检查'
+  const liveMeta = status
+    ? `当前错误 ${status.errorCount ?? 0} · agent runs ${Object.values(status.agentRunDistribution ?? {}).reduce((sum, count) => sum + count, 0)}`
+    : '读取 WeChatX coordinator status'
+
+  return (
+    <section className="rounded-2xl border border-[var(--theme-border)] bg-primary-50/80 p-4 shadow-sm">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--theme-muted)]">
+            Coordinator map
+          </div>
+          <h2 className="mt-1 text-lg font-semibold text-primary-900">
+            WeChatX：薄协调器 + 专职 Agent
+          </h2>
+          <p className="mt-1 max-w-3xl text-sm text-[var(--theme-muted-2)]">
+            共享策略层继续集中，避免路由、审批、上下文和稳定门禁分裂；knowledge
+            / project-codex 作为可替换专职能力接入 Hermes。
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={onRefresh}
+            className={cn(
+              'rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] shadow-sm transition-colors',
+              isError
+                ? 'border-amber-200 bg-amber-50 text-amber-700 hover:border-amber-300'
+                : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:border-emerald-300',
+            )}
+            title={liveMeta}
+          >
+            {liveLabel}
+          </button>
+          <a
+            href="/docs/agent-architecture/wechatx-thin-coordinator.html"
+            className="rounded-full border border-[var(--theme-border)] bg-[var(--theme-card)] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--theme-muted)] shadow-sm transition-colors hover:border-[var(--theme-border2)] hover:text-primary-900"
+          >
+            查看决策文档
+          </a>
+        </div>
+      </div>
+
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3">
+          <div className="mb-2 text-xs font-semibold text-emerald-900">
+            保留在协调器里的共享策略层
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {WECHATX_COORDINATOR_LANES.map((item) => (
+              <WeChatXLaneCard key={item.id} item={item} />
+            ))}
+          </div>
+        </div>
+        <div className="rounded-2xl border border-cyan-200 bg-cyan-50/70 p-3">
+          <div className="mb-2 text-xs font-semibold text-cyan-900">
+            可独立但不急拆的专职 Agent
+          </div>
+          <div className="space-y-2">
+            {WECHATX_SPECIALIST_LANES.map((item) => (
+              <WeChatXLaneCard key={item.id} item={item} />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {abilities.map((ability) => (
+          <WeChatXAbilityButton
+            key={ability.id}
+            ability={ability}
+            onSelect={onAbilitySelect}
+          />
+        ))}
+      </div>
+      <div className="mt-2 text-[11px] text-primary-500">
+        {liveMeta}
+        {status?.phaseReadiness?.ok ? ' · phase readiness ok' : ''}
+        {status?.stabilityGate?.ok ? ' · stability gate ok' : ''}
+      </div>
+    </section>
+  )
+}
+
+function wechatXAbilityStatusLabel(status: WeChatXAbilityStatus) {
+  if (status === 'ready') return '可调用'
+  if (status === 'advisory') return '只读建议'
+  return '需配置'
+}
+
+function WeChatXAbilityButton({
+  ability,
+  onSelect,
+}: {
+  ability: WeChatXAbility
+  onSelect: (ability: WeChatXAbility) => void
+}) {
+  const statusLabel = wechatXAbilityStatusLabel(ability.status)
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(ability)}
+      className="group flex min-w-[13.5rem] flex-col rounded-2xl border border-[var(--theme-border)] bg-white/75 px-3 py-2 text-left shadow-sm transition-colors hover:border-[var(--theme-border2)] hover:bg-white hover:text-primary-900 focus:outline-none focus:ring-2 focus:ring-[var(--theme-accent-soft-strong)]"
+      title="点击后会打开底部智能体调度，并预填托管提示"
+    >
+      <span className="flex items-center justify-between gap-2">
+        <span className="text-xs font-semibold text-primary-900">
+          能力卡 · {ability.name}
+        </span>
+        <span
+          className={cn(
+            'rounded-full border px-2 py-0.5 text-[10px] font-medium',
+            ability.status === 'ready'
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+              : ability.status === 'advisory'
+                ? 'border-amber-200 bg-amber-50 text-amber-700'
+                : 'border-slate-200 bg-slate-50 text-slate-600',
+          )}
+        >
+          {statusLabel}
+        </span>
+      </span>
+      <span className="mt-1 text-[11px] text-primary-600">
+        路由：{ability.route}
+      </span>
+      <span className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-primary-500 group-hover:text-primary-700">
+        {ability.summary}
+      </span>
+    </button>
+  )
+}
+
+function WeChatXLaneCard({
+  item,
+}: {
+  item: {
+    id: string
+    name: string
+    role: string
+    policy: string
+    evidence: string
+    tone: 'policy' | 'specialist' | 'fallback'
+  }
+}) {
+  return (
+    <div
+      className={cn(
+        'rounded-xl border bg-white/80 px-3 py-2.5 shadow-sm',
+        item.tone === 'specialist'
+          ? 'border-cyan-200 text-cyan-950'
+          : item.tone === 'fallback'
+            ? 'border-amber-200 text-amber-950'
+            : 'border-emerald-200 text-emerald-950',
+      )}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <div className="font-semibold text-primary-950">{item.name}</div>
+        <span className="rounded-full border border-black/10 px-2 py-0.5 text-[10px] text-primary-700">
+          {item.policy}
+        </span>
+      </div>
+      <div className="mt-1 text-xs text-primary-700">{item.role}</div>
+      <div className="mt-2 text-[11px] text-primary-500">
+        证据：{item.evidence}
+      </div>
     </div>
   )
 }
