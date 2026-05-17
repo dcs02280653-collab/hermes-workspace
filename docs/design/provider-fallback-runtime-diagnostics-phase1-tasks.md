@@ -2,7 +2,19 @@
 
 **上游输入**: `/Users/songsong/Documents/Projects/hermes-workspace/docs/design/provider-fallback-runtime-diagnostics-min-spec.md`  
 **目标**: 只实现最小可用诊断层，不重构现有 provider 架构，不复制 Hermes doctor。  
-**状态**: Proposal-only / 任务清单
+**状态**: Implemented / Phase 1 已完成  
+**实现提交**: `a87c73e9 feat(settings): add provider runtime diagnostics`  
+**远端分支**: `origin/codex/hermes-workspace-cn-stable`
+
+## 完成证据（2026-05-17）
+
+- 后端聚合接口：`/api/provider-runtime-diagnostics`
+- Settings 入口：`src/screens/settings/providers-screen.tsx`
+- 前端诊断 helper：`src/screens/settings/provider-runtime-diagnostics.ts`
+- API 行为测试：`src/routes/api/-provider-runtime-diagnostics.test.ts`
+- 前端摘要/文案映射测试：`src/screens/settings/provider-runtime-diagnostics.test.ts`
+- 浏览器 smoke 证据：`verification/provider-runtime-diagnostics/providers-screen-diagnostics.png`
+- 已验证：ESLint 定向通过、Vitest 定向通过、`scripts/hermes_plan_artifact_guard.py check` 通过、真实 Providers 页可见诊断区并可展开 Advanced details。
 
 ---
 
@@ -69,6 +81,8 @@
 - 类型字段与最小需求草案一致
 - 明确哪些字段是“聚合结果”，哪些字段是“原始配置投影”
 
+**完成状态**: ✅ 已完成。前后端共享的最小 contract 已落在 API route 与前端 helper 类型中。
+
 ---
 
 ## Task 2 — 实现后端聚合接口
@@ -97,6 +111,8 @@
 - gateway 不可达时仍返回结构化失败结果
 - 不引入第二套 provider 解释规则
 
+**完成状态**: ✅ 已完成。新增 API 测试覆盖 hosted provider、gateway unavailable、custom provider row、本地 endpoint reachable/unreachable、fallback incomplete、refresh discovery。
+
 ---
 
 ## Task 3 — 在 Settings 内增加诊断入口
@@ -114,6 +130,8 @@
 **验收**:
 - 桌面与移动端都能访问
 - 不破坏现有 settings shell / navigation parity
+
+**完成状态**: ✅ 已完成。诊断区挂在现有 Providers settings tab 内；浏览器 smoke 证明 Settings shell 仍可见。
 
 ---
 
@@ -136,6 +154,8 @@
 - 首屏不需要展开 advanced 就能理解大部分常见问题
 - 移动端不拥挤
 
+**完成状态**: ✅ 已完成。首屏展示 Gateway、Active Provider、Effective Model / Endpoint、Fallback 四张总览卡。
+
 ---
 
 ## Task 5 — 实现“当前实际生效配置”区块
@@ -157,6 +177,8 @@
 
 **验收**:
 - 用户无需理解 `custom_providers` 内部结构也能读懂
+
+**完成状态**: ✅ 已完成。当前实际生效配置区展示 provider、model、effective base URL、配置来源、连接来源。
 
 ---
 
@@ -183,6 +205,8 @@
 - 主要错配能被标黄或标红
 - 不强求 Phase 1 覆盖全部复杂规则
 
+**完成状态**: ✅ 已完成。API 与 UI 覆盖 fallback warning、本地 endpoint reachable/unreachable 与模型数。
+
 ---
 
 ## Task 7 — 实现首层动作
@@ -201,6 +225,8 @@
 **验收**:
 - 用户不必复制命令到终端作为主路径
 
+**完成状态**: ✅ 已完成。首层提供重新检测、打开相关设置、复制诊断摘要；浏览器 smoke 验证重新检测后状态保持正常。
+
 ---
 
 ## Task 8 — 实现 Advanced details（折叠）
@@ -216,6 +242,8 @@
 **验收**:
 - 默认折叠
 - 不影响首层可读性
+
+**完成状态**: ✅ 已完成。Advanced details 默认折叠，浏览器 smoke 验证可展开并显示 Gateway latency 与本地 provider 探测。
 
 ---
 
@@ -236,6 +264,8 @@
 
 **验收**:
 - 测试验证行为，不只是文案存在
+
+**完成状态**: ✅ 已完成。API 测试覆盖主要状态机；前端 helper 测试覆盖复制摘要、状态色、来源文案与缺省字段。
 
 ---
 

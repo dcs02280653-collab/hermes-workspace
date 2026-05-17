@@ -134,6 +134,43 @@ describe('/api/provider-runtime-diagnostics', () => {
     expect(body.summary.status).toBe('ok')
   })
 
+  it('returns structured error summary when gateway is unavailable', async () => {
+    ensureGatewayProbed.mockResolvedValueOnce({
+      health: false,
+      chatCompletions: false,
+      models: false,
+      streaming: false,
+      sessions: false,
+      enhancedChat: false,
+      skills: false,
+      memory: false,
+      config: false,
+      jobs: false,
+      mcp: false,
+      mcpFallback: false,
+      conductor: false,
+      kanban: false,
+      dashboard: { available: false, url: 'http://127.0.0.1:9119' },
+      probed: true,
+    })
+    fs.writeFileSync(
+      path.join(tmpHome, 'config.yaml'),
+      'model:\n  default: gpt-5.4\n  provider: openrouter\n',
+      'utf-8',
+    )
+
+    const handlers = await loadHandlers()
+    const res = await handlers.GET({
+      request: new Request('http://localhost/api/provider-runtime-diagnostics'),
+    })
+    const body = await res.json()
+
+    expect(body.gateway.ok).toBe(false)
+    expect(body.dashboard.ok).toBe(false)
+    expect(body.summary.status).toBe('error')
+    expect(body.summary.message).toContain('无法访问 Gateway')
+  })
+
   it('uses custom provider row base_url and marks local endpoint warning when unreachable', async () => {
     fs.writeFileSync(
       path.join(tmpHome, 'config.yaml'),
@@ -172,6 +209,46 @@ describe('/api/provider-runtime-diagnostics', () => {
     expect(body.localEndpoint.detected).toBe(true)
     expect(body.localEndpoint.reachable).toBe(false)
     expect(body.summary.status).toBe('warn')
+  })
+
+  it('marks local endpoint reachable when discovery reports online models', async () => {
+    fs.writeFileSync(
+      path.join(tmpHome, 'config.yaml'),
+      [
+        'model:',
+        '  default: qwen3:32b',
+        '  provider: ollama',
+        'custom_providers:',
+        '  - name: ollama',
+        '    base_url: http://127.0.0.1:11434/v1',
+      ].join('\n'),
+      'utf-8',
+    )
+    getDiscoveryStatus.mockReturnValue([
+      {
+        id: 'ollama',
+        name: 'Ollama',
+        online: true,
+        modelCount: 2,
+        port: 11434,
+        lastProbe: 456,
+        configured: true,
+        needsRestart: false,
+      },
+    ])
+    isProviderConfigured.mockReturnValue(true)
+
+    const handlers = await loadHandlers()
+    const res = await handlers.GET({
+      request: new Request('http://localhost/api/provider-runtime-diagnostics'),
+    })
+    const body = await res.json()
+
+    expect(body.localEndpoint.detected).toBe(true)
+    expect(body.localEndpoint.reachable).toBe(true)
+    expect(body.localEndpoint.modelsCount).toBe(2)
+    expect(body.summary.status).toBe('ok')
+    expect(body.advanced.localProviders[0].needsRestart).toBe(false)
   })
 
   it('warns when fallback is incomplete', async () => {

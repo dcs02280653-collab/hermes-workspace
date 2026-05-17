@@ -1,8 +1,22 @@
 # Provider / Fallback / Runtime 诊断页最小需求草案
 
 **项目**: Hermes Workspace  
-**状态**: Draft / 最小需求草案  
+**状态**: Implemented / Phase 1 已完成  
 **日期**: 2026-05-17
+
+## 实现备注（2026-05-17）
+
+Phase 1 已按“贴着现有 Settings / Providers 壳层增强”的原则落地，提交为：
+
+- `a87c73e9 feat(settings): add provider runtime diagnostics`
+- 远端分支：`origin/codex/hermes-workspace-cn-stable`
+
+已验证：
+
+- `/api/provider-runtime-diagnostics` 返回结构化诊断 JSON
+- `/settings/providers` 中可见 `Connection & Runtime Diagnostics`
+- 浏览器 smoke 证明 Settings shell、诊断总览、Advanced details、重新检测动作可用
+- 定向 ESLint / Vitest / `scripts/hermes_plan_artifact_guard.py check` 均通过
 
 ---
 
