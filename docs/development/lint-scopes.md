@@ -8,9 +8,12 @@ Hermes Workspace still has historical lint debt in legacy Swarm/Gateway/Agent su
 pnpm lint
 pnpm test:workbench
 pnpm check
+npm run check:mainline
 ```
 
 `pnpm lint` currently aliases `pnpm lint:workbench`, which covers the daily Chinese workbench surfaces that are actively being stabilized: Dashboard/Chat route entry, Files, Memory, Skills, Settings, provider setup, file explorer, search, mobile navigation, and connection startup.
+
+`npm run check:mainline` is the lightweight Hermes mainline regression gate. It combines the plan-artifact guard, focused regression tests, and desktop shell smoke without consuming model tokens. Use `npm run check:mainline:live` only when the local Workspace/Gateway runtime should also be checked, and `npm run check:mainline:model` only when an explicit model-return smoke is warranted.
 
 ## Broader debt scans
 
