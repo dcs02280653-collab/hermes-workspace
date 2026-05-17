@@ -21,7 +21,8 @@ import {
   useState,
 } from 'react'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
-import { fetchClaudeAuthStatus, type AuthStatus } from '@/lib/claude-auth'
+import type { AuthStatus } from '@/lib/claude-auth'
+import { fetchClaudeAuthStatus } from '@/lib/claude-auth'
 import { cn } from '@/lib/utils'
 import { ConnectionStartupScreen } from '@/components/connection-startup-screen'
 import { ChatSidebar } from '@/screens/chat/components/chat-sidebar'
@@ -42,6 +43,7 @@ import { useMobileKeyboard } from '@/hooks/use-mobile-keyboard'
 import { SystemMetricsFooter } from '@/components/system-metrics-footer'
 import { CommandPalette } from '@/components/command-palette'
 import { useSettings } from '@/hooks/use-settings'
+import { toast } from '@/components/ui/toast'
 // ActivityTicker moved to dashboard-only (too noisy for global header)
 
 const TerminalWorkspace = lazy(() =>
@@ -239,11 +241,17 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
 
   const startNewChat = useCallback(() => {
     setCreatingSession(true)
-    navigate({ to: '/chat/$sessionKey', params: { sessionKey: 'new' } }).then(
-      () => {
-        setCreatingSession(false)
-      },
-    )
+    toast('正在打开新对话…', { type: 'info', duration: 2500 })
+    window.setTimeout(() => {
+      navigate({ to: '/chat/$sessionKey', params: { sessionKey: 'new' } }).then(
+        () => {
+          setCreatingSession(false)
+        },
+        () => {
+          setCreatingSession(false)
+        },
+      )
+    }, 150)
   }, [navigate])
 
   const handleSelectSession = useCallback(() => {

@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld('hermesDesktop', {
     showWindow: (pathname) => ipcRenderer.invoke('desktop:show-window', pathname),
     openRoute: (pathname) => ipcRenderer.invoke('desktop:open-route', pathname),
     openLogs: () => ipcRenderer.invoke('desktop:open-logs'),
+    setOpenAtLogin: (enabled) => ipcRenderer.invoke('desktop:set-open-at-login', enabled),
   },
   updates: {
     check: () => ipcRenderer.invoke('desktop:update-check'),

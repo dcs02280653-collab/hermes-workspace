@@ -36,6 +36,25 @@ let installProcess = null
 let tray = null
 let isQuitting = false
 
+function getOpenAtLogin() {
+  try {
+    return app.getLoginItemSettings().openAtLogin === true
+  } catch {
+    return false
+  }
+}
+
+function setOpenAtLogin(enabled) {
+  try {
+    app.setLoginItemSettings({
+      openAtLogin: Boolean(enabled),
+      openAsHidden: true,
+    })
+  } catch (error) {
+    console.warn('[hermes-workspace] failed to update login item settings:', error?.message || error)
+  }
+}
+
 const gotLock = app.requestSingleInstanceLock()
 if (!gotLock) app.quit()
 
@@ -125,6 +144,18 @@ function buildTrayMenu() {
       label: 'Open logs',
       click: () => {
         shell.openPath('/tmp')
+      },
+    },
+    {
+      type: 'separator',
+    },
+    {
+      label: 'Launch at login',
+      type: 'checkbox',
+      checked: getOpenAtLogin(),
+      click: (item) => {
+        setOpenAtLogin(item.checked)
+        ensureTray()
       },
     },
     {
@@ -294,6 +325,7 @@ async function getBootstrapStatus() {
     installerRunning: Boolean(installProcess && !installProcess.killed),
     localServerReady,
     localServerPort,
+    openAtLogin: getOpenAtLogin(),
   }
 }
 
@@ -520,6 +552,11 @@ ipcMain.handle('desktop:open-route', async (_event, pathname = '/') => {
 ipcMain.handle('desktop:open-logs', async () => {
   shell.openPath('/tmp')
   return { ok: true }
+})
+ipcMain.handle('desktop:set-open-at-login', async (_event, enabled = false) => {
+  setOpenAtLogin(Boolean(enabled))
+  ensureTray()
+  return { ok: true, openAtLogin: getOpenAtLogin() }
 })
 ipcMain.handle('desktop:update-check', async () => checkForAppUpdates())
 ipcMain.handle('desktop:update-state', async () => updateState)

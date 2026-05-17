@@ -14,3 +14,24 @@ describe('dashboard desktop today context contract', () => {
     expect(source).toContain("fetch('/api/knowledge/list')")
   })
 })
+
+describe('dashboard desktop health launch-at-login contract', () => {
+  it('surfaces launch-at-login state and toggle in desktop health', () => {
+    const source = readFileSync('src/screens/dashboard/dashboard-screen.tsx', 'utf8')
+    expect(source).toContain('Launch at login')
+    expect(source).toContain('setOpenAtLogin')
+    expect(source).toContain('Enable launch at login')
+    expect(source).toContain('Disable launch at login')
+  })
+})
+
+describe('dashboard mainline entry feedback contract', () => {
+  it('shows immediate feedback while opening the mainline chat handoff', () => {
+    const source = readFileSync('src/screens/dashboard/dashboard-screen.tsx', 'utf8')
+    expect(source).toContain('isContinueMainlinePending')
+    expect(source).toContain('正在打开主线…')
+    expect(source).toContain('已开始切换到对话入口，正在准备上下文')
+    expect(source).toContain('正在打开主线对话，已带入影响面扫描提示…')
+    expect(source).toContain('window.setTimeout')
+  })
+})

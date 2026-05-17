@@ -1,5 +1,6 @@
 import {
   BubbleChatAddIcon,
+  Chat01Icon,
   CheckmarkCircle02Icon,
   CommandLineIcon,
   ConsoleIcon,
@@ -12,7 +13,7 @@ import {
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { useQuery } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
+import { useNavigate, useRouterState } from '@tanstack/react-router'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   Area,
@@ -53,6 +54,7 @@ import { cn } from '@/lib/utils'
 import { applyTheme, useSettingsStore } from '@/hooks/use-settings'
 import { openHamburgerMenu } from '@/components/mobile-hamburger-menu'
 import { useFeatureAvailable } from '@/hooks/use-feature-available'
+import { toast } from '@/components/ui/toast'
 
 // `IconSvgObject` isn't exported from @hugeicons/react; reuse the
 // inferred type from a real icon import for prop typing.
@@ -512,6 +514,7 @@ type DesktopBootstrapStatus = {
   installerRunning: boolean
   localServerReady: boolean
   localServerPort: number
+  openAtLogin: boolean
 }
 
 type HermesDesktopAPI = {
@@ -521,6 +524,7 @@ type HermesDesktopAPI = {
     openLogs: () => Promise<unknown>
     showWindow: (pathname?: string) => Promise<unknown>
     openRoute: (pathname?: string) => Promise<unknown>
+    setOpenAtLogin: (enabled: boolean) => Promise<unknown>
   }
 }
 
@@ -628,6 +632,20 @@ function DesktopHealthCard({
     await desktop.bootstrap.showWindow('/')
   }, [desktop])
 
+  const toggleOpenAtLogin = useCallback(async () => {
+    if (!desktop || !status) return
+    setRefreshing(true)
+    setError(null)
+    try {
+      await desktop.bootstrap.setOpenAtLogin(!status.openAtLogin)
+      await refresh()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setRefreshing(false)
+    }
+  }, [desktop, refresh, status])
+
   if (!desktop) return null
 
   const renderStatus = (
@@ -691,6 +709,11 @@ function DesktopHealthCard({
           !status?.installerRunning,
           status?.installerRunning ? 'bootstrap in progress' : 'idle',
         )}
+        {renderStatus(
+          'Launch at login',
+          Boolean(status?.openAtLogin),
+          status?.openAtLogin ? 'enabled' : 'disabled',
+        )}
       </div>
 
       {error ? (
@@ -729,6 +752,12 @@ function DesktopHealthCard({
           label="Open Swarm"
           icon={BubbleChatAddIcon}
           onClick={() => void openSwarm()}
+          disabled={refreshing}
+        />
+        <SecondaryAction
+          label={status?.openAtLogin ? 'Disable launch at login' : 'Enable launch at login'}
+          icon={CheckmarkCircle02Icon}
+          onClick={() => void toggleOpenAtLogin()}
           disabled={refreshing}
         />
         <SecondaryAction
@@ -1179,6 +1208,7 @@ function WorkbenchHero({
   onNewChat,
   onOpenBlocks,
   onTodayAudit,
+  isContinueMainlinePending,
 }: {
   sessions: Array<SessionRowData>
   sessionsUnavailable: boolean
@@ -1186,6 +1216,7 @@ function WorkbenchHero({
   onNewChat: () => void
   onOpenBlocks: () => void
   onTodayAudit: () => void
+  isContinueMainlinePending: boolean
 }) {
   const activeCount = sessions.filter((session) =>
     /running|active|executing|thinking|pending|queued/i.test(
@@ -1226,13 +1257,22 @@ function WorkbenchHero({
             <button
               type="button"
               onClick={onContinueMainline}
-              className="group rounded-2xl border border-[var(--theme-accent-border)] bg-[var(--theme-accent-subtle)] p-3 text-left transition hover:-translate-y-0.5 hover:bg-[color-mix(in_srgb,var(--theme-accent)_18%,var(--theme-card))]"
+              disabled={isContinueMainlinePending}
+              className="group rounded-2xl border border-[var(--theme-accent-border)] bg-[var(--theme-accent-subtle)] p-3 text-left transition hover:-translate-y-0.5 hover:bg-[color-mix(in_srgb,var(--theme-accent)_18%,var(--theme-card))] disabled:cursor-wait disabled:opacity-80"
             >
-              <span className="text-sm font-semibold text-[var(--theme-text)]">
-                继续上次主线
+              <span className="flex items-center gap-2 text-sm font-semibold text-[var(--theme-text)]">
+                {isContinueMainlinePending ? (
+                  <span
+                    aria-hidden="true"
+                    className="inline-block size-3 rounded-full border-2 border-current border-r-transparent animate-spin"
+                  />
+                ) : null}
+                {isContinueMainlinePending ? '正在打开主线…' : '继续上次主线'}
               </span>
               <span className="mt-1 block text-xs leading-5 text-[var(--theme-muted)]">
-                自动带入“托管 + 影响面扫描 + 自审计”
+                {isContinueMainlinePending
+                  ? '已开始切换到对话入口，正在准备上下文'
+                  : '自动带入“托管 + 影响面扫描 + 自审计”'}
               </span>
             </button>
             <button
@@ -1319,6 +1359,9 @@ function WorkbenchStat({
 
 export function DashboardScreen() {
   const navigate = useNavigate()
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
   const skillsAvailable = useFeatureAvailable('skills')
   const sessionsQuery = useQuery({
     // Use a dedicated query key — NOT chatQueryKeys.sessions — to avoid
@@ -1535,11 +1578,25 @@ export function DashboardScreen() {
   const desktopApi = useMemo(() => getHermesDesktopAPI(), [])
 
   const updateSettings = useSettingsStore((state) => state.updateSettings)
+  const [isContinueMainlinePending, setIsContinueMainlinePending] =
+    useState(false)
   const [isDark, setIsDark] = useState(() => {
     if (typeof document === 'undefined') return true
     const dt = document.documentElement.getAttribute('data-theme') || ''
     return !dt.endsWith('-light')
   })
+
+  useEffect(() => {
+    if (!isContinueMainlinePending) return
+    if (pathname.startsWith('/chat')) {
+      setIsContinueMainlinePending(false)
+      return
+    }
+    const timeout = window.setTimeout(() => {
+      setIsContinueMainlinePending(false)
+    }, 10_000)
+    return () => window.clearTimeout(timeout)
+  }, [isContinueMainlinePending, pathname])
 
   const openNewChat = useCallback(
     (draft?: string) => {
@@ -1557,9 +1614,16 @@ export function DashboardScreen() {
   )
 
   const continueMainline = useCallback(() => {
-    openNewChat(
-      '托管，继续当前项目的主线任务。先做影响面扫描，合理切片，完成后自审计并给我结论。',
-    )
+    setIsContinueMainlinePending(true)
+    toast('正在打开主线对话，已带入影响面扫描提示…', {
+      type: 'info',
+      duration: 6000,
+    })
+    window.setTimeout(() => {
+      openNewChat(
+        '托管，继续当前项目的主线任务。先做影响面扫描，合理切片，完成后自审计并给我结论。',
+      )
+    }, 250)
   }, [openNewChat])
 
   const startTodayAudit = useCallback(() => {
@@ -1644,6 +1708,7 @@ export function DashboardScreen() {
           onNewChat={() => openNewChat()}
           onOpenBlocks={() => navigate({ to: '/tasks' })}
           onTodayAudit={startTodayAudit}
+          isContinueMainlinePending={isContinueMainlinePending}
         />
         {/* ── Header: brand lockup left, action cluster right.
            Iteration 010: dropped redundant "Dashboard" eyebrow (the

@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useEffect, useMemo, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
@@ -36,6 +36,7 @@ import {
   CHAT_RUN_COMMAND_EVENT,
 } from '@/screens/chat/chat-events'
 import { cn } from '@/lib/utils'
+import { toast } from '@/components/ui/toast'
 
 type CommandPaletteProps = {
   pathname: string
@@ -131,30 +132,59 @@ export function CommandPalette({ pathname, sessions }: CommandPaletteProps) {
   }, [])
   const desktop = useMemo(() => getHermesDesktopAPI(), [])
 
-  const runSlashCommand = (command: string) => {
-    if (command === '/new') {
-      // /chat index redirects to last session via localStorage — use the
-      // explicit 'new' sentinel so /new actually opens a fresh chat. See #300.
+  const openNewChatFromPalette = useCallback(() => {
+    toast('正在打开新对话…', { type: 'info', duration: 2500 })
+    window.setTimeout(() => {
       void navigate({ to: '/chat/$sessionKey', params: { sessionKey: 'new' } })
-      return
-    }
+    }, 150)
+  }, [navigate])
 
-    if (command === '/skills') {
-      void navigate({ to: '/skills' })
-      return
-    }
+  const openChatFromPalette = useCallback(() => {
+    toast('正在打开对话入口…', { type: 'info', duration: 2500 })
+    window.setTimeout(() => {
+      void navigate({ to: '/chat' })
+    }, 150)
+  }, [navigate])
 
-    if (command === '/mcp') {
-      void navigate({ to: '/mcp' })
-      return
-    }
+  const runSlashCommand = useCallback(
+    (command: string) => {
+      if (command === '/new') {
+        // /chat index redirects to last session via localStorage — use the
+        // explicit 'new' sentinel so /new actually opens a fresh chat. See #300.
+        openNewChatFromPalette()
+        return
+      }
 
-    if (command === '/model' || command === '/skin') {
-      const section = command === '/skin' ? 'appearance' : 'claude'
+      if (command === '/skills') {
+        void navigate({ to: '/skills' })
+        return
+      }
+
+      if (command === '/mcp') {
+        void navigate({ to: '/mcp' })
+        return
+      }
+
+      if (command === '/model' || command === '/skin') {
+        const section = command === '/skin' ? 'appearance' : 'claude'
+        if (pathname.startsWith('/chat') || pathname === '/') {
+          window.dispatchEvent(
+            new CustomEvent(CHAT_OPEN_SETTINGS_EVENT, {
+              detail: { section },
+            }),
+          )
+          return
+        }
+
+        window.sessionStorage.setItem(CHAT_PENDING_COMMAND_STORAGE_KEY, command)
+        void navigate({ to: '/chat' })
+        return
+      }
+
       if (pathname.startsWith('/chat') || pathname === '/') {
         window.dispatchEvent(
-          new CustomEvent(CHAT_OPEN_SETTINGS_EVENT, {
-            detail: { section },
+          new CustomEvent(CHAT_RUN_COMMAND_EVENT, {
+            detail: { command },
           }),
         )
         return
@@ -162,21 +192,9 @@ export function CommandPalette({ pathname, sessions }: CommandPaletteProps) {
 
       window.sessionStorage.setItem(CHAT_PENDING_COMMAND_STORAGE_KEY, command)
       void navigate({ to: '/chat' })
-      return
-    }
-
-    if (pathname.startsWith('/chat') || pathname === '/') {
-      window.dispatchEvent(
-        new CustomEvent(CHAT_RUN_COMMAND_EVENT, {
-          detail: { command },
-        }),
-      )
-      return
-    }
-
-    window.sessionStorage.setItem(CHAT_PENDING_COMMAND_STORAGE_KEY, command)
-    void navigate({ to: '/chat' })
-  }
+    },
+    [navigate, openNewChatFromPalette, pathname],
+  )
 
   const desktopActions = useMemo<Array<CommandAction>>(() => {
     if (!desktop) return []
@@ -230,7 +248,7 @@ export function CommandPalette({ pathname, sessions }: CommandPaletteProps) {
         keywords: 'conversation new session home',
         shortcut: '打开',
         icon: Chat01Icon,
-        onSelect: () => void navigate({ to: '/chat' }),
+        onSelect: openChatFromPalette,
       },
       {
         id: 'screen-files',
@@ -287,7 +305,7 @@ export function CommandPalette({ pathname, sessions }: CommandPaletteProps) {
         onSelect: () => void navigate({ to: '/settings', search: {} }),
       },
     ],
-    [navigate],
+    [navigate, openChatFromPalette],
   )
 
   const recentSessionActions = useMemo<Array<CommandAction>>(

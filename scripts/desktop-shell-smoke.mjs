@@ -48,6 +48,10 @@ ensureContains('src/screens/dashboard/dashboard-screen.tsx', "fetch('/api/swarm-
 ensureContains('src/screens/dashboard/dashboard-screen.tsx', "fetch('/api/knowledge/list')", 'today context knowledge source')
 ensureContains('src/screens/dashboard/dashboard-screen.tsx', 'Resolve blocked work', 'today context blocked-work recommendation')
 printPass('today context uses real missions/knowledge inputs')
+ensureContains('electron/main.cjs', "label: 'Launch at login'", 'tray launch-at-login item')
+ensureContains('electron/main.cjs', 'desktop:set-open-at-login', 'login-at-start IPC handler')
+ensureContains('src/screens/dashboard/dashboard-screen.tsx', 'Launch at login', 'desktop health launch-at-login status')
+printPass('launch-at-login contract is wired through tray and dashboard')
 
 // Optional runtime probes — skip cleanly when local app is not running
 const bases = ['http://127.0.0.1:3002', 'http://127.0.0.1:3000']
