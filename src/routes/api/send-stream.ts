@@ -384,15 +384,57 @@ export const Route = createFileRoute('/api/send-stream')({
         let persistedRunReady: Promise<unknown> | null = null
         let unregisterTimer: ReturnType<typeof setTimeout> | null = null
         let streamTimeoutTimer: ReturnType<typeof setTimeout> | null = null
+        let keepAliveTimer: ReturnType<typeof setInterval> | null = null
         let heartbeatTimer: ReturnType<typeof setInterval> | null = null
         const abortController = new AbortController()
         let closeStream = () => {
           streamClosed = true
         }
+        const clearStreamTimers = () => {
+          if (unregisterTimer) {
+            clearTimeout(unregisterTimer)
+            unregisterTimer = null
+          }
+          if (streamTimeoutTimer) {
+            clearTimeout(streamTimeoutTimer)
+            streamTimeoutTimer = null
+          }
+          if (keepAliveTimer) {
+            clearInterval(keepAliveTimer)
+            keepAliveTimer = null
+          }
+          if (heartbeatTimer) {
+            clearInterval(heartbeatTimer)
+            heartbeatTimer = null
+          }
+        }
+        const persistActiveRun = (
+          write: (sessionKey: string, runId: string) => Promise<unknown>,
+        ) => {
+          if (!activeRunId || !activeRunSessionKey) return
+          const runId = activeRunId
+          const runSessionKey = activeRunSessionKey
+          void (persistedRunReady ?? Promise.resolve())
+            .then(() => write(runSessionKey, runId))
+            .catch(() => null)
+        }
+
+        const persistRunStarted = (
+          runId: string | undefined,
+          runSessionKey: string,
+          friendlyId: string,
+        ) => {
+          if (!runId || persistedRunReady) return
+          activeRunSessionKey = runSessionKey
+          persistedRunReady = createPersistedRun({
+            runId,
+            sessionKey: runSessionKey,
+            friendlyId,
+          }).catch(() => null)
+        }
 
         const stream = new ReadableStream({
           async start(controller) {
-            let heartbeatTimer: ReturnType<typeof setInterval> | null = null
             let lastClientEventAt = Date.now()
             const enqueueRaw = (payload: string) => {
               if (streamClosed) return
@@ -411,7 +453,7 @@ export const Route = createFileRoute('/api/send-stream')({
             // lightweight recognized event periodically so public Workspace chats
             // do not sit at "Thinking…" until the frontend reports failure.
             enqueueRaw(`: ${' '.repeat(2048)}\n\n`)
-            heartbeatTimer = setInterval(() => {
+            keepAliveTimer = setInterval(() => {
               if (streamClosed) return
               if (Date.now() - lastClientEventAt < 10_000) return
               // Heartbeat to keep Cloudflare/Access from culling the SSE stream.
@@ -425,22 +467,7 @@ export const Route = createFileRoute('/api/send-stream')({
             closeStream = () => {
               if (streamClosed) return
               streamClosed = true
-              if (heartbeatTimer) {
-                clearInterval(heartbeatTimer)
-                heartbeatTimer = null
-              }
-              if (unregisterTimer) {
-                clearTimeout(unregisterTimer)
-                unregisterTimer = null
-              }
-              if (streamTimeoutTimer) {
-                clearTimeout(streamTimeoutTimer)
-                streamTimeoutTimer = null
-              }
-              if (heartbeatTimer) {
-                clearInterval(heartbeatTimer)
-                heartbeatTimer = null
-              }
+              clearStreamTimers()
               if (activeRunId) {
                 unregisterActiveSendRun(activeRunId)
                 activeRunId = null
@@ -459,31 +486,6 @@ export const Route = createFileRoute('/api/send-stream')({
             heartbeatTimer = setInterval(() => {
               sendEvent('heartbeat', { timestamp: Date.now() })
             }, 30_000)
-
-            const persistRunStarted = (
-              runId: string | undefined,
-              runSessionKey: string,
-              friendlyId: string,
-            ) => {
-              if (!runId || persistedRunReady) return
-              activeRunSessionKey = runSessionKey
-              persistedRunReady = createPersistedRun({
-                runId,
-                sessionKey: runSessionKey,
-                friendlyId,
-              }).catch(() => null)
-            }
-
-            const persistActiveRun = (
-              write: (sessionKey: string, runId: string) => Promise<unknown>,
-            ) => {
-              if (!activeRunId || !activeRunSessionKey) return
-              const runId = activeRunId
-              const runSessionKey = activeRunSessionKey
-              void (persistedRunReady ?? Promise.resolve())
-                .then(() => write(runSessionKey, runId))
-                .catch(() => null)
-            }
 
             try {
               if (chatMode === 'portable') {
@@ -1485,20 +1487,16 @@ export const Route = createFileRoute('/api/send-stream')({
             // stop enqueueing SSE chunks, but deliberately leave the upstream
             // abortController alone.
             streamClosed = true
-            if (unregisterTimer) {
-              clearTimeout(unregisterTimer)
-              unregisterTimer = null
-            }
-            if (streamTimeoutTimer) {
-              clearTimeout(streamTimeoutTimer)
-              streamTimeoutTimer = null
-            }
+            clearStreamTimers()
             if (activeRunId) {
               persistActiveRun((runSessionKey, activeId) =>
                 markRunStatus(runSessionKey, activeId, 'handoff'),
               )
+              // Stop client-side duplicate suppression, but keep activeRunId for
+              // server-side persistence. The Hermes run continues after a browser
+              // navigation/unmount cancel, and later assistant/done callbacks must
+              // still be able to append text and mark the persisted run complete.
               unregisterActiveSendRun(activeRunId)
-              activeRunId = null
             }
           },
         })
