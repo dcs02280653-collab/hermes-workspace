@@ -1,8 +1,12 @@
 import {
   Add01Icon,
+  ArrowDown01Icon,
   CheckmarkCircle02Icon,
+  Copy01Icon,
   Delete02Icon,
   Edit01Icon,
+  Link01Icon,
+  RefreshIcon,
   Search01Icon,
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -10,6 +14,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { ProviderIcon } from './components/provider-icon'
 import { ProviderWizard } from './components/provider-wizard'
+import {
+  providerDiagnosticsConnectionSourceLabel,
+  providerDiagnosticsSourceLabel,
+  providerDiagnosticsStatusTone,
+  summarizeProviderDiagnosticsCopy,
+} from './provider-runtime-diagnostics'
+import type { ProviderRuntimeDiagnostics } from './provider-runtime-diagnostics'
 import type { ModelCatalogEntry } from '@/lib/model-types'
 import type { ProviderSummaryForEdit } from './components/provider-wizard'
 import BackendUnavailableState from '@/components/backend-unavailable-state'
@@ -236,6 +247,351 @@ async function fetchModels(): Promise<{
   }
 }
 
+async function fetchRuntimeDiagnostics(
+  refresh = false,
+): Promise<ProviderRuntimeDiagnostics> {
+  const suffix = refresh ? '?refresh=true' : ''
+  const response = await fetch(`/api/provider-runtime-diagnostics${suffix}`)
+  if (!response.ok) {
+    throw new Error(`Diagnostics request failed (${response.status})`)
+  }
+  return response.json() as Promise<ProviderRuntimeDiagnostics>
+}
+
+function DiagnosticsCard({
+  title,
+  value,
+  detail,
+  ok,
+}: {
+  title: string
+  value: string
+  detail: string
+  ok: boolean
+}) {
+  return (
+    <article
+      className={cn(
+        'rounded-2xl border px-4 py-3',
+        ok
+          ? 'border-emerald-200 bg-emerald-50/70'
+          : 'border-amber-200 bg-amber-50/70',
+      )}
+    >
+      <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-primary-600">
+        {title}
+      </p>
+      <p className="mt-1 text-sm font-semibold text-primary-900">{value}</p>
+      <p className="mt-1 text-xs text-primary-600">{detail}</p>
+    </article>
+  )
+}
+
+function RuntimeDiagnosticsPanel() {
+  const [advancedOpen, setAdvancedOpen] = useState(false)
+  const diagnosticsQuery = useQuery({
+    queryKey: ['claude', 'provider-runtime-diagnostics'],
+    queryFn: () => fetchRuntimeDiagnostics(false),
+    retry: false,
+    refetchInterval: 60_000,
+  })
+
+  const diagnostics = diagnosticsQuery.data
+
+  async function handleCopySummary() {
+    if (!diagnostics) return
+    try {
+      await navigator.clipboard.writeText(
+        summarizeProviderDiagnosticsCopy(diagnostics),
+      )
+      toast('诊断摘要已复制', { type: 'success' })
+    } catch {
+      toast('复制失败，请检查浏览器剪贴板权限。', { type: 'error' })
+    }
+  }
+
+  return (
+    <section className="rounded-2xl border border-primary-200 bg-primary-50/80 p-4 shadow-sm md:p-5">
+      <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+        <div className="space-y-1.5">
+          <h3 className="text-base font-semibold text-primary-900">
+            Connection & Runtime Diagnostics
+          </h3>
+          <p className="text-sm text-primary-600">
+            查看当前连接、实际生效的 provider / model / endpoint，以及 fallback
+            与本地端点状态。
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            className="gap-1.5"
+            onClick={() => diagnosticsQuery.refetch()}
+            disabled={diagnosticsQuery.isFetching}
+          >
+            <HugeiconsIcon icon={RefreshIcon} size={14} strokeWidth={1.5} />
+            {diagnosticsQuery.isFetching ? '检测中…' : '重新检测'}
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            className="gap-1.5"
+            onClick={() => {
+              const modelSection = document.getElementById(
+                'provider-model-config',
+              )
+              modelSection?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start',
+              })
+            }}
+          >
+            <HugeiconsIcon icon={Link01Icon} size={14} strokeWidth={1.5} />
+            打开相关设置
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            className="gap-1.5"
+            onClick={() => void handleCopySummary()}
+            disabled={!diagnostics}
+          >
+            <HugeiconsIcon icon={Copy01Icon} size={14} strokeWidth={1.5} />
+            复制诊断摘要
+          </Button>
+        </div>
+      </div>
+
+      {diagnosticsQuery.isPending ? (
+        <p className="mt-4 rounded-xl border border-primary-200 bg-white px-3 py-2 text-sm text-primary-600">
+          正在检测当前运行状态…
+        </p>
+      ) : diagnosticsQuery.error ? (
+        <p className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          无法加载诊断信息，请确认 Hermes Agent 连接正常。
+        </p>
+      ) : diagnostics ? (
+        <div className="mt-4 space-y-4">
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+            <DiagnosticsCard
+              title="Workspace → Gateway"
+              value={diagnostics.gateway.ok ? '在线' : '失败'}
+              detail={diagnostics.gateway.url}
+              ok={diagnostics.gateway.ok}
+            />
+            <DiagnosticsCard
+              title="Active Provider"
+              value={diagnostics.active.providerLabel || '未配置'}
+              detail={diagnostics.active.provider || 'provider missing'}
+              ok={Boolean(diagnostics.active.provider)}
+            />
+            <DiagnosticsCard
+              title="Effective Model / Endpoint"
+              value={diagnostics.active.model || '未配置模型'}
+              detail={
+                diagnostics.active.baseUrl ||
+                '无 base URL（通常表示 hosted provider）'
+              }
+              ok={Boolean(diagnostics.active.model)}
+            />
+            <DiagnosticsCard
+              title="Fallback"
+              value={diagnostics.fallback.configured ? '已配置' : '未配置'}
+              detail={
+                diagnostics.fallback.configured
+                  ? `${diagnostics.fallback.provider || '?'} / ${diagnostics.fallback.model || '?'}`
+                  : '当前未启用 fallback'
+              }
+              ok={
+                diagnostics.fallback.configured
+                  ? !diagnostics.fallback.warning
+                  : true
+              }
+            />
+          </div>
+
+          <div
+            className={cn(
+              'rounded-xl border px-3 py-3 text-sm',
+              providerDiagnosticsStatusTone(diagnostics.summary.status),
+            )}
+          >
+            {diagnostics.summary.message}
+          </div>
+
+          <div className="grid gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+            <section className="rounded-2xl border border-primary-200 bg-white p-4">
+              <h4 className="text-sm font-semibold text-primary-900">
+                当前实际生效配置
+              </h4>
+              <div className="mt-3 grid gap-3 md:grid-cols-2">
+                <div>
+                  <p className="text-xs uppercase tracking-[0.12em] text-primary-500">
+                    Provider
+                  </p>
+                  <p className="mt-1 text-sm font-medium text-primary-900">
+                    {diagnostics.active.providerLabel || '未配置'}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs uppercase tracking-[0.12em] text-primary-500">
+                    Model
+                  </p>
+                  <p className="mt-1 break-all font-mono text-sm text-primary-900">
+                    {diagnostics.active.model || '未配置'}
+                  </p>
+                </div>
+                <div className="md:col-span-2">
+                  <p className="text-xs uppercase tracking-[0.12em] text-primary-500">
+                    Effective base URL
+                  </p>
+                  <p className="mt-1 break-all font-mono text-sm text-primary-900">
+                    {diagnostics.active.baseUrl || 'n/a'}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs uppercase tracking-[0.12em] text-primary-500">
+                    来源
+                  </p>
+                  <p className="mt-1 text-sm text-primary-700">
+                    {providerDiagnosticsSourceLabel(diagnostics.active.source)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs uppercase tracking-[0.12em] text-primary-500">
+                    连接来源
+                  </p>
+                  <p className="mt-1 text-sm text-primary-700">
+                    {providerDiagnosticsConnectionSourceLabel(
+                      diagnostics.advanced.connectionSource,
+                    )}
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <section className="rounded-2xl border border-primary-200 bg-white p-4">
+              <h4 className="text-sm font-semibold text-primary-900">
+                Fallback 与本地端点
+              </h4>
+              <div className="mt-3 space-y-3">
+                <div className="rounded-xl border border-primary-200 bg-primary-50/60 px-3 py-3">
+                  <p className="text-xs uppercase tracking-[0.12em] text-primary-500">
+                    本地端点
+                  </p>
+                  <p className="mt-1 text-sm font-medium text-primary-900">
+                    {diagnostics.localEndpoint.detected
+                      ? diagnostics.localEndpoint.reachable
+                        ? '可达'
+                        : '不可达'
+                      : '当前主配置不是本地端点'}
+                  </p>
+                  <p className="mt-1 text-xs text-primary-600">
+                    {diagnostics.localEndpoint.detected
+                      ? diagnostics.localEndpoint.reachable
+                        ? `发现 ${diagnostics.localEndpoint.modelsCount ?? 0} 个本地模型。`
+                        : diagnostics.localEndpoint.error || '本地端点未响应。'
+                      : '只有当 active provider/base URL 指向本地运行器时才会显示探测结果。'}
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-primary-200 bg-primary-50/60 px-3 py-3">
+                  <p className="text-xs uppercase tracking-[0.12em] text-primary-500">
+                    Fallback
+                  </p>
+                  <p className="mt-1 text-sm font-medium text-primary-900">
+                    {diagnostics.fallback.configured
+                      ? `${diagnostics.fallback.provider || '?'} / ${diagnostics.fallback.model || '?'}`
+                      : '未配置'}
+                  </p>
+                  <p className="mt-1 break-all text-xs text-primary-600">
+                    {diagnostics.fallback.baseUrl || '无 fallback base URL'}
+                  </p>
+                  {diagnostics.fallback.warning ? (
+                    <p className="mt-2 text-xs text-amber-700">
+                      {diagnostics.fallback.warning}
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <section className="rounded-2xl border border-primary-200 bg-white p-4">
+            <button
+              type="button"
+              className="flex w-full items-center justify-between gap-3 text-left"
+              onClick={() => setAdvancedOpen((current) => !current)}
+            >
+              <div>
+                <h4 className="text-sm font-semibold text-primary-900">
+                  Advanced details
+                </h4>
+                <p className="mt-1 text-xs text-primary-600">
+                  低频技术细节、capabilities 和本地 provider 探测结果。
+                </p>
+              </div>
+              <HugeiconsIcon
+                icon={ArrowDown01Icon}
+                size={18}
+                strokeWidth={1.7}
+                className={cn(
+                  'transition-transform',
+                  advancedOpen && 'rotate-180',
+                )}
+              />
+            </button>
+            {advancedOpen ? (
+              <div className="mt-4 grid gap-4 xl:grid-cols-2">
+                <div className="rounded-xl border border-primary-200 bg-primary-50/60 p-3">
+                  <p className="text-xs uppercase tracking-[0.12em] text-primary-500">
+                    Gateway / Dashboard
+                  </p>
+                  <div className="mt-2 space-y-1 text-xs text-primary-700">
+                    <p>
+                      Gateway URL:{' '}
+                      <span className="font-mono">
+                        {diagnostics.gateway.url}
+                      </span>
+                    </p>
+                    <p>
+                      Dashboard URL:{' '}
+                      <span className="font-mono">
+                        {diagnostics.dashboard.url}
+                      </span>
+                    </p>
+                    <p>
+                      Gateway latency: {diagnostics.gateway.latencyMs ?? 'n/a'}{' '}
+                      ms
+                    </p>
+                  </div>
+                </div>
+                <div className="rounded-xl border border-primary-200 bg-primary-50/60 p-3">
+                  <p className="text-xs uppercase tracking-[0.12em] text-primary-500">
+                    本地 provider 探测
+                  </p>
+                  <div className="mt-2 space-y-1 text-xs text-primary-700">
+                    {diagnostics.advanced.localProviders.length > 0 ? (
+                      diagnostics.advanced.localProviders.map((item) => (
+                        <p key={item.id}>
+                          {item.name}: {item.online ? 'online' : 'offline'} ·{' '}
+                          {item.modelCount} models · port {item.port}
+                        </p>
+                      ))
+                    ) : (
+                      <p>暂无本地 provider 探测结果。</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ) : null}
+          </section>
+        </div>
+      ) : null}
+    </section>
+  )
+}
 const TAB_ORDER: Array<{ id: SettingsTabId; label: string }> = [
   { id: 'providers', label: '服务商' },
   { id: 'models', label: '模型' },
@@ -264,8 +620,7 @@ const SETTINGS: Array<SettingDefinition> = [
     tab: 'models',
     path: 'model.default',
     label: '默认模型',
-    description:
-      '当会话没有单独指定模型时，后端默认使用这个模型。',
+    description: '当会话没有单独指定模型时，后端默认使用这个模型。',
     kind: 'text',
     placeholder: 'provider/model',
   },
@@ -274,8 +629,7 @@ const SETTINGS: Array<SettingDefinition> = [
     tab: 'models',
     path: 'agents.defaults.model.fallbacks',
     label: '备用模型链',
-    description:
-      '按顺序填写备用模型；每行一个，或用逗号分隔。',
+    description: '按顺序填写备用模型；每行一个，或用逗号分隔。',
     kind: 'multiline',
     rows: 3,
     placeholder: 'anthropic-oauth/claude-sonnet-4-6',
@@ -287,8 +641,7 @@ const SETTINGS: Array<SettingDefinition> = [
     tab: 'models',
     path: 'agents.defaults.contextTokens',
     label: '上下文 token',
-    description:
-      '未设置更细粒度覆盖时，Agent 默认使用的上下文预算。',
+    description: '未设置更细粒度覆盖时，Agent 默认使用的上下文预算。',
     kind: 'number',
     min: 1,
     step: 1000,
@@ -301,8 +654,7 @@ const SETTINGS: Array<SettingDefinition> = [
     tab: 'session',
     path: 'agents.defaults.contextTokens',
     label: '会话上下文 token',
-    description:
-      '会话设置流程中展示的同一份 Agent 默认上下文预算。',
+    description: '会话设置流程中展示的同一份 Agent 默认上下文预算。',
     kind: 'number',
     min: 1,
     step: 1000,
@@ -321,8 +673,7 @@ const SETTINGS: Array<SettingDefinition> = [
     tab: 'memory',
     path: 'agents.defaults.memorySearch.fallback',
     label: '记忆备用服务商',
-    description:
-      '主记忆搜索服务商不可用时使用的备用服务商。',
+    description: '主记忆搜索服务商不可用时使用的备用服务商。',
     kind: 'select',
     options: MEMORY_FALLBACK_OPTIONS,
   },
@@ -410,8 +761,7 @@ function buildProviderSummaries(payload: {
       id: providerId,
       name: getProviderDisplayName(providerId),
       description:
-        metadata?.description ||
-        '已在本地 Hermes 配置中设置的服务商。',
+        metadata?.description || '已在本地 Hermes 配置中设置的服务商。',
       modelCount,
       status: modelCount > 0 ? 'active' : 'configured',
     })
@@ -459,7 +809,8 @@ function getDraftValue(
   config: ClaudeConfig | undefined,
   draftValues: Record<string, string>,
 ): string {
-  if (Object.hasOwn(draftValues, setting.id)) return draftValues[setting.id] ?? ''
+  if (Object.hasOwn(draftValues, setting.id))
+    return draftValues[setting.id] ?? ''
   if (!setting.path) return ''
   const rawValue = readPath(config, setting.path)
   if (setting.formatter) return setting.formatter(rawValue)
@@ -1096,12 +1447,13 @@ function ActiveModelCard({
   }, [configQuery.data])
 
   return (
-    <section className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-card)] p-4 shadow-sm md:p-5">
+    <section
+      id="provider-model-config"
+      className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-card)] p-4 shadow-sm md:p-5"
+    >
       <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div className="space-y-1">
-          <h3 className="text-base font-medium text-primary-900">
-            模型配置
-          </h3>
+          <h3 className="text-base font-medium text-primary-900">模型配置</h3>
           <p className="text-sm text-primary-600">
             更新当前配置中保存的主模型、可选备用模型和流式超时设置。
           </p>
@@ -1116,9 +1468,7 @@ function ActiveModelCard({
       </div>
 
       {configQuery.isPending ? (
-        <p className="mt-4 text-sm text-primary-500">
-          正在加载配置…
-        </p>
+        <p className="mt-4 text-sm text-primary-500">正在加载配置…</p>
       ) : configQuery.error ? (
         <p className="mt-4 text-sm text-red-500">
           配置加载失败，请确认 Hermes Agent 正在运行。
@@ -1223,7 +1573,8 @@ function ActiveModelCard({
             </div>
 
             <p className="mt-4 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-card2)] px-3 py-2 text-sm text-primary-600">
-              Ollama、`llama-server` 等本地运行器通常需要更长等待时间，避免 Hermes Agent 过早判断流式输出停滞。
+              Ollama、`llama-server` 等本地运行器通常需要更长等待时间，避免
+              Hermes Agent 过早判断流式输出停滞。
             </p>
           </section>
         </div>
@@ -1349,9 +1700,7 @@ function ProviderManagementSection(props: {
                   </div>
 
                   <div className="mt-3 flex items-center justify-between rounded-xl border border-primary-200 bg-primary-50 px-2.5 py-2">
-                    <span className="text-xs text-primary-600">
-                      可用模型
-                    </span>
+                    <span className="text-xs text-primary-600">可用模型</span>
                     <span className="text-sm font-medium text-primary-900 tabular-nums">
                       {provider.modelCount}
                     </span>
@@ -1668,6 +2017,7 @@ export function ProvidersScreen({ embedded = false }: ProvidersScreenProps) {
             </TabsList>
 
             <TabsContent value="providers" className="space-y-5">
+              <RuntimeDiagnosticsPanel />
               <ActiveModelCard modelOptions={modelOptions} />
               <ProviderManagementSection
                 embedded={embedded}
