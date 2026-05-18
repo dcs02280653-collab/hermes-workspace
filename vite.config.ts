@@ -1,7 +1,8 @@
 import { URL, fileURLToPath } from 'node:url'
 import { execSync, spawn } from 'node:child_process'
 import type { ChildProcess } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import net from 'node:net'
 import { resolve, dirname } from 'node:path'
 import os from 'node:os'
@@ -46,6 +47,14 @@ function resolveClaudeAgentDir(env: Record<string, string>): string | null {
   return null
 }
 
+const getFileHash = (filePath: string): string | null => {
+  try {
+    return createHash('sha256').update(readFileSync(filePath)).digest('hex')
+  } catch {
+    return null
+  }
+}
+
 /** Find the Hermes CLI binary used to start the local gateway. */
 function resolveClaudeBinary(): string | null {
   const candidates = [
@@ -87,6 +96,8 @@ async function isClaudeAgentHealthy(port = 8642): Promise<boolean> {
 const config = defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const claudeApiUrl = env.CLAUDE_API_URL?.trim() || 'http://127.0.0.1:8642'
+  const generatedRouteTreePath = resolve('src/routeTree.gen.ts')
+  let lastRouteTreeHash = getFileHash(generatedRouteTreePath)
   // /api/connection-status is handled by the real route file at
   // src/routes/api/connection-status.ts; the dev server no longer
   // intercepts that path with a slim shortcut. See #285.
@@ -553,6 +564,26 @@ const config = defineConfig(({ mode, command }) => {
         projects: ['./tsconfig.json'],
       }),
       tailwindcss(),
+      {
+        name: 'suppress-unchanged-route-tree-hmr',
+        handleHotUpdate(ctx) {
+          if (ctx.file !== generatedRouteTreePath) return undefined
+
+          const nextHash = getFileHash(generatedRouteTreePath)
+          if (!nextHash) return []
+
+          if (lastRouteTreeHash === nextHash) {
+            // TanStack Start can rewrite routeTree.gen.ts from multiple Vite
+            // environments without changing its content. Treat those mtime-only
+            // writes as no-ops; otherwise Vite full-reloads the app repeatedly
+            // and makes the UI look like it is reconnecting to the backend.
+            return []
+          }
+
+          lastRouteTreeHash = nextHash
+          return undefined
+        },
+      },
       tanstackStart(),
       viteReact(),
       {

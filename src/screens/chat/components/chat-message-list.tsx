@@ -107,7 +107,7 @@ function getToolVerb(name: string): string {
   if (name.includes('exec') || name.includes('terminal')) return 'Executing'
   if (name.includes('memory')) return 'Remembering'
   if (name.includes('browser')) return 'Browsing'
-  if (name.includes('skill')) return 'Loading skill'
+  if (name.includes('skill')) return '正在加载技能'
   return 'Working'
 }
 
@@ -378,7 +378,9 @@ function shouldHideSystemInjectedUserMessage(text: string): boolean {
   // Only hide messages that begin with known system-injected prompts. User
   // context summaries may quote these phrases later in the message and must
   // remain visible/persistent in the chat UI.
-  return HIDDEN_SYSTEM_USER_PREFIXES.some((prefix) => trimmed.startsWith(prefix))
+  return HIDDEN_SYSTEM_USER_PREFIXES.some((prefix) =>
+    trimmed.startsWith(prefix),
+  )
 }
 
 function getChronologyRank(message: ChatMessage): number {
@@ -498,7 +500,10 @@ export function buildDisplayEntries(
       attachedToolMessages: [],
     }
 
-    if (message.role === 'assistant' && pendingAssistantToolMessages.length > 0) {
+    if (
+      message.role === 'assistant' &&
+      pendingAssistantToolMessages.length > 0
+    ) {
       entry.attachedToolMessages.push(...pendingAssistantToolMessages)
       pendingAssistantToolMessages = []
     }
@@ -506,14 +511,48 @@ export function buildDisplayEntries(
     entries.push(entry)
   })
 
-  if (pendingAssistantToolMessages.length > 0) {
-    const previousEntry = entries[entries.length - 1]
-    if (previousEntry?.message.role === 'assistant') {
-      previousEntry.attachedToolMessages.push(...pendingAssistantToolMessages)
+  return entries
+}
+
+export function getTrailingToolOnlyTurnSummary(
+  displayMessages: Array<ChatMessage>,
+): { count: number; toolNames: Array<string>; hasFinalAssistantText: boolean } | null {
+  let lastTextAssistantIndex = -1
+  for (let index = displayMessages.length - 1; index >= 0; index -= 1) {
+    const message = displayMessages[index]
+    if (message.role === 'assistant' && textFromMessage(message).trim().length > 0) {
+      lastTextAssistantIndex = index
+      break
+    }
+  }
+  if (lastTextAssistantIndex < 0 || lastTextAssistantIndex === displayMessages.length - 1) {
+    return null
+  }
+
+  const trailing = displayMessages.slice(lastTextAssistantIndex + 1)
+  const toolNames = new Set<string>()
+  let count = 0
+  for (const message of trailing) {
+    if (isAssistantToolCallOnlyMessage(message)) {
+      for (const toolCall of getToolCallsFromMessage(message)) {
+        if (toolCall.name) toolNames.add(toolCall.name)
+      }
+      count += 1
+      continue
+    }
+    if (message.role === 'tool' || message.role === 'toolResult') {
+      const toolName = (message.toolName || '').trim()
+      if (toolName) toolNames.add(toolName)
+      count += 1
     }
   }
 
-  return entries
+  if (count === 0) return null
+  return {
+    count,
+    toolNames: Array.from(toolNames),
+    hasFinalAssistantText: true,
+  }
 }
 
 function escapeAttributeSelector(value: string): string {
@@ -529,6 +568,7 @@ type ChatMessageListProps = {
   onRetryMessage?: (message: ChatMessage) => void
   onRefresh?: () => void | Promise<unknown>
   loading: boolean
+  loadingState?: React.ReactNode
   empty: boolean
   emptyState?: React.ReactNode
   notice?: React.ReactNode
@@ -567,6 +607,7 @@ function ChatMessageListComponent({
   onRetryMessage,
   onRefresh: _onRefresh,
   loading,
+  loadingState,
   empty,
   emptyState,
   notice,
@@ -1139,8 +1180,7 @@ function ChatMessageListComponent({
                 ? 'calling'
                 : toolCall.phase === 'failed' || toolCall.phase === 'error'
                   ? 'error'
-                  : toolCall.phase === 'calling' ||
-                      toolCall.phase === 'running'
+                  : toolCall.phase === 'calling' || toolCall.phase === 'running'
                     ? toolCall.phase
                     : 'calling',
           args: tcAny.args,
@@ -1682,23 +1722,25 @@ function ChatMessageListComponent({
               </div>
             ) : null}
             {loading && displayEntries.length === 0 ? (
-              <div className="flex flex-col gap-4 animate-pulse">
-                <div className="flex gap-3">
-                  <div className="size-6 rounded-full bg-primary-200" />
-                  <div className="flex-1 space-y-2">
-                    <div className="h-4 bg-primary-200 rounded w-3/4" />
-                    <div className="h-4 bg-primary-200 rounded w-1/2" />
+              (loadingState ?? (
+                <div className="flex flex-col gap-4 animate-pulse">
+                  <div className="flex gap-3">
+                    <div className="size-6 rounded-full bg-primary-200" />
+                    <div className="flex-1 space-y-2">
+                      <div className="h-4 bg-primary-200 rounded w-3/4" />
+                      <div className="h-4 bg-primary-200 rounded w-1/2" />
+                    </div>
+                  </div>
+                  <div className="flex gap-3">
+                    <div className="size-6 rounded-full bg-primary-200" />
+                    <div className="flex-1 space-y-2">
+                      <div className="h-4 bg-primary-200 rounded w-2/3" />
+                      <div className="h-4 bg-primary-200 rounded w-5/6" />
+                      <div className="h-4 bg-primary-200 rounded w-1/3" />
+                    </div>
                   </div>
                 </div>
-                <div className="flex gap-3">
-                  <div className="size-6 rounded-full bg-primary-200" />
-                  <div className="flex-1 space-y-2">
-                    <div className="h-4 bg-primary-200 rounded w-2/3" />
-                    <div className="h-4 bg-primary-200 rounded w-5/6" />
-                    <div className="h-4 bg-primary-200 rounded w-1/3" />
-                  </div>
-                </div>
-              </div>
+              ))
             ) : empty && !notice && !isMessageSearchActive ? (
               (emptyState ?? <div aria-hidden></div>)
             ) : isMessageSearchActive && visibleEntries.length === 0 ? (
@@ -1879,9 +1921,7 @@ function ChatMessageListComponent({
                           const first = Object.values(args).find(
                             (v) => typeof v === 'string' && v.trim(),
                           )
-                          return typeof first === 'string'
-                            ? first.trim()
-                            : null
+                          return typeof first === 'string' ? first.trim() : null
                         }}
                       />
                     </div>

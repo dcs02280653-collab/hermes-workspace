@@ -205,6 +205,7 @@ export const Route = createFileRoute('/api/claude-config')({
                 ? 'env'
                 : 'none',
             maskedKeys,
+            maskedCredentials: maskedKeys,
           }
         })
 

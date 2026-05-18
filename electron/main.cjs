@@ -1,6 +1,15 @@
-const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron')
-const { join } = require('path')
-const { existsSync } = require('fs')
+const {
+  app,
+  BrowserWindow,
+  Menu,
+  Tray,
+  dialog,
+  ipcMain,
+  nativeImage,
+  shell,
+} = require('electron')
+const { dirname, join } = require('path')
+const { existsSync, mkdirSync, readFileSync, writeFileSync } = require('fs')
 const { spawn, execSync } = require('child_process')
 const http = require('http')
 let autoUpdater = null
@@ -24,6 +33,27 @@ let localServer = null
 let localServerPort = APP_PORT
 let localServerReady = false
 let installProcess = null
+let tray = null
+let isQuitting = false
+
+function getOpenAtLogin() {
+  try {
+    return app.getLoginItemSettings().openAtLogin === true
+  } catch {
+    return false
+  }
+}
+
+function setOpenAtLogin(enabled) {
+  try {
+    app.setLoginItemSettings({
+      openAtLogin: Boolean(enabled),
+      openAsHidden: true,
+    })
+  } catch (error) {
+    console.warn('[hermes-workspace] failed to update login item settings:', error?.message || error)
+  }
+}
 
 const gotLock = app.requestSingleInstanceLock()
 if (!gotLock) app.quit()
@@ -40,6 +70,120 @@ function broadcastUpdateState() {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send('desktop:update-state', updateState)
   }
+}
+
+function getDesktopStatePath() {
+  return join(app.getPath('userData'), 'desktop-state.json')
+}
+
+function readDesktopState() {
+  try {
+    const raw = readFileSync(getDesktopStatePath(), 'utf8')
+    const parsed = JSON.parse(raw)
+    if (parsed && typeof parsed === 'object') {
+      const lastRoute =
+        typeof parsed.lastRoute === 'string' && parsed.lastRoute.startsWith('/')
+          ? parsed.lastRoute
+          : null
+      return { lastRoute }
+    }
+  } catch {
+    /* ignore missing state */
+  }
+  return { lastRoute: null }
+}
+
+function writeDesktopState(nextState) {
+  try {
+    mkdirSync(dirname(getDesktopStatePath()), { recursive: true })
+    writeFileSync(
+      getDesktopStatePath(),
+      `${JSON.stringify(nextState, null, 2)}\n`,
+      'utf8',
+    )
+  } catch (error) {
+    console.warn(
+      '[hermes-workspace] failed to persist desktop state:',
+      error?.message || error,
+    )
+  }
+}
+
+function getAppIconPath() {
+  const iconPath = join(__dirname, '..', 'assets', 'icon.png')
+  return existsSync(iconPath) ? iconPath : null
+}
+
+function getTrayImage() {
+  const iconPath = getAppIconPath()
+  if (!iconPath) {
+    return nativeImage.createEmpty()
+  }
+  const image = nativeImage.createFromPath(iconPath)
+  if (process.platform === 'darwin') {
+    image.setTemplateImage(true)
+  }
+  return image
+}
+
+function buildTrayMenu() {
+  return Menu.buildFromTemplate([
+    {
+      label: 'Open Hermes Workspace',
+      click: () => {
+        void showMainWindow()
+      },
+    },
+    {
+      label: 'Open Swarm',
+      click: () => {
+        void showMainWindow('/swarm')
+      },
+    },
+    {
+      label: 'Open logs',
+      click: () => {
+        shell.openPath('/tmp')
+      },
+    },
+    {
+      type: 'separator',
+    },
+    {
+      label: 'Launch at login',
+      type: 'checkbox',
+      checked: getOpenAtLogin(),
+      click: (item) => {
+        setOpenAtLogin(item.checked)
+        ensureTray()
+      },
+    },
+    {
+      type: 'separator',
+    },
+    {
+      label: 'Quit',
+      click: () => {
+        isQuitting = true
+        app.quit()
+      },
+    },
+  ])
+}
+
+function ensureTray() {
+  if (tray) {
+    tray.setContextMenu(buildTrayMenu())
+    return tray
+  }
+
+  tray = new Tray(getTrayImage())
+  tray.setToolTip('Hermes Workspace')
+  tray.setContextMenu(buildTrayMenu())
+  tray.on('click', () => {
+    void showMainWindow()
+  })
+  return tray
 }
 
 function configureAutoUpdater() {
@@ -181,6 +325,7 @@ async function getBootstrapStatus() {
     installerRunning: Boolean(installProcess && !installProcess.killed),
     localServerReady,
     localServerPort,
+    openAtLogin: getOpenAtLogin(),
   }
 }
 
@@ -239,11 +384,12 @@ async function ensureHermesBackend() {
   }
 }
 
-function getAppUrl() {
+function getAppUrl(pathname = '/') {
+  const route = pathname === '/' ? '' : pathname
   if (process.env.NODE_ENV === 'development') {
-    return 'http://127.0.0.1:3002/?desktop=1'
+    return `http://127.0.0.1:3002${route}?desktop=1`
   }
-  return `http://127.0.0.1:${localServerPort}/?desktop=1`
+  return `http://127.0.0.1:${localServerPort}${route}?desktop=1`
 }
 
 function startLocalServer() {
@@ -308,7 +454,21 @@ function startLocalServer() {
   })
 }
 
-async function createWindow() {
+async function showMainWindow(pathname = null) {
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    await createWindow(pathname)
+    return
+  }
+
+  if (pathname) {
+    await mainWindow.loadURL(getAppUrl(pathname))
+  }
+
+  mainWindow.show()
+  mainWindow.focus()
+}
+
+async function createWindow(initialPath = null) {
   await startLocalServer()
 
   mainWindow = new BrowserWindow({
@@ -337,12 +497,29 @@ async function createWindow() {
     mainWindow?.focus()
   })
 
+  mainWindow.on('close', (event) => {
+    if (isQuitting) {
+      return
+    }
+    event.preventDefault()
+    mainWindow?.hide()
+  })
+
+  mainWindow.on('minimize', (event) => {
+    if (isQuitting) {
+      return
+    }
+    event.preventDefault()
+    mainWindow?.hide()
+  })
+
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('http')) shell.openExternal(url)
     return { action: 'deny' }
   })
 
-  await mainWindow.loadURL(getAppUrl())
+  const startupRoute = initialPath || readDesktopState().lastRoute || '/'
+  await mainWindow.loadURL(getAppUrl(startupRoute))
   void ensureHermesBackend()
   setTimeout(() => {
     void checkForAppUpdates()
@@ -358,18 +535,42 @@ ipcMain.handle('desktop:install-hermes', async () =>
   installHermesInBackground(),
 )
 ipcMain.handle('desktop:start-backend', async () => ensureHermesBackend())
+ipcMain.handle('desktop:set-current-route', async (_event, pathname = '/') => {
+  if (typeof pathname === 'string' && pathname.startsWith('/')) {
+    writeDesktopState({ lastRoute: pathname })
+  }
+  return { ok: true }
+})
+ipcMain.handle('desktop:show-window', async (_event, pathname = '/') => {
+  await showMainWindow(pathname)
+  return { ok: true }
+})
+ipcMain.handle('desktop:open-route', async (_event, pathname = '/') => {
+  await showMainWindow(pathname)
+  return { ok: true }
+})
 ipcMain.handle('desktop:open-logs', async () => {
   shell.openPath('/tmp')
   return { ok: true }
+})
+ipcMain.handle('desktop:set-open-at-login', async (_event, enabled = false) => {
+  setOpenAtLogin(Boolean(enabled))
+  ensureTray()
+  return { ok: true, openAtLogin: getOpenAtLogin() }
 })
 ipcMain.handle('desktop:update-check', async () => checkForAppUpdates())
 ipcMain.handle('desktop:update-state', async () => updateState)
 
 app.whenReady().then(async () => {
   configureAutoUpdater()
+  ensureTray()
   await createWindow()
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) void createWindow()
+    if (BrowserWindow.getAllWindows().length === 0) {
+      void createWindow()
+      return
+    }
+    void showMainWindow()
   })
 })
 
@@ -378,7 +579,10 @@ app.on('window-all-closed', () => {
 })
 
 app.on('before-quit', () => {
+  isQuitting = true
   localServer?.kill()
+  tray?.destroy()
+  tray = null
 })
 
 app.setName('hermes-workspace')

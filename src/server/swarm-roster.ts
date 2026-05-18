@@ -17,6 +17,19 @@ const WorkerIdSchema = z
   .trim()
   .regex(WORKER_ID_PATTERN, 'worker id must look like swarm13 or a semantic profile id')
 
+export const SwarmWorkerAuthoritySchema = z.enum([
+  'control-plane',
+  'scoped-worker',
+  'verification-gate',
+  'long-running-watch',
+  'channel-security-boundary',
+  'stateless-subcall',
+])
+
+export const SwarmContextOwnershipSchema = z.enum(['canonical', 'bounded', 'isolated', 'ephemeral'])
+
+export const SwarmHandoffPolicySchema = z.enum(['checkpoint-only', 'control-plane-only', 'direct-escalation'])
+
 export const SwarmRosterWorkerSchema = z.object({
   id: WorkerIdSchema,
   name: z.string().default(''),
@@ -36,6 +49,11 @@ export const SwarmRosterWorkerSchema = z.object({
   defaultCwd: z.string().optional(),
   preferredTaskTypes: z.array(z.string()).default([]),
   greenlightRequiredFor: z.array(z.string()).default([]),
+  authority: SwarmWorkerAuthoritySchema.default('scoped-worker'),
+  contextOwnership: SwarmContextOwnershipSchema.default('bounded'),
+  independenceReason: z.array(z.string()).default([]),
+  handoffPolicy: SwarmHandoffPolicySchema.default('checkpoint-only'),
+  canReceiveDirectUserIntent: z.boolean().default(false),
   maxConcurrentTasks: z.number().int().positive().default(1),
   acceptsBroadcast: z.boolean().default(true),
   reviewRequired: z.boolean().default(false),
@@ -102,10 +120,21 @@ export function fallbackRoster(ids: Array<string> = []): SwarmRoster {
       specialty: '',
       model: 'Worker',
       mission: 'Awaiting orchestrator dispatch.',
+      modes: [],
+      tools: [],
       skills: [],
+      plugins: [],
+      pluginToolsets: [],
+      mcpServers: [],
       capabilities: [],
       defaultCwd: undefined,
       preferredTaskTypes: [],
+      greenlightRequiredFor: [],
+      authority: 'scoped-worker',
+      contextOwnership: 'bounded',
+      independenceReason: [],
+      handoffPolicy: 'checkpoint-only',
+      canReceiveDirectUserIntent: false,
       maxConcurrentTasks: 1,
       acceptsBroadcast: true,
       reviewRequired: false,

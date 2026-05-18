@@ -15,6 +15,11 @@ export type CrewMember = {
   mission?: string
   skills?: Array<string>
   capabilities?: Array<string>
+  authority?: string
+  contextOwnership?: string
+  independenceReason?: Array<string>
+  handoffPolicy?: string
+  canReceiveDirectUserIntent?: boolean
   profileFound: boolean
   gatewayState: 'running' | 'stopped' | 'unknown' | string
   processAlive: boolean

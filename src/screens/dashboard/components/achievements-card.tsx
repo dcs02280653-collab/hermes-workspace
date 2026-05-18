@@ -22,10 +22,10 @@ function tierColor(tier: string | null): string {
 function relativeTime(unlockedAtSeconds: number | null): string {
   if (!unlockedAtSeconds) return ''
   const diff = Date.now() / 1000 - unlockedAtSeconds
-  if (diff < 60) return 'just now'
-  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`
-  if (diff < 86_400) return `${Math.floor(diff / 3600)}h ago`
-  return `${Math.floor(diff / 86_400)}d ago`
+  if (diff < 60) return '刚刚'
+  if (diff < 3600) return `${Math.floor(diff / 60)} 分钟前`
+  if (diff < 86_400) return `${Math.floor(diff / 3600)} 小时前`
+  return `${Math.floor(diff / 86_400)} 天前`
 }
 
 function AchievementRow({
@@ -99,9 +99,8 @@ export function AchievementsCard({
   achievements: DashboardOverview['achievements']
 }) {
   const [showAll, setShowAll] = useState(false)
-  const [allUnlocks, setAllUnlocks] = useState<
-    Array<DashboardAchievementUnlock> | null
-  >(null)
+  const [allUnlocks, setAllUnlocks] =
+    useState<Array<DashboardAchievementUnlock> | null>(null)
   const [loadingAll, setLoadingAll] = useState(false)
   const [allError, setAllError] = useState<string | null>(null)
 
@@ -154,7 +153,7 @@ export function AchievementsCard({
               className="text-[10px] font-semibold uppercase tracking-[0.18em]"
               style={{ color: 'var(--theme-text)' }}
             >
-              Achievements
+              成就
             </h3>
           </div>
           <button
@@ -163,7 +162,7 @@ export function AchievementsCard({
             className="font-mono text-[9px] uppercase tracking-[0.15em] transition-colors hover:text-[var(--theme-accent)]"
             style={{ color: 'var(--theme-muted)' }}
           >
-            {achievements.totalUnlocked} unlocked · view all →
+            已解锁 {achievements.totalUnlocked} · 查看全部 →
           </button>
         </div>
         <div className="flex flex-col gap-1.5">
@@ -172,7 +171,7 @@ export function AchievementsCard({
               className="py-3 text-center text-[11px]"
               style={{ color: 'var(--theme-muted)' }}
             >
-              No unlocks yet — keep working.
+              暂未解锁，继续推进任务。
             </div>
           ) : (
             // Render every unlock the aggregator returns so the card
@@ -205,12 +204,12 @@ export function AchievementsCard({
                 className="text-sm font-semibold uppercase tracking-[0.15em]"
                 style={{ color: 'var(--theme-text)' }}
               >
-                Achievement Ribbon
+                成就列表
               </h2>
               <button
                 type="button"
                 onClick={() => setShowAll(false)}
-                aria-label="Close"
+                aria-label="关闭"
                 className="rounded p-1 hover:bg-[var(--theme-card)]/80"
               >
                 <HugeiconsIcon
@@ -227,7 +226,7 @@ export function AchievementsCard({
                   className="py-8 text-center text-[11px]"
                   style={{ color: 'var(--theme-muted)' }}
                 >
-                  Loading…
+                  加载中…
                 </div>
               ) : allError ? (
                 <div

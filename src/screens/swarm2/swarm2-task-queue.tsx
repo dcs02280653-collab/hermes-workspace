@@ -230,7 +230,7 @@ export function Swarm2TaskQueue({
                 onClick={() => setComposerOpen(false)}
                 className="rounded-md border border-[var(--theme-border)] px-2 py-1 hover:bg-[var(--theme-card2)] hover:text-[var(--theme-text)]"
               >
-                Cancel
+                取消
               </button>
               <button
                 type="button"
@@ -238,7 +238,7 @@ export function Swarm2TaskQueue({
                 onClick={() => void createMutation.mutateAsync()}
                 className="rounded-md bg-[var(--theme-accent)] px-2 py-1 font-semibold text-primary-950 disabled:opacity-40"
               >
-                {createMutation.isPending ? 'Adding…' : 'Add task'}
+                {createMutation.isPending ? '添加中…' : '添加任务'}
               </button>
             </div>
           </div>
@@ -247,9 +247,9 @@ export function Swarm2TaskQueue({
 
       <div className={cn('flex-1', centered && 'flex flex-col justify-center')}>
       {query.isPending ? (
-        <p className="pt-2 text-[11px] text-[var(--theme-muted)] text-center">Loading…</p>
+        <p className="pt-2 text-[11px] text-[var(--theme-muted)] text-center">加载中…</p>
       ) : totalVisible === 0 ? (
-        <p className="pt-2 text-[11px] text-[var(--theme-muted)] text-center">No tracked tasks yet.</p>
+        <p className="pt-2 text-[11px] text-[var(--theme-muted)] text-center">暂无跟踪任务。</p>
       ) : (
         <div className="mx-auto max-w-xl space-y-1 text-center">
           {summaryTask ? (

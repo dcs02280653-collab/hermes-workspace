@@ -74,6 +74,7 @@ docs/TAURI-PACKAGING-PLAN.md
 .env.development.local
 .env.test.local
 .env.production.local
+.claude/
 
 # Diagnostic exports
 diagnostics-*.json
@@ -146,3 +147,10 @@ skills-bundle/
 .hermes/
 .env.bak-*
 pr-triage-20260505-*/
+# Local verification evidence (screenshots, Playwright scans, audit JSON)
+reports/
+
+# Local browser/debug artifacts
+.playwright-cli/
+logs/
+verification/build-smoke/

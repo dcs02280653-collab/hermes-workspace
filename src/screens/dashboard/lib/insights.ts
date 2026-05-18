@@ -28,8 +28,8 @@ function formatTokens(n: number): string {
 function shortDate(day: string): string {
   const ts = Date.parse(day)
   if (!Number.isFinite(ts)) return day
-  return new Date(ts).toLocaleDateString('en-US', {
-    month: 'short',
+  return new Date(ts).toLocaleDateString('zh-CN', {
+    month: 'numeric',
     day: 'numeric',
   })
 }
@@ -56,10 +56,10 @@ export function buildInsights(
     }
     if (peakVal > 0) {
       const top = analytics.topModels[0]
-      const driver = top ? `, driven by ${formatModelName(top.id)}` : ''
+      const driver = top ? `，主要来自 ${formatModelName(top.id)}` : ''
       out.push({
         tone: 'info',
-        text: `Usage peaked ${shortDate(daily[peakIdx].day)} (${formatTokens(peakVal)} tokens)${driver}.`,
+        text: `用量峰值出现在 ${shortDate(daily[peakIdx].day)}（${formatTokens(peakVal)} tokens）${driver}。`,
       })
     }
   }
@@ -70,13 +70,14 @@ export function buildInsights(
     let priorCache = 0
     let recentCache = 0
     for (let i = 0; i < mid; i += 1) priorCache += daily[i].cacheReadTokens
-    for (let i = mid; i < daily.length; i += 1) recentCache += daily[i].cacheReadTokens
+    for (let i = mid; i < daily.length; i += 1)
+      recentCache += daily[i].cacheReadTokens
     if (priorCache > 0) {
       const delta = ((recentCache - priorCache) / priorCache) * 100
       if (Math.abs(delta) >= 5) {
         out.push({
           tone: delta > 0 ? 'positive' : 'warn',
-          text: `Cache reads ${delta > 0 ? 'up' : 'down'} ${Math.abs(delta).toFixed(0)}% vs prior period.`,
+          text: `缓存读取较上一周期${delta > 0 ? '上升' : '下降'} ${Math.abs(delta).toFixed(0)}%。`,
         })
       }
     }
@@ -87,15 +88,17 @@ export function buildInsights(
   if (cron && cron.nextRunAt) {
     const nextMs = Date.parse(cron.nextRunAt)
     if (Number.isFinite(nextMs) && nextMs - Date.now() < -7 * 86_400_000) {
-      ops.push(
-        `${cron.total} stale cron job${cron.total === 1 ? '' : 's'}`,
-      )
+      ops.push(`${cron.total} 个自动任务长期未运行`)
     }
   }
-  if (status && status.gatewayState === 'running' && status.activeAgents === 0) {
-    ops.push('no active runs')
+  if (
+    status &&
+    status.gatewayState === 'running' &&
+    status.activeAgents === 0
+  ) {
+    ops.push('暂无运行中的任务')
   }
-  if (status?.restartRequested) ops.push('restart pending')
+  if (status?.restartRequested) ops.push('等待重启')
   if (ops.length > 0) {
     out.push({
       tone: ops.length >= 2 ? 'warn' : 'info',

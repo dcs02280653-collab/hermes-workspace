@@ -1,4 +1,4 @@
-# Swarm2 Autopilot Orchestration Spec
+# Swarm Autopilot Orchestration Spec
 
 Date: 2026-04-28
 Status: implementation spec, staged rollout
@@ -6,13 +6,13 @@ Canonical repo: `/Users/aurora/hermes-workspace`
 
 ## Goal
 
-Swarm2 should behave like a persistent autopilot team, not a prettier multi-chat UI.
+Swarm should behave like a persistent autopilot team, not a prettier multi-chat UI.
 
 A user should be able to tell the orchestrator:
 
 > Set up four agents: one handles PRs, one does research, one builds features, one reviews. Run this mission.
 
-Swarm2 should then:
+Swarm should then:
 
 1. create or update the swarm roster,
 2. assign roles, skills, and missions,
@@ -21,7 +21,7 @@ Swarm2 should then:
 5. collect checkpoints as workers complete subtasks,
 6. automatically prompt workers to continue when more work remains,
 7. review outputs before calling the workflow complete,
-8. surface the whole loop in `/swarm2` without requiring manual babysitting.
+8. surface the whole loop in `/swarm` without requiring manual babysitting.
 
 ## Product principles
 
@@ -279,7 +279,7 @@ The orchestrator loop runs over runtime state:
 
 Mission:
 
-> Test Swarm2 autopilot. Research one improvement, implement one tiny safe artifact, review the result.
+> Test Swarm autopilot. Research one improvement, implement one tiny safe artifact, review the result.
 
 Expected route:
 

@@ -5,6 +5,7 @@ export type SettingsNavId =
   | 'connection'
   | 'claude'
   | 'agent'
+  | 'routing'
   | 'voice'
   | 'display'
   | 'appearance'
@@ -15,15 +16,16 @@ export type SettingsNavId =
 type NavItem = { id: SettingsNavId; label: string }
 
 export const SETTINGS_NAV_ITEMS: Array<NavItem> = [
-  { id: 'connection', label: 'Connection' },
-  { id: 'claude', label: 'Model & Provider' },
-  { id: 'agent', label: 'Agent Behavior' },
-  { id: 'voice', label: 'Voice' },
-  { id: 'display', label: 'Display' },
-  { id: 'appearance', label: 'Appearance' },
-  { id: 'chat', label: 'Chat' },
-  { id: 'notifications', label: 'Notifications' },
-  { id: 'language', label: 'Language' },
+  { id: 'connection', label: '连接' },
+  { id: 'claude', label: '模型与供应商' },
+  { id: 'agent', label: '智能体行为' },
+  { id: 'routing', label: '智能路由' },
+  { id: 'voice', label: '语音' },
+  { id: 'display', label: '显示' },
+  { id: 'appearance', label: '外观' },
+  { id: 'chat', label: '对话' },
+  { id: 'notifications', label: '通知' },
+  { id: 'language', label: '语言' },
 ]
 
 type ItemRendererArgs = {
@@ -79,7 +81,7 @@ export function SettingsSidebar({ activeId }: { activeId: SettingsNavId }) {
     <nav className="hidden w-48 shrink-0 md:block">
       <div className="sticky top-8">
         <h1 className="mb-4 px-3 text-lg font-semibold text-primary-900">
-          Settings
+          设置
         </h1>
         <div className="flex flex-col gap-0.5">
           {SETTINGS_NAV_ITEMS.map((item) =>
@@ -100,8 +102,7 @@ export function SettingsSidebar({ activeId }: { activeId: SettingsNavId }) {
 export function SettingsMobilePills({ activeId }: { activeId: SettingsNavId }) {
   const activeClass =
     'bg-[var(--theme-accent)] text-[var(--theme-bg)] font-semibold'
-  const inactiveClass =
-    'bg-primary-100 text-primary-600 hover:bg-primary-200'
+  const inactiveClass = 'bg-primary-100 text-primary-600 hover:bg-primary-200'
   return (
     <div className="scrollbar-none flex gap-1.5 overflow-x-auto pb-2 md:hidden">
       {SETTINGS_NAV_ITEMS.map((item) => {

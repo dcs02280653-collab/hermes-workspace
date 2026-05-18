@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useEffect, useMemo, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
@@ -14,6 +14,7 @@ import {
   PuzzleIcon,
   Settings01Icon,
 } from '@hugeicons/core-free-icons'
+import type { IconSvgElement } from '@hugeicons/react'
 import type React from 'react'
 import type { SessionMeta } from '@/screens/chat/types'
 import {
@@ -35,6 +36,7 @@ import {
   CHAT_RUN_COMMAND_EVENT,
 } from '@/screens/chat/chat-events'
 import { cn } from '@/lib/utils'
+import { toast } from '@/components/ui/toast'
 
 type CommandPaletteProps = {
   pathname: string
@@ -43,13 +45,11 @@ type CommandPaletteProps = {
 
 type CommandAction = {
   id: string
-  group: 'Screens' | 'Recent Sessions' | 'Slash Commands'
+  group: (typeof SCREEN_GROUP_ORDER)[number]
   label: string
   keywords: string
   shortcut?: string
-  icon: React.ComponentProps<
-    typeof import('@hugeicons/react').HugeiconsIcon
-  >['icon']
+  icon: IconSvgElement
   onSelect: () => void
 }
 
@@ -57,11 +57,7 @@ type ScoredAction = CommandAction & {
   score: number
 }
 
-const SCREEN_GROUP_ORDER = [
-  'Screens',
-  'Recent Sessions',
-  'Slash Commands',
-] as const
+const SCREEN_GROUP_ORDER = ['桌面', '页面', '最近会话', '斜杠命令'] as const
 
 function getSessionLabel(session: SessionMeta) {
   return (
@@ -104,6 +100,23 @@ function scoreCommandAction(action: CommandAction, query: string) {
   return 180 - gaps - Math.max(0, haystack.length - normalizedQuery.length)
 }
 
+type HermesDesktopAPI = {
+  bootstrap: {
+    showWindow: (pathname?: string) => Promise<unknown>
+    openRoute: (pathname?: string) => Promise<unknown>
+    startBackend: () => Promise<unknown>
+    openLogs: () => Promise<unknown>
+  }
+}
+
+function getHermesDesktopAPI(): HermesDesktopAPI | null {
+  if (typeof window === 'undefined') return null
+  return (
+    (window as Window & { hermesDesktop?: HermesDesktopAPI }).hermesDesktop ??
+    null
+  )
+}
+
 export function CommandPalette({ pathname, sessions }: CommandPaletteProps) {
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
@@ -117,31 +130,61 @@ export function CommandPalette({ pathname, sessions }: CommandPaletteProps) {
     if (typeof navigator === 'undefined') return true
     return navigator.platform.toLowerCase().includes('mac')
   }, [])
+  const desktop = useMemo(() => getHermesDesktopAPI(), [])
 
-  const runSlashCommand = (command: string) => {
-    if (command === '/new') {
-      // /chat index redirects to last session via localStorage — use the
-      // explicit 'new' sentinel so /new actually opens a fresh chat. See #300.
+  const openNewChatFromPalette = useCallback(() => {
+    toast('正在打开新对话…', { type: 'info', duration: 2500 })
+    window.setTimeout(() => {
       void navigate({ to: '/chat/$sessionKey', params: { sessionKey: 'new' } })
-      return
-    }
+    }, 150)
+  }, [navigate])
 
-    if (command === '/skills') {
-      void navigate({ to: '/skills' })
-      return
-    }
+  const openChatFromPalette = useCallback(() => {
+    toast('正在打开对话入口…', { type: 'info', duration: 2500 })
+    window.setTimeout(() => {
+      void navigate({ to: '/chat' })
+    }, 150)
+  }, [navigate])
 
-    if (command === '/mcp') {
-      void navigate({ to: '/mcp' })
-      return
-    }
+  const runSlashCommand = useCallback(
+    (command: string) => {
+      if (command === '/new') {
+        // /chat index redirects to last session via localStorage — use the
+        // explicit 'new' sentinel so /new actually opens a fresh chat. See #300.
+        openNewChatFromPalette()
+        return
+      }
 
-    if (command === '/model' || command === '/skin') {
-      const section = command === '/skin' ? 'appearance' : 'claude'
+      if (command === '/skills') {
+        void navigate({ to: '/skills' })
+        return
+      }
+
+      if (command === '/mcp') {
+        void navigate({ to: '/mcp' })
+        return
+      }
+
+      if (command === '/model' || command === '/skin') {
+        const section = command === '/skin' ? 'appearance' : 'claude'
+        if (pathname.startsWith('/chat') || pathname === '/') {
+          window.dispatchEvent(
+            new CustomEvent(CHAT_OPEN_SETTINGS_EVENT, {
+              detail: { section },
+            }),
+          )
+          return
+        }
+
+        window.sessionStorage.setItem(CHAT_PENDING_COMMAND_STORAGE_KEY, command)
+        void navigate({ to: '/chat' })
+        return
+      }
+
       if (pathname.startsWith('/chat') || pathname === '/') {
         window.dispatchEvent(
-          new CustomEvent(CHAT_OPEN_SETTINGS_EVENT, {
-            detail: { section },
+          new CustomEvent(CHAT_RUN_COMMAND_EVENT, {
+            detail: { command },
           }),
         )
         return
@@ -149,89 +192,120 @@ export function CommandPalette({ pathname, sessions }: CommandPaletteProps) {
 
       window.sessionStorage.setItem(CHAT_PENDING_COMMAND_STORAGE_KEY, command)
       void navigate({ to: '/chat' })
-      return
-    }
+    },
+    [navigate, openNewChatFromPalette, pathname],
+  )
 
-    if (pathname.startsWith('/chat') || pathname === '/') {
-      window.dispatchEvent(
-        new CustomEvent(CHAT_RUN_COMMAND_EVENT, {
-          detail: { command },
-        }),
-      )
-      return
-    }
+  const desktopActions = useMemo<Array<CommandAction>>(() => {
+    if (!desktop) return []
 
-    window.sessionStorage.setItem(CHAT_PENDING_COMMAND_STORAGE_KEY, command)
-    void navigate({ to: '/chat' })
-  }
+    return [
+      {
+        id: 'desktop-home',
+        group: '桌面',
+        label: '打开主界面',
+        keywords: 'home root window desktop',
+        shortcut: '打开',
+        icon: Chat01Icon,
+        onSelect: () => void desktop.bootstrap.showWindow('/'),
+      },
+      {
+        id: 'desktop-swarm',
+        group: '桌面',
+        label: '进入 Swarm',
+        keywords: 'swarm agent orchestration workspace team',
+        shortcut: '打开',
+        icon: CommandLineIcon,
+        onSelect: () => void desktop.bootstrap.openRoute('/swarm'),
+      },
+      {
+        id: 'desktop-repair',
+        group: '桌面',
+        label: '修复后台',
+        keywords: 'restart backend gateway dashboard health',
+        shortcut: '运行',
+        icon: PuzzleIcon,
+        onSelect: () => void desktop.bootstrap.startBackend(),
+      },
+      {
+        id: 'desktop-logs',
+        group: '桌面',
+        label: '打开日志',
+        keywords: 'logs tmp debug files',
+        shortcut: '打开',
+        icon: File01Icon,
+        onSelect: () => void desktop.bootstrap.openLogs(),
+      },
+    ]
+  }, [desktop])
 
   const screenActions = useMemo<Array<CommandAction>>(
     () => [
       {
         id: 'screen-chat',
-        group: 'Screens',
-        label: 'Chat',
+        group: '页面',
+        label: '对话',
         keywords: 'conversation new session home',
-        shortcut: 'Go',
+        shortcut: '打开',
         icon: Chat01Icon,
-        onSelect: () => void navigate({ to: '/chat' }),
+        onSelect: openChatFromPalette,
       },
       {
         id: 'screen-files',
-        group: 'Screens',
-        label: 'Files',
+        group: '页面',
+        label: '文件',
         keywords: 'workspace editor browser',
-        shortcut: 'Go',
+        shortcut: '打开',
         icon: File01Icon,
         onSelect: () => void navigate({ to: '/files' }),
       },
       {
         id: 'screen-terminal',
-        group: 'Screens',
-        label: 'Terminal',
+        group: '页面',
+        label: '终端',
         keywords: 'console shell command line',
-        shortcut: 'Go',
+        shortcut: '打开',
         icon: CommandLineIcon,
         onSelect: () => void navigate({ to: '/terminal' }),
       },
       {
         id: 'screen-memory',
-        group: 'Screens',
-        label: 'Memory',
+        group: '页面',
+        label: '记忆',
         keywords: 'knowledge durable memory notes',
-        shortcut: 'Go',
+        shortcut: '打开',
         icon: BrainIcon,
         onSelect: () => void navigate({ to: '/memory' }),
       },
       {
         id: 'screen-skills',
-        group: 'Screens',
-        label: 'Skills',
+        group: '页面',
+        label: '技能',
         keywords: 'install tools capabilities',
-        shortcut: 'Go',
+        shortcut: '打开',
         icon: PuzzleIcon,
         onSelect: () => void navigate({ to: '/skills' }),
       },
       {
         id: 'screen-mcp',
-        group: 'Screens',
+        group: '页面',
         label: 'MCP',
         keywords: 'mcp servers model context protocol presets',
-        shortcut: 'Go',
+        shortcut: '打开',
         icon: McpServerIcon,
         onSelect: () => void navigate({ to: '/mcp' }),
       },
       {
         id: 'screen-settings',
-        group: 'Screens',
-        label: 'Settings',
+        group: '页面',
+        label: '设置',
         keywords: 'preferences configuration',
-        shortcut: 'Go',
+        shortcut: '打开',
         icon: Settings01Icon,
         onSelect: () => void navigate({ to: '/settings', search: {} }),
       },
     ],
-    [navigate],
+    [navigate, openChatFromPalette],
   )
 
   const recentSessionActions = useMemo<Array<CommandAction>>(
@@ -241,10 +315,10 @@ export function CommandPalette({ pathname, sessions }: CommandPaletteProps) {
         .slice(0, 5)
         .map((session) => ({
           id: `session-${session.key}`,
-          group: 'Recent Sessions',
+          group: '最近会话',
           label: getSessionLabel(session),
           keywords: `${session.key} ${session.friendlyId} ${session.title ?? ''} ${session.derivedTitle ?? ''}`,
-          shortcut: 'Open',
+          shortcut: '打开',
           icon: Chat01Icon,
           onSelect: () =>
             void navigate({
@@ -259,64 +333,64 @@ export function CommandPalette({ pathname, sessions }: CommandPaletteProps) {
     () => [
       {
         id: 'slash-new',
-        group: 'Slash Commands',
+        group: '斜杠命令',
         label: '/new',
         keywords: 'start new session conversation',
-        shortcut: 'Run',
+        shortcut: '运行',
         icon: CommandLineIcon,
         onSelect: () => runSlashCommand('/new'),
       },
       {
         id: 'slash-clear',
-        group: 'Slash Commands',
+        group: '斜杠命令',
         label: '/clear',
         keywords: 'clear current chat history conversation',
-        shortcut: 'Run',
+        shortcut: '运行',
         icon: CommandLineIcon,
         onSelect: () => runSlashCommand('/clear'),
       },
       {
         id: 'slash-model',
-        group: 'Slash Commands',
+        group: '斜杠命令',
         label: '/model',
         keywords: 'open model picker settings claude provider',
-        shortcut: 'Run',
+        shortcut: '运行',
         icon: CommandLineIcon,
         onSelect: () => runSlashCommand('/model'),
       },
       {
         id: 'slash-skills',
-        group: 'Slash Commands',
+        group: '斜杠命令',
         label: '/skills',
         keywords: 'browse manage skills page',
-        shortcut: 'Run',
+        shortcut: '运行',
         icon: CommandLineIcon,
         onSelect: () => runSlashCommand('/skills'),
       },
       {
         id: 'slash-mcp',
-        group: 'Slash Commands',
+        group: '斜杠命令',
         label: '/mcp',
         keywords: 'mcp servers model context protocol page',
-        shortcut: 'Run',
+        shortcut: '运行',
         icon: CommandLineIcon,
         onSelect: () => runSlashCommand('/mcp'),
       },
       {
         id: 'slash-skin',
-        group: 'Slash Commands',
+        group: '斜杠命令',
         label: '/skin',
         keywords: 'open appearance settings theme',
-        shortcut: 'Run',
+        shortcut: '运行',
         icon: CommandLineIcon,
         onSelect: () => runSlashCommand('/skin'),
       },
       {
         id: 'slash-save',
-        group: 'Slash Commands',
+        group: '斜杠命令',
         label: '/save',
         keywords: 'export current conversation transcript',
-        shortcut: 'Run',
+        shortcut: '运行',
         icon: CommandLineIcon,
         onSelect: () => runSlashCommand('/save'),
       },
@@ -325,8 +399,13 @@ export function CommandPalette({ pathname, sessions }: CommandPaletteProps) {
   )
 
   const actions = useMemo(
-    () => [...screenActions, ...recentSessionActions, ...slashCommandActions],
-    [recentSessionActions, screenActions, slashCommandActions],
+    () => [
+      ...desktopActions,
+      ...screenActions,
+      ...recentSessionActions,
+      ...slashCommandActions,
+    ],
+    [desktopActions, recentSessionActions, screenActions, slashCommandActions],
   )
 
   const filteredActions = useMemo<Array<ScoredAction>>(() => {
@@ -449,11 +528,11 @@ export function CommandPalette({ pathname, sessions }: CommandPaletteProps) {
           onValueChange={setQuery}
           mode="none"
         >
-          <CommandInput placeholder="Search screens, sessions, and commands" />
+          <CommandInput placeholder="搜索桌面、页面、会话和命令" />
           <CommandPanel className="flex min-h-0 flex-1 flex-col">
             {groupedActions.length === 0 ? (
               <div className="flex h-72 items-center justify-center text-sm text-primary-600">
-                No results for “{query.trim()}”.
+                没有找到“{query.trim()}”。
               </div>
             ) : (
               <CommandList className="h-72 min-h-0">

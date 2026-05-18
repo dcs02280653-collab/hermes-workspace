@@ -1,17 +1,10 @@
 import { useNavigate, useRouterState } from '@tanstack/react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  BrainIcon,
-  Building01Icon,
   Chat01Icon,
-  Clock01Icon,
   CommandLineIcon,
-  DashboardSquare01Icon,
   File01Icon,
-  McpServerIcon,
-  PuzzleIcon,
   Rocket01Icon,
-  Settings01Icon,
   UserGroupIcon,
 } from '@hugeicons/core-free-icons'
 import {
@@ -47,92 +40,48 @@ type TabItem = {
 
 export const MOBILE_NAV_TABS: Array<TabItem> = [
   {
-    id: 'dashboard',
-    label: 'Home',
-    icon: DashboardSquare01Icon,
-    to: '/dashboard',
-    match: (p) => p === '/dashboard',
+    id: 'dispatcher',
+    label: '调度',
+    icon: Rocket01Icon,
+    to: '/dispatcher',
+    match: (p) => p.startsWith('/dispatcher') || p === '/',
   },
   {
     id: 'chat',
-    label: 'Chat',
+    label: '对话',
     icon: Chat01Icon,
     to: '/chat/main',
     match: (p) => p.startsWith('/chat') || p === '/new',
   },
   {
-    id: 'playground',
-    label: 'Play',
-    icon: Rocket01Icon,
-    to: '/playground',
-    match: (p) => p.startsWith('/playground'),
-  },
-  {
-    id: 'files',
-    label: 'Files',
-    icon: File01Icon,
-    to: '/files',
-    match: (p) => p.startsWith('/files'),
-  },
-  {
     id: 'terminal',
-    label: 'Terminal',
+    label: '终端',
     icon: CommandLineIcon,
     to: '/terminal',
     match: (p) => p.startsWith('/terminal'),
   },
   {
-    id: 'jobs',
-    label: 'Jobs',
-    icon: Clock01Icon,
-    to: '/jobs',
-    match: (p) => p.startsWith('/jobs'),
+    id: 'files',
+    label: '文件',
+    icon: File01Icon,
+    to: '/files',
+    match: (p) => p.startsWith('/files'),
   },
   {
     id: 'swarm',
-    label: 'Swarm',
+    label: '高级',
     icon: UserGroupIcon,
     to: '/swarm',
-    match: (p) => p === '/swarm' || p.startsWith('/swarm2'),
-  },
-
-  {
-    id: 'memory',
-    label: 'Memory',
-    icon: BrainIcon,
-    to: '/memory',
-    match: (p) => p.startsWith('/memory'),
-  },
-  {
-    id: 'skills',
-    label: 'Skills',
-    icon: PuzzleIcon,
-    to: '/skills',
-    match: (p) => p.startsWith('/skills'),
-  },
-  {
-    id: 'mcp',
-    label: 'MCP',
-    icon: McpServerIcon,
-    to: '/mcp',
-    match: (p) => p.startsWith('/mcp'),
-  },
-  {
-    id: 'profiles',
-    label: 'Profiles',
-    icon: UserGroupIcon,
-    to: '/profiles',
-    match: (p) => p.startsWith('/profiles'),
-  },
-  {
-    id: 'settings',
-    label: 'Settings',
-    icon: Settings01Icon,
-    to: '/settings',
-    match: (p) => p.startsWith('/settings'),
+    match: (p) =>
+      p === '/swarm' ||
+      p.startsWith('/swarm2') ||
+      p.startsWith('/conductor') ||
+      p.startsWith('/operations') ||
+      p.startsWith('/dashboard') ||
+      p.startsWith('/jobs') ||
+      p.startsWith('/tasks'),
   },
 ]
-
 export function MobileTabBar() {
   const navigate = useNavigate()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
@@ -270,7 +219,7 @@ export function MobileTabBar() {
             : 'translate-y-0 opacity-100',
           isDragging ? 'cursor-grabbing' : '',
         )}
-        aria-label="Mobile navigation"
+        aria-label="移动端导航"
         onTouchStart={handlePillTouchStart}
         onTouchMove={handlePillTouchMove}
         onTouchEnd={handlePillTouchEnd}

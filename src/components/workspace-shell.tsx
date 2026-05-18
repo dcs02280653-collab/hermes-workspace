@@ -21,7 +21,8 @@ import {
   useState,
 } from 'react'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
-import { fetchClaudeAuthStatus, type AuthStatus } from '@/lib/claude-auth'
+import type { AuthStatus } from '@/lib/claude-auth'
+import { fetchClaudeAuthStatus } from '@/lib/claude-auth'
 import { cn } from '@/lib/utils'
 import { ConnectionStartupScreen } from '@/components/connection-startup-screen'
 import { ChatSidebar } from '@/screens/chat/components/chat-sidebar'
@@ -42,6 +43,7 @@ import { useMobileKeyboard } from '@/hooks/use-mobile-keyboard'
 import { SystemMetricsFooter } from '@/components/system-metrics-footer'
 import { CommandPalette } from '@/components/command-palette'
 import { useSettings } from '@/hooks/use-settings'
+import { toast } from '@/components/ui/toast'
 // ActivityTicker moved to dashboard-only (too noisy for global header)
 
 const TerminalWorkspace = lazy(() =>
@@ -50,8 +52,20 @@ const TerminalWorkspace = lazy(() =>
   })),
 )
 
+const STARTUP_OVERLAY_GRACE_MS = 6_000
+
 export const DESKTOP_SIDEBAR_BACKDROP_CLASS =
   'fixed left-0 bottom-0 top-[var(--titlebar-h,0px)] w-[300px] z-10 bg-black/10 backdrop-blur-[1px]'
+
+export function isDailyStartupBypassRoute(pathname: string): boolean {
+  return (
+    pathname === '/' ||
+    pathname === '/dashboard' ||
+    pathname.startsWith('/dispatcher') ||
+    pathname.startsWith('/chat') ||
+    pathname === '/new'
+  )
+}
 
 type WorkspaceShellProps = {
   children?: React.ReactNode
@@ -94,16 +108,18 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
   // Map pathname to tab index (mirrors TABS order in mobile-tab-bar)
   const getTabIndex = useCallback((path: string): number => {
     if (path === '/dashboard') return 0
-    if (path.startsWith('/chat') || path === '/new' || path === '/') return 1
-    if (path.startsWith('/files')) return 2
-    if (path.startsWith('/terminal')) return 3
-    if (path.startsWith('/jobs')) return 4
-    if (path === '/swarm' || path.startsWith('/swarm2')) return 5
-    if (path.startsWith('/memory')) return 6
-    if (path.startsWith('/skills')) return 7
-    if (path.startsWith('/mcp')) return 8
-    if (path.startsWith('/profiles')) return 9
-    if (path.startsWith('/settings')) return 10
+    if (path.startsWith('/dispatcher')) return 1
+    if (path.startsWith('/chat') || path === '/new' || path === '/') return 2
+    if (path.startsWith('/playground')) return 3
+    if (path.startsWith('/files')) return 4
+    if (path.startsWith('/terminal')) return 5
+    if (path.startsWith('/jobs')) return 6
+    if (path === '/swarm' || path.startsWith('/swarm2')) return 7
+    if (path.startsWith('/memory')) return 8
+    if (path.startsWith('/skills')) return 9
+    if (path.startsWith('/mcp')) return 10
+    if (path.startsWith('/profiles')) return 11
+    if (path.startsWith('/settings')) return 12
     return -1
   }, [])
 
@@ -112,6 +128,7 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
   // The ConnectionStartupScreen overlay verifies the real status on mount.
   const [authStatus, setAuthStatus] = useState<AuthStatus | null>(null)
   const [connectionVerified, setConnectionVerified] = useState(false)
+  const [startupOverlayReady, setStartupOverlayReady] = useState(false)
 
   const authState = {
     checked: !isClient || connectionVerified,
@@ -124,6 +141,19 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
     setConnectionVerified(true)
   }, [])
 
+  // Delay the heavyweight startup overlay. Daily work should show the shell
+  // first; only escalate to the full-screen setup guide if both quick checks and
+  // the background auto-start path still have not confirmed a usable backend.
+  useEffect(() => {
+    if (typeof window === 'undefined' || connectionVerified) return undefined
+    setStartupOverlayReady(false)
+    const timer = window.setTimeout(
+      () => setStartupOverlayReady(true),
+      STARTUP_OVERLAY_GRACE_MS,
+    )
+    return () => window.clearTimeout(timer)
+  }, [connectionVerified, pathname])
+
   // Fallback startup verification in the shell itself.
   // This prevents a bad loading loop if the splash component gets stuck even
   // though /api/auth-check or /api/connection-status are already healthy.
@@ -131,29 +161,35 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
     if (typeof window === 'undefined' || connectionVerified) return
     let cancelled = false
 
+    const verifyConnectionStatus = async (): Promise<boolean> => {
+      try {
+        const res = await fetch('/api/connection-status', { cache: 'no-store' })
+        if (!res.ok || cancelled) return false
+        const data = (await res.json()) as {
+          ok?: boolean
+          chatReady?: boolean
+          modelConfigured?: boolean
+        }
+        if (data.ok || (data.chatReady && data.modelConfigured)) {
+          setAuthStatus({ authenticated: true, authRequired: false })
+          setConnectionVerified(true)
+          return true
+        }
+      } catch {
+        // Fall through to auth-check.
+      }
+      return false
+    }
+
     const verify = async () => {
+      if (await verifyConnectionStatus()) return
+
       try {
         const status = await fetchClaudeAuthStatus(3000)
         if (cancelled) return
         setAuthStatus(status)
         setConnectionVerified(true)
         return
-      } catch {
-        // Fall through to connection-status as a looser readiness signal.
-      }
-
-      try {
-        const res = await fetch('/api/connection-status', { cache: 'no-store' })
-        if (!res.ok || cancelled) return
-        const data = (await res.json()) as {
-          ok?: boolean
-          chatReady?: boolean
-          modelConfigured?: boolean
-        }
-        if (data?.ok || (data?.chatReady && data?.modelConfigured)) {
-          setAuthStatus({ authenticated: true, authRequired: false })
-          setConnectionVerified(true)
-        }
       } catch {
         // Keep the startup screen if both checks fail.
       }
@@ -167,6 +203,7 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
 
   // Derive active session from URL
   const mobilePageTitle = (() => {
+    if (pathname.startsWith('/dispatcher')) return '调度台'
     if (pathname.startsWith('/terminal')) return 'Terminal'
     if (pathname.startsWith('/files')) return 'Files'
     if (pathname.startsWith('/jobs')) return 'Jobs'
@@ -184,17 +221,31 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
   })()
 
   const chatMatch = pathname.match(/^\/chat\/(.+)$/)
+  const looseSearch = search as typeof search & {
+    embed?: string
+    mode?: string
+  }
   const activeFriendlyId = chatMatch ? chatMatch[1] : 'main'
   const isOnChatRoute = Boolean(chatMatch) || pathname === '/new'
   const isOnTerminalRoute = pathname.startsWith('/terminal')
-  const isOnPlaygroundRoute = pathname === '/playground' || pathname.startsWith('/playground/')
-  const isOnHermesWorldLandingRoute = pathname === '/hermes-world' || pathname.startsWith('/hermes-world/') || pathname === '/world' || pathname.startsWith('/world/')
+  const isOnPlaygroundRoute =
+    pathname === '/playground' || pathname.startsWith('/playground/')
+  const isOnHermesWorldLandingRoute =
+    pathname === '/hermes-world' ||
+    pathname.startsWith('/hermes-world/') ||
+    pathname === '/world' ||
+    pathname.startsWith('/world/')
+  const isDailyEntryRoute = isDailyStartupBypassRoute(pathname)
   const isEmbeddedSurface =
-    search?.embed === '1' || search?.embed === 'true' || search?.mode === 'embed'
+    looseSearch.embed === '1' ||
+    looseSearch.embed === 'true' ||
+    looseSearch.mode === 'embed'
   const isChromeFreeSurface = isEmbeddedSurface || isOnHermesWorldLandingRoute
   const hideChatSidebar = isOnChatRoute && chatFocusMode
   const showDesktopSidebarBackdrop =
     !isChromeFreeSurface && !isMobile && !isOnChatRoute && !sidebarCollapsed
+  const shouldShowStartupOverlay =
+    !authState.checked && startupOverlayReady && !isDailyEntryRoute
 
   const isNewChat = activeFriendlyId === 'new'
 
@@ -212,11 +263,17 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
 
   const startNewChat = useCallback(() => {
     setCreatingSession(true)
-    navigate({ to: '/chat/$sessionKey', params: { sessionKey: 'new' } }).then(
-      () => {
-        setCreatingSession(false)
-      },
-    )
+    toast('正在打开新对话…', { type: 'info', duration: 2500 })
+    window.setTimeout(() => {
+      navigate({ to: '/chat/$sessionKey', params: { sessionKey: 'new' } }).then(
+        () => {
+          setCreatingSession(false)
+        },
+        () => {
+          setCreatingSession(false)
+        },
+      )
+    }, 150)
   }, [navigate])
 
   const handleSelectSession = useCallback(() => {
@@ -309,7 +366,7 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
   return (
     <>
       <div
-        className="relative overflow-hidden theme-bg theme-text"
+        className="workspace-shell relative overflow-hidden theme-bg theme-text"
         style={shellStyle}
       >
         <ClaudeReconnectBanner enabled={authState.checked} />
@@ -342,12 +399,12 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
         <div
           className={cn(
             'grid h-full grid-cols-1 grid-rows-[minmax(0,1fr)] overflow-hidden',
-            hideChatSidebar || isChromeFreeSurface ? 'md:grid-cols-1' : 'md:grid-cols-[auto_1fr]',
+            hideChatSidebar ? 'md:grid-cols-1' : 'md:grid-cols-[auto_1fr]',
           )}
         >
           {/* Activity ticker bar */}
           {/* Persistent sidebar */}
-          {!isChromeFreeSurface && !isMobile && !hideChatSidebar && (
+          {!isMobile && !hideChatSidebar && (
             <div className="relative z-30">
               <ChatSidebar
                 sessions={sessions}
@@ -376,10 +433,7 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
               isOnChatRoute ? 'overflow-hidden' : 'overflow-y-auto',
               isMobile && !isOnChatRoute
                 ? 'pb-[calc(var(--tabbar-h,0px)+0.5rem)]'
-                : !isMobile &&
-                    !isChromeFreeSurface &&
-                    !isOnChatRoute &&
-                    settings.showSystemMetricsFooter
+                    : !isMobile && !isOnChatRoute && settings.showSystemMetricsFooter
                   ? 'pb-7'
                   : '',
             ].join(' ')}
@@ -416,7 +470,7 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
             <div
               className={[
                 'page-transition flex flex-col',
-                isChromeFreeSurface ? 'min-h-full' : 'h-full',
+                'h-full',
                 slideClass,
                 isOnTerminalRoute ? 'hidden' : '',
               ]
@@ -424,7 +478,6 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
                 .join(' ')}
             >
               {isMobile &&
-                !isChromeFreeSurface &&
                 !isOnChatRoute &&
                 !isOnTerminalRoute &&
                 mobilePageTitle && <MobilePageHeader title={mobilePageTitle} />}
@@ -433,11 +486,15 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
           </main>
 
           {/* Chat panel — visible on non-chat routes (but not in HermesWorld, which has its own in-game chat) */}
-          {!isOnChatRoute && !isOnPlaygroundRoute && !isChromeFreeSurface && !isMobile && <ChatPanel />}
+          {!isOnChatRoute &&
+            !isOnPlaygroundRoute &&
+            !isMobile && <ChatPanel />}
         </div>
 
         {/* Floating chat toggle — visible on non-chat routes (but not in HermesWorld) */}
-        {!isChromeFreeSurface && !isOnChatRoute && !isOnPlaygroundRoute && !isMobile && <ChatPanelToggle />}
+        {!isOnChatRoute && !isOnPlaygroundRoute && !isMobile && (
+          <ChatPanelToggle />
+        )}
 
         {showDesktopSidebarBackdrop ? (
           <button
@@ -448,16 +505,16 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
           />
         ) : null}
 
-        {!authState.checked ? (
+        {shouldShowStartupOverlay ? (
           <ConnectionStartupScreen onConnected={handleStartupConnected} />
         ) : null}
       </div>
 
-      {!isChromeFreeSurface ? <MobileHamburgerMenu /> : null}
-      {!isChromeFreeSurface && !isMobile && !isOnChatRoute && settings.showSystemMetricsFooter ? (
+      <MobileHamburgerMenu />
+      {!isMobile && !isOnChatRoute && settings.showSystemMetricsFooter ? (
         <SystemMetricsFooter leftOffsetPx={sidebarCollapsed ? 48 : 300} />
       ) : null}
-      {!isChromeFreeSurface ? <CommandPalette pathname={pathname} sessions={sessions} /> : null}
+      <CommandPalette pathname={pathname} sessions={sessions} />
     </>
   )
 }

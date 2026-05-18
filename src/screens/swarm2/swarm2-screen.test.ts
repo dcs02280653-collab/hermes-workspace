@@ -5,9 +5,10 @@ import {
   SWARM2_OPERATIONS_REUSE,
   SWARM2_REAL_API_ENDPOINTS,
   SWARM2_SURFACE_CONTRACT,
+  __runtimeTabInternals,
 } from './swarm2-screen'
 
-describe('Swarm2 surface contract', () => {
+describe('Swarm surface contract', () => {
   it('keeps Aurora as the primary hub above wired operational worker cards', () => {
     expect(SWARM2_INFORMATION_HIERARCHY[0]).toContain('Status header')
     expect(SWARM2_INFORMATION_HIERARCHY[1]).toContain('Orchestrator hub card')
@@ -23,9 +24,9 @@ describe('Swarm2 surface contract', () => {
     expect(SWARM2_INFORMATION_HIERARCHY).toContainEqual(expect.stringContaining('Runtime view'))
   })
 
-  it('documents the operational surfaces without replacing /swarm', () => {
-    expect(SWARM2_SURFACE_CONTRACT.route).toBe('/swarm2')
-    expect(SWARM2_SURFACE_CONTRACT.keepsLegacySwarmRoute).toBe(true)
+  it('documents the operational surface on canonical /swarm', () => {
+    expect(SWARM2_SURFACE_CONTRACT.route).toBe('/swarm')
+    expect(SWARM2_SURFACE_CONTRACT.keepsLegacySwarmRoute).toBe(false)
     expect(SWARM2_SURFACE_CONTRACT.primarySurface).toBe(
       'orchestrator-card-topology',
     )
@@ -62,7 +63,7 @@ describe('Swarm2 surface contract', () => {
     ])
   })
 
-  it('documents Operations card primitives reused for Swarm2 worker nodes', () => {
+  it('documents Operations card primitives reused for Swarm worker nodes', () => {
     expect(SWARM2_OPERATIONS_REUSE).toEqual([
       'centered-card-header-with-status-dot',
       'agent-progress-avatar-stack',
@@ -81,9 +82,8 @@ describe('Swarm2 surface contract', () => {
   })
 })
 
-import { __runtimeTabInternals } from './swarm2-screen'
 
-describe('Swarm2 runtime tab command resolution', () => {
+describe('Swarm runtime tab command resolution', () => {
   const { commandForRuntime } = __runtimeTabInternals
 
   it('prefers tmux attach when an attachable session exists', () => {
@@ -209,4 +209,3 @@ describe('Swarm2 runtime tab command resolution', () => {
     expect(result.command[0]).toBe('zsh')
   })
 })
-

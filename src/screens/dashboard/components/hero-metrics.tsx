@@ -64,7 +64,13 @@ function Spark({
       aria-hidden
     >
       <defs>
-        <linearGradient id={`spark-grad-${tone.replace('#', '')}`} x1="0" x2="0" y1="0" y2="1">
+        <linearGradient
+          id={`spark-grad-${tone.replace('#', '')}`}
+          x1="0"
+          x2="0"
+          y1="0"
+          y2="1"
+        >
           <stop offset="0%" stopColor={tone} stopOpacity={0.35} />
           <stop offset="100%" stopColor={tone} stopOpacity={0} />
         </linearGradient>
@@ -95,7 +101,15 @@ type HeroTileProps = {
   icon: string
 }
 
-function HeroTile({ label, value, sub, delta, spark, tone, icon }: HeroTileProps) {
+function HeroTile({
+  label,
+  value,
+  sub,
+  delta,
+  spark,
+  tone,
+  icon,
+}: HeroTileProps) {
   const deltaText = (() => {
     if (delta === null || delta === undefined) return null
     const sign = delta > 0 ? '+' : ''
@@ -218,9 +232,7 @@ export function HeroMetrics({
   const dailySessions = useAnalytics
     ? analytics!.daily.map((d) => d.sessions)
     : []
-  const dailyCalls = useAnalytics
-    ? analytics!.daily.map((d) => d.apiCalls)
-    : []
+  const dailyCalls = useAnalytics ? analytics!.daily.map((d) => d.apiCalls) : []
 
   // Period-over-period deltas: split daily into the latter half vs the prior half.
   const splitSum = (arr: Array<number>): [number, number] => {
@@ -234,22 +246,18 @@ export function HeroMetrics({
   const [sessCurr, sessPrev] = splitSum(dailySessions)
   const [tokCurr, tokPrev] = splitSum(dailyTokens)
 
-  const tokensTotal = useAnalytics
-    ? analytics!.totalTokens
-    : fallback.tokens
+  const tokensTotal = useAnalytics ? analytics!.totalTokens : fallback.tokens
   const sessionsTotal = useAnalytics
     ? analytics!.totalSessions
     : fallback.sessions
-  const apiCalls = useAnalytics
-    ? analytics!.totalApiCalls
-    : fallback.toolCalls
+  const apiCalls = useAnalytics ? analytics!.totalApiCalls : fallback.toolCalls
 
-  const window = useAnalytics ? `${analytics!.windowDays}d` : 'all time'
+  const window = useAnalytics ? `${analytics!.windowDays}日` : '全部时间'
 
   const tiles: Array<HeroTileProps> = useMemo(
     () => [
       {
-        label: 'Sessions',
+        label: '会话',
         value: formatCount(sessionsTotal),
         sub: window,
         delta: useAnalytics ? deltaPct(sessCurr, sessPrev) : null,
@@ -258,26 +266,25 @@ export function HeroMetrics({
         icon: '💬',
       },
       {
-        label: 'Tokens',
+        label: 'Token 用量',
         value: formatTokens(tokensTotal),
         sub: useAnalytics
-          ? `${formatTokens(analytics!.cacheReadTokens)} cached`
-          : 'Hermes ledger',
+          ? `缓存 ${formatTokens(analytics!.cacheReadTokens)}`
+          : 'Hermes 账本',
         delta: useAnalytics ? deltaPct(tokCurr, tokPrev) : null,
         spark: useAnalytics ? dailyTokens : undefined,
         tone: 'var(--theme-accent-secondary)',
         icon: '⚡',
       },
       {
-        label: 'API Calls',
+        label: 'API 调用',
         value: formatCount(apiCalls),
-        sub: useAnalytics ? `${window} window` : 'tool calls',
+        sub: useAnalytics ? `${window} 窗口` : '工具调用',
         delta: null,
         spark: useAnalytics ? dailyCalls : undefined,
         tone: 'var(--theme-success)',
         icon: '🔧',
       },
-
     ],
     [
       analytics,

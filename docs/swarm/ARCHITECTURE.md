@@ -42,6 +42,22 @@ Swarm Mode is built around a durable loop: intent enters through Aurora, dispatc
 
 The key rule: workers do not free-style message Eric. They checkpoint. The orchestrator routes. Aurora handles judgment. Eric approves the few things that matter.
 
+The architecture is intentionally neither pure Single Agent nor multi-agent theater. Hermes uses a **single control plane with scoped agents/subagents**: the orchestrator and Kanban/evidence store own canonical state, while workers exist only when a durable role boundary, permission boundary, verification boundary, long-running state, or measurable parallelization benefit justifies the extra context boundary.
+
+## Agent boundary decision rubric
+
+Use this rubric before creating, retaining, or expanding a Hermes Agent:
+
+| Question | If yes | If no |
+| --- | --- | --- |
+| Does the lane own canonical routing, greenlight, or next-action authority? | It belongs in `orchestrator` / control plane. | Do not grant authority. |
+| Does it need separate auth, channel, sandbox, model, or tool policy? | A scoped persistent worker can be justified. | Prefer a stateless subcall or ordinary tool call. |
+| Does independent review need protection from author intent? | Use `reviewer`/`qa` as an isolated verification gate. | Keep synthesis in the orchestrator. |
+| Does it run across long time horizons or durable background state? | Use a long-running watch/ops lane with checkpoints. | Keep it bounded and ephemeral. |
+| Is the benefit only role-play, extra planning, or prettier diagrams? | Reject or downgrade to a prompt/template. | Continue only with evidence. |
+
+Every persistent worker should declare: authority type, context ownership, independence reason, handoff policy, and whether it can receive direct user intent. Missing answers mean the worker is not ready to be trusted as a lane.
+
 ## Canonical flow
 
 1. Eric states an outcome.

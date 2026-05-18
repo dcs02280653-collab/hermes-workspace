@@ -66,9 +66,7 @@ export function ModelInfoCard({
   // summary so the card never looks half-empty.
   const opsLine = useMemo(() => {
     if (modelInfo && analytics && analytics.totalApiCalls > 0) {
-      const match = analytics.topModels.find(
-        (m) => m.id === modelInfo.model,
-      )
+      const match = analytics.topModels.find((m) => m.id === modelInfo.model)
       if (match) {
         const pct = Math.round((match.calls / analytics.totalApiCalls) * 100)
         return `${pct}% of calls · ${match.sessions.toLocaleString()} sessions · ${analytics.windowDays}d`
@@ -78,9 +76,7 @@ export function ModelInfoCard({
     if (supportsTools) flags.push('tools')
     if (supportsReasoning) flags.push('reasoning')
     if (supportsVision) flags.push('vision')
-    return flags.length > 0
-      ? `default routing · ${flags.join(' + ')}`
-      : 'default routing target'
+    return flags.length > 0 ? `默认路由 · ${flags.join(' + ')}` : '默认路由目标'
   }, [analytics, modelInfo, supportsReasoning, supportsTools, supportsVision])
 
   return (
@@ -106,7 +102,7 @@ export function ModelInfoCard({
             className="text-[10px] font-semibold uppercase tracking-[0.18em]"
             style={{ color: palette.muted }}
           >
-            Active Model
+            当前模型
           </h3>
           <span
             className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold"
@@ -123,7 +119,7 @@ export function ModelInfoCard({
                 background: connected ? palette.success : palette.danger,
               }}
             />
-            {connected ? 'Online' : 'Offline'}
+            {connected ? '在线' : '离线'}
           </span>
         </div>
         <div className="flex flex-1 flex-col gap-2 px-4 pb-3 pt-2">
@@ -168,18 +164,10 @@ export function ModelInfoCard({
               <CapabilityChip label="tools" value="✓" tone={palette.success} />
             ) : null}
             {supportsVision ? (
-              <CapabilityChip
-                label="vision"
-                value="✓"
-                tone={palette.success}
-              />
+              <CapabilityChip label="vision" value="✓" tone={palette.success} />
             ) : null}
             {supportsReasoning ? (
-              <CapabilityChip
-                label="reason"
-                value="✓"
-                tone={palette.success}
-              />
+              <CapabilityChip label="reason" value="✓" tone={palette.success} />
             ) : null}
           </div>
 

@@ -37,7 +37,7 @@ import { SessionDeleteDialog } from './sidebar/session-delete-dialog'
 import { SidebarSessions } from './sidebar/sidebar-sessions'
 import type { ChatOpenSettingsDetail } from '../chat-events'
 import type { SessionMeta } from '../types'
-import { t } from '@/lib/i18n'
+import { getLocale, t } from '@/lib/i18n'
 import { SettingsDialog } from '@/components/settings-dialog'
 import {
   TooltipContent,
@@ -87,6 +87,8 @@ function ThemeToggleMini() {
     'claude-classic-light': 'claude-classic',
     'claude-slate': 'claude-slate-light',
     'claude-slate-light': 'claude-slate',
+    'workspace-pro': 'workspace-pro-light',
+    'workspace-pro-light': 'workspace-pro',
   }
 
   return (
@@ -225,7 +227,8 @@ function NavItem({
               style={
                 item.badge === 'NEW'
                   ? {
-                      background: 'linear-gradient(180deg, #fde68a 0%, #fbbf24 50%, #d4a017 100%)',
+                      background:
+                        'linear-gradient(180deg, #fde68a 0%, #fbbf24 50%, #d4a017 100%)',
                       color: '#0b1320',
                       boxShadow: '0 0 8px rgba(250,204,21,0.4)',
                       letterSpacing: '0.08em',
@@ -254,7 +257,7 @@ function NavItem({
               render={
                 <Link
                   to={item.to}
-                  search={item.search}
+                  search={item.search as never}
                   hash={item.hash}
                   onClick={handleSelect}
                   className={cls}
@@ -272,7 +275,7 @@ function NavItem({
     return (
       <Link
         to={item.to}
-        search={item.search}
+        search={item.search as never}
         hash={item.hash}
         onClick={handleSelect}
         className={cls}
@@ -382,6 +385,19 @@ function SectionLabel({
     </span>
   )
 
+  const locale = getLocale()
+  const toggleLabel = expanded
+    ? locale === 'zh'
+      ? `折叠${label}`
+      : locale === 'zh-TW'
+        ? `摺疊${label}`
+        : `Collapse ${label}`
+    : locale === 'zh'
+      ? `展开${label}`
+      : locale === 'zh-TW'
+        ? `展開${label}`
+        : `Expand ${label}`
+
   if (collapsible) {
     return (
       <motion.div
@@ -403,7 +419,7 @@ function SectionLabel({
           type="button"
           onClick={onToggle}
           className="ml-auto p-0.5 rounded hover:bg-primary-200 dark:hover:bg-primary-800 transition-colors"
-          aria-label={expanded ? `Collapse ${label}` : `Expand ${label}`}
+          aria-label={toggleLabel}
         >
           <HugeiconsIcon
             icon={ArrowDown01Icon}
@@ -519,6 +535,8 @@ function usePersistedBool(key: string, defaultValue: boolean) {
 function ChatSidebarComponent({
   sessions,
   activeFriendlyId,
+  creatingSession,
+  onCreateSession,
   isCollapsed,
   onToggleCollapse,
   onSelectSession,
@@ -547,7 +565,9 @@ function ChatSidebarComponent({
   useEffect(() => {
     function handleOpenSettingsEvent(event: Event) {
       const detail = (event as CustomEvent<ChatOpenSettingsDetail>).detail
-      handleOpenSettings(detail.section === 'appearance' ? 'appearance' : 'claude')
+      handleOpenSettings(
+        detail.section === 'appearance' ? 'appearance' : 'claude',
+      )
     }
 
     window.addEventListener(CHAT_OPEN_SETTINGS_EVENT, handleOpenSettingsEvent)
@@ -587,7 +607,18 @@ function ChatSidebarComponent({
   const isConductorActive = pathname === '/conductor'
   const isOperationsActive = pathname === '/operations'
   const isSwarmActive = pathname === '/swarm' || pathname === '/swarm2'
-  const mainRoutes = ['/chat', '/new', '/files', '/terminal']
+  const isAdvancedRoute =
+    isJobsActive ||
+    isTasksActive ||
+    isConductorActive ||
+    isOperationsActive ||
+    isSwarmActive ||
+    isMemoryActive ||
+    isSkillsActive ||
+    isMcpActive ||
+    pathname === '/profiles' ||
+    isPlaygroundActive
+  const mainRoutes = ['/dispatcher', '/chat', '/new', '/files', '/terminal']
   const knowledgeRoutes = ['/memory', '/skills']
   const systemRoutes = ['/settings', '/logs']
 
@@ -597,9 +628,8 @@ function ChatSidebarComponent({
     if (systemRoutes.includes(pathname)) setLastRoute('system', pathname)
   }, [pathname])
 
-  const mainNav = getLastRoute('main') || '/chat'
+  const mainNav = getLastRoute('main') || '/dispatcher'
   const knowledgeNav = getLastRoute('knowledge') || '/memory'
-  const _systemNav = getLastRoute('system') || '/settings'
 
   const transition = {
     duration: 0.15,
@@ -615,9 +645,9 @@ function ChatSidebarComponent({
     'claude-sidebar-knowledge-expanded',
     true,
   )
-  const [_systemExpanded, _toggleSystem] = usePersistedBool(
-    'claude-sidebar-system-expanded',
-    false,
+  const [advancedExpanded, toggleAdvanced] = usePersistedBool(
+    'claude-sidebar-advanced-expanded',
+    isAdvancedRoute,
   )
 
   const [renameDialogOpen, setRenameDialogOpen] = useState(false)
@@ -773,14 +803,46 @@ function ChatSidebarComponent({
   const searchItem: NavItemDef = {
     kind: 'button',
     icon: Search01Icon,
-    label: 'Search',
+    label: t('nav.search'),
     active: isSearchModalOpen,
     onClick: openSearchModal,
   }
 
   const isDashboardActive = pathname === '/dashboard'
+  const isDispatcherActive = pathname === '/dispatcher'
 
   const mainItems: Array<NavItemDef> = [
+    {
+      kind: 'link',
+      to: '/dispatcher',
+      icon: Rocket01Icon,
+      label: t('nav.dispatcher'),
+      active: isDispatcherActive,
+    },
+    {
+      kind: 'link',
+      to: '/chat',
+      icon: MessageMultiple01Icon,
+      label: t('nav.chat'),
+      active: isChatActive,
+    },
+    {
+      kind: 'link',
+      to: '/terminal',
+      icon: ComputerTerminal01Icon,
+      label: t('nav.terminal'),
+      active: isTerminalActive,
+    },
+    {
+      kind: 'link',
+      to: '/files',
+      icon: File01Icon,
+      label: t('nav.files'),
+      active: isFilesActive,
+    },
+  ]
+
+  const advancedItems: Array<NavItemDef> = [
     {
       kind: 'link',
       to: '/dashboard',
@@ -790,25 +852,24 @@ function ChatSidebarComponent({
     },
     {
       kind: 'link',
-      to: '/chat',
-      icon: MessageMultiple01Icon,
-      label: t('nav.chat'),
-      active: isChatActive,
-    },
-
-    {
-      kind: 'link',
-      to: '/files',
-      icon: File01Icon,
-      label: t('nav.files'),
-      active: isFilesActive,
+      to: '/conductor',
+      icon: Rocket01Icon,
+      label: t('nav.conductor'),
+      active: isConductorActive,
     },
     {
       kind: 'link',
-      to: '/terminal',
-      icon: ComputerTerminal01Icon,
-      label: t('nav.terminal'),
-      active: isTerminalActive,
+      to: '/swarm',
+      icon: UserGroupIcon,
+      label: t('nav.swarm'),
+      active: isSwarmActive,
+    },
+    {
+      kind: 'link',
+      to: '/operations',
+      icon: UserMultipleIcon,
+      label: t('nav.operations'),
+      active: isOperationsActive,
     },
     {
       kind: 'link',
@@ -821,31 +882,16 @@ function ChatSidebarComponent({
       kind: 'link',
       to: '/tasks',
       icon: CheckListIcon,
-      label: 'Tasks',
+      label: t('nav.tasks'),
       active: isTasksActive,
     },
     {
       kind: 'link',
-      to: '/conductor',
-      icon: Rocket01Icon,
-      label: 'Conductor',
-      active: isConductorActive,
+      to: '/playground',
+      icon: Castle02Icon,
+      label: 'HermesWorld',
+      active: isPlaygroundActive,
     },
-    {
-      kind: 'link',
-      to: '/operations',
-      icon: UserMultipleIcon,
-      label: 'Operations',
-      active: isOperationsActive,
-    },
-    {
-      kind: 'link',
-      to: '/swarm',
-      icon: UserGroupIcon,
-      label: 'Swarm',
-      active: isSwarmActive,
-    },
-
   ]
 
   const knowledgeItems: Array<NavItemDef> = [
@@ -868,7 +914,7 @@ function ChatSidebarComponent({
       kind: 'link',
       to: '/mcp',
       icon: McpServerIcon,
-      label: 'MCP',
+      label: t('nav.mcp'),
       active: isMcpActive,
     },
     {
@@ -879,8 +925,6 @@ function ChatSidebarComponent({
       active: pathname === '/profiles',
     },
   ]
-
-  const systemItems: Array<NavItemDef> = []
 
   return (
     <motion.aside
@@ -930,7 +974,7 @@ function ChatSidebarComponent({
               transition={transition}
             >
               <Link
-                to="/chat"
+                to="/dispatcher"
                 className={cn(
                   buttonVariants({ variant: 'ghost', size: 'sm' }),
                   'w-full pl-1.5 justify-start gap-2',
@@ -960,7 +1004,9 @@ function ChatSidebarComponent({
                   size="icon-sm"
                   variant="ghost"
                   aria-label={
-                    isVisuallyCollapsed ? 'Open Sidebar' : 'Close Sidebar'
+                    isVisuallyCollapsed
+                      ? t('nav.openSidebar')
+                      : t('nav.closeSidebar')
                   }
                   className="absolute right-2 top-1/2 shrink-0 -translate-y-1/2 opacity-80 hover:opacity-100"
                   data-tour="sidebar-collapse-toggle"
@@ -982,7 +1028,9 @@ function ChatSidebarComponent({
               }
             />
             <TooltipContent side="right">
-              {isVisuallyCollapsed ? 'Open Sidebar' : 'Close Sidebar'}
+              {isVisuallyCollapsed
+                ? t('nav.openSidebar')
+                : t('nav.closeSidebar')}
             </TooltipContent>
           </TooltipRoot>
         </TooltipProvider>
@@ -1007,68 +1055,34 @@ function ChatSidebarComponent({
       {/* ── New Session button ──────────────────────────────────────── */}
       {!isVisuallyCollapsed && (
         <div className="px-2 pb-1">
-          <Link
-            to="/chat/$sessionKey"
-            params={{ sessionKey: 'new' }}
+          <button
+            type="button"
             onClick={() => {
+              if (creatingSession) return
               onSelectSession?.()
+              onCreateSession()
             }}
             className={cn(
               buttonVariants({ variant: 'ghost', size: 'sm' }),
               'w-full justify-start gap-2.5 px-3 py-2 text-primary-900 hover:bg-primary-200 dark:hover:bg-primary-800',
+              creatingSession && 'cursor-wait opacity-80',
               isNewSessionActive &&
                 'bg-accent-500/10 text-accent-500 hover:bg-accent-50 dark:hover:bg-accent-900/300/15',
             )}
+            disabled={creatingSession}
             data-tour="new-session"
           >
             <HugeiconsIcon
               icon={PencilEdit02Icon}
               size={20}
               strokeWidth={1.5}
-              className="size-5 shrink-0"
+              className={cn(
+                'size-5 shrink-0',
+                creatingSession && 'animate-pulse',
+              )}
             />
-            <span>New Session</span>
-          </Link>
-        </div>
-      )}
-
-      {/* ── HermesWorld featured link (gold castle, NEW badge) ────── */}
-      {/* Hide when VITE_HERMESWORLD_ENABLED is explicitly '0' */}
-      {!isVisuallyCollapsed &&
-        (import.meta as any).env?.VITE_HERMESWORLD_ENABLED !== '0' && (
-        <div className="px-2 pb-2">
-          <Link
-            to="/playground"
-            onClick={() => onSelectSession?.()}
-            className={cn(
-              buttonVariants({ variant: 'ghost', size: 'sm' }),
-              'group w-full justify-start gap-2.5 px-3 py-2 text-primary-900 hover:bg-primary-200 dark:hover:bg-primary-800',
-              isPlaygroundActive &&
-                'bg-accent-500/10 text-accent-500 hover:bg-accent-50 dark:hover:bg-accent-900/300/15',
-            )}
-            data-tour="hermesworld"
-          >
-            <HugeiconsIcon
-              icon={Castle02Icon}
-              size={20}
-              strokeWidth={1.5}
-              className="size-5 shrink-0"
-              style={{ color: '#facc15' }}
-            />
-            <span>HermesWorld</span>
-            <span
-              className="ml-auto inline-flex min-w-6 items-center justify-center rounded-full px-2 py-0.5 text-[10px] font-bold leading-none"
-              style={{
-                background:
-                  'linear-gradient(180deg, #fde68a 0%, #fbbf24 50%, #d4a017 100%)',
-                color: '#0b1320',
-                boxShadow: '0 0 8px rgba(250,204,21,0.4)',
-                letterSpacing: '0.08em',
-              }}
-            >
-              NEW
-            </span>
-          </Link>
+            <span>{creatingSession ? '正在打开…' : t('nav.newSession')}</span>
+          </button>
         </div>
       )}
 
@@ -1077,7 +1091,7 @@ function ChatSidebarComponent({
         {/* Navigation sections */}
         <div className={cn('shrink-0 space-y-0.5 px-2', isMobile && 'order-2')}>
           <SectionLabel
-            label="Main"
+            label={t('nav.mainSection')}
             isCollapsed={isVisuallyCollapsed}
             transition={transition}
             collapsible
@@ -1094,7 +1108,23 @@ function ChatSidebarComponent({
           />
 
           <SectionLabel
-            label="Knowledge"
+            label="高级"
+            isCollapsed={isVisuallyCollapsed}
+            transition={transition}
+            collapsible
+            expanded={advancedExpanded}
+            onToggle={toggleAdvanced}
+          />
+          <CollapsibleSection
+            expanded={advancedExpanded || isCollapsed}
+            items={advancedItems}
+            isCollapsed={isVisuallyCollapsed}
+            transition={transition}
+            onSelectSession={onSelectSession}
+          />
+
+          <SectionLabel
+            label={t('nav.knowledgeSection')}
             isCollapsed={isVisuallyCollapsed}
             transition={transition}
             collapsible
@@ -1105,15 +1135,6 @@ function ChatSidebarComponent({
           <CollapsibleSection
             expanded={knowledgeExpanded || isCollapsed}
             items={knowledgeItems}
-            isCollapsed={isVisuallyCollapsed}
-            transition={transition}
-            onSelectSession={onSelectSession}
-          />
-
-          {/* System */}
-          <CollapsibleSection
-            expanded={true}
-            items={systemItems}
             isCollapsed={isVisuallyCollapsed}
             transition={transition}
             onSelectSession={onSelectSession}
@@ -1205,7 +1226,7 @@ function ChatSidebarComponent({
                     size={20}
                     strokeWidth={1.5}
                   />
-                  Settings
+                  {t('nav.settings')}
                 </span>
               </MenuItem>
             </MenuContent>
@@ -1218,7 +1239,7 @@ function ChatSidebarComponent({
                 type="button"
                 onClick={() => handleOpenSettings('claude')}
                 className="shrink-0 rounded-lg p-1.5 text-primary-400 hover:bg-primary-200 dark:hover:bg-neutral-800 hover:text-primary-600 dark:hover:text-neutral-300 transition-colors"
-                aria-label="Settings"
+                aria-label={t('nav.settings')}
               >
                 <HugeiconsIcon
                   icon={Settings01Icon}

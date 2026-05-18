@@ -52,6 +52,35 @@ describe('normalizeHermesConfigState', () => {
     })
   })
 
+  it('treats Hermes auth.json credential_pool OAuth entries as configured', () => {
+    const state = normalizeHermesConfigState({
+      paths,
+      config: { model: { provider: 'openai-codex', default: 'gpt-5.5' } },
+      env: {},
+      authProfiles: {},
+      authStore: {
+        active_provider: 'openai-codex',
+        credential_pool: {
+          'openai-codex': [
+            {
+              source: 'manual:device_code',
+              access_token: 'ey-test-token',
+              refresh_token: 'refresh-redacted',
+            },
+          ],
+        },
+      },
+      localProviders: [],
+      localModels: [],
+    })
+
+    const codex = state.providers.find((p) => p.id === 'openai-codex')
+    expect(codex?.configured).toBe(true)
+    expect(codex?.authenticated).toBe(true)
+    expect(codex?.available).toBe(true)
+    expect(codex?.authSource).toBe('auth-store')
+  })
+
   it('falls back to nested model when only a partial flat field is set', () => {
     const state = normalizeHermesConfigState({
       paths,

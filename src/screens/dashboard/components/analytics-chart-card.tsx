@@ -11,10 +11,7 @@ import {
   YAxis,
 } from 'recharts'
 import { HugeiconsIcon } from '@hugeicons/react'
-import {
-  ChartLineData01Icon,
-  CancelIcon,
-} from '@hugeicons/core-free-icons'
+import { ChartLineData01Icon, CancelIcon } from '@hugeicons/core-free-icons'
 import type { DashboardOverview } from '@/server/dashboard-aggregator'
 import { formatModelName } from '@/screens/dashboard/lib/formatters'
 
@@ -41,8 +38,8 @@ function formatCost(usd: number): string {
 function shortDay(day: string): string {
   const ts = Date.parse(day)
   if (!Number.isFinite(ts)) return day
-  return new Date(ts).toLocaleDateString('en-US', {
-    month: 'short',
+  return new Date(ts).toLocaleDateString('zh-CN', {
+    month: 'numeric',
     day: 'numeric',
   })
 }
@@ -128,24 +125,21 @@ export function AnalyticsChartCard({
                 className="text-[11px] font-semibold uppercase tracking-[0.18em]"
                 style={{ color: 'var(--theme-text)' }}
               >
-                Usage trend · {period}d
+                用量趋势 · {period}日
               </h3>
               <p
                 className="font-mono text-[10px] uppercase tracking-[0.1em]"
                 style={{ color: 'var(--theme-muted)' }}
               >
                 {formatTokens(analytics.totalTokens)} tokens ·{' '}
-                {analytics.totalApiCalls.toLocaleString()} calls ·{' '}
+                {analytics.totalApiCalls.toLocaleString()} 次调用 ·{' '}
                 {formatCost(analytics.estimatedCostUsd ?? 0)}
-                {loading ? ' · refreshing…' : ''}
+                {loading ? ' · 刷新中…' : ''}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-1">
-            <PeriodSwitch
-              value={period}
-              onChange={onPeriodChange}
-            />
+            <PeriodSwitch value={period} onChange={onPeriodChange} />
             {hasData ? (
               <button
                 type="button"
@@ -156,14 +150,15 @@ export function AnalyticsChartCard({
                   color: 'var(--theme-muted)',
                 }}
               >
-                Expand →
+                展开 →
               </button>
             ) : null}
           </div>
         </div>
 
         {insights.length > 0 ? (
-          <ul className="flex flex-col gap-1 rounded-md border p-2 text-[11px]"
+          <ul
+            className="flex flex-col gap-1 rounded-md border p-2 text-[11px]"
             style={{
               borderColor: 'var(--theme-border)',
               background:
@@ -293,17 +288,14 @@ export function AnalyticsChartCard({
               color: 'var(--theme-muted)',
             }}
           >
-            No analytics usage in the last {analytics.windowDays}d.
+            最近 {analytics.windowDays} 日暂无用量数据。
           </div>
         )}
 
         {hasData ? (
           <div className="flex items-center gap-4 text-[10px]">
-            <Legend tone="var(--theme-accent)" label="tokens (in+out)" />
-            <Legend
-              tone="var(--theme-accent-secondary)"
-              label="cache reads"
-            />
+            <Legend tone="var(--theme-accent)" label="tokens（输入+输出）" />
+            <Legend tone="var(--theme-accent-secondary)" label="缓存读取" />
           </div>
         ) : null}
       </div>
@@ -332,7 +324,7 @@ function PeriodSwitch({
       className="inline-flex items-center overflow-hidden rounded border"
       style={{ borderColor: 'var(--theme-border)' }}
       role="tablist"
-      aria-label="Analytics period"
+      aria-label="分析周期"
     >
       {PERIODS.map((p) => {
         const active = p === value
@@ -355,7 +347,7 @@ function PeriodSwitch({
                   : 'none',
             }}
           >
-            {p}d
+            {p}日
           </button>
         )
       })}
@@ -411,15 +403,15 @@ function AnalyticsModal({
               className="text-sm font-semibold uppercase tracking-[0.18em]"
               style={{ color: 'var(--theme-text)' }}
             >
-              Usage trend · last {period}d
+              用量趋势 · 最近 {period} 日
             </h2>
             <p
               className="font-mono text-[10px] uppercase tracking-[0.1em]"
               style={{ color: 'var(--theme-muted)' }}
             >
               {formatTokens(analytics.totalTokens)} tokens ·{' '}
-              {analytics.totalSessions.toLocaleString()} sessions ·{' '}
-              {analytics.totalApiCalls.toLocaleString()} calls ·{' '}
+              {analytics.totalSessions.toLocaleString()} 个会话 ·{' '}
+              {analytics.totalApiCalls.toLocaleString()} 次调用 ·{' '}
               {formatCost(analytics.estimatedCostUsd ?? 0)}
             </p>
           </div>
@@ -444,7 +436,7 @@ function AnalyticsModal({
               className="mb-2 text-[10px] font-semibold uppercase tracking-[0.15em]"
               style={{ color: 'var(--theme-muted)' }}
             >
-              Daily token mix
+              每日 Token 结构
             </h3>
             <div className="h-[260px] w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -508,9 +500,9 @@ function AnalyticsModal({
               </ResponsiveContainer>
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-4 text-[10px]">
-              <Legend tone="var(--theme-accent)" label="input" />
-              <Legend tone="var(--theme-success)" label="output" />
-              <Legend tone="var(--theme-warning)" label="reasoning" />
+              <Legend tone="var(--theme-accent)" label="输入" />
+              <Legend tone="var(--theme-success)" label="输出" />
+              <Legend tone="var(--theme-warning)" label="推理" />
             </div>
           </div>
 
@@ -519,7 +511,7 @@ function AnalyticsModal({
               className="mb-2 text-[10px] font-semibold uppercase tracking-[0.15em]"
               style={{ color: 'var(--theme-muted)' }}
             >
-              Models · ranked by tokens
+              模型排行 · 按 Token
             </h3>
             <div className="space-y-2">
               {analytics.topModels.map((m, i) => (
@@ -557,7 +549,7 @@ function AnalyticsModal({
                   </div>
                   <div className="mt-1 flex items-center gap-3 text-[10px]">
                     <span style={{ color: 'var(--theme-muted)' }}>
-                      sessions{' '}
+                      会话{' '}
                       <span style={{ color: 'var(--theme-text)' }}>
                         {m.sessions.toLocaleString()}
                       </span>

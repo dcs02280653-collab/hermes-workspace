@@ -10,13 +10,14 @@ import {
   ComputerTerminal01Icon,
   Settings01Icon,
 } from '@hugeicons/core-free-icons'
-import { AgentProgress } from '@/components/agent-view/agent-progress'
-import { PixelAvatar } from '@/components/agent-swarm/pixel-avatar'
 import { useQuery } from '@tanstack/react-query'
-import { Swarm2Artifacts, type Swarm2Artifact, type Swarm2Preview } from './swarm2-artifacts'
+import { Swarm2Artifacts } from './swarm2-artifacts'
 import { Swarm2LiveChat } from './swarm2-live-chat'
 import { Swarm2TaskQueue } from './swarm2-task-queue'
+import type { Swarm2Artifact, Swarm2Preview } from './swarm2-artifacts'
 import type { CrewMember } from '@/hooks/use-crew-status'
+import { PixelAvatar } from '@/components/agent-swarm/pixel-avatar'
+import { AgentProgress } from '@/components/agent-view/agent-progress'
 import { getOnlineStatus } from '@/hooks/use-crew-status'
 import { cn } from '@/lib/utils'
 
@@ -153,6 +154,28 @@ function formatAssignedModel(model?: string | null, provider?: string | null): s
   return 'Worker'
 }
 
+function titleFromKebab(value?: string | null): string {
+  if (!value) return 'Unset'
+  return value
+    .split('-')
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ')
+}
+
+function formatBoundaryReason(reason: string): string {
+  return titleFromKebab(reason).replace(/\bQa\b/g, 'QA')
+}
+
+function boundaryTone(authority?: string | null): string {
+  if (authority === 'control-plane') return 'border-sky-400/45 bg-sky-500/10 text-sky-100'
+  if (authority === 'verification-gate') return 'border-violet-400/45 bg-violet-500/10 text-violet-100'
+  if (authority === 'long-running-watch') return 'border-emerald-400/45 bg-emerald-500/10 text-emerald-100'
+  if (authority === 'channel-security-boundary') return 'border-amber-400/45 bg-amber-500/10 text-amber-100'
+  if (authority === 'stateless-subcall') return 'border-zinc-400/45 bg-zinc-500/10 text-zinc-100'
+  return 'border-[var(--theme-border)] bg-[var(--theme-bg)] text-[var(--theme-muted)]'
+}
+
 type WorkerCardSettings = {
   displayName?: string
   role?: string
@@ -255,6 +278,8 @@ export function OperationalWorkerCard({
   const modelLabel = settings.modelLabel || baseModelLabel
   const avatarGlyph = settings.avatarGlyph || ''
   const outputFreshness = relativeOutputTime(recentOutputAt)
+  const boundaryReasons = member.independenceReason ?? []
+  const primaryBoundaryReason = boundaryReasons[0] ? formatBoundaryReason(boundaryReasons[0]) : 'No boundary reason'
   const focusPanels = useMemo(() => {
     const panels: Array<{
       key: 'tasks' | 'output' | 'files'
@@ -264,23 +289,23 @@ export function OperationalWorkerCard({
     }> = [
       {
         key: 'tasks',
-        label: 'Tasks',
-        meta: `${activeCount} active lanes`,
-        helper: 'Tracked work for this agent lives here.',
+        label: '任务',
+        meta: `${activeCount} 条活跃线索`,
+        helper: '这个智能体的任务会集中在这里。',
       },
       {
         key: 'output',
-        label: 'Output',
-        meta: `${artifacts.length} artifacts · ${previews.length} previews`,
-        helper: 'Published runtime artifacts, previews, and reports.',
+        label: '产出',
+        meta: `${artifacts.length} 个产物 · ${previews.length} 个预览`,
+        helper: '运行产物、预览和报告会显示在这里。',
       },
     ]
     if (cardChangedFiles.length > 0) {
       panels.push({
         key: 'files',
-        label: 'Files',
-        meta: `${cardChangedFiles.length} changed`,
-        helper: 'Git-inferred file changes until runtime artifacts replace them.',
+        label: '文件',
+        meta: `${cardChangedFiles.length} 个变更`,
+        helper: '在运行产物就绪前，先展示 Git 推断出的文件变更。',
       })
     }
     return panels
@@ -433,9 +458,48 @@ export function OperationalWorkerCard({
 
       {!member.profileFound ? (
         <div className="mb-2 rounded-xl border border-amber-400/35 bg-amber-500/10 px-3 py-2 text-center text-[11px] text-amber-200">
-          Roster-only agent, not provisioned yet. Configure now, bootstrap profile later.
+          该智能体还只是名册成员，尚未完成配置。可先配置身份，稍后再启动运行配置。
         </div>
       ) : null}
+
+      <section
+        className="mb-2 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg)]/70 px-3 py-2 text-[11px]"
+        onClick={(event) => event.stopPropagation()}
+        aria-label={`${displayName} boundary policy`}
+      >
+        <div className="mb-2 flex flex-wrap items-center gap-1.5">
+          <span
+            className={cn(
+              'rounded-full border px-2 py-0.5 font-semibold',
+              boundaryTone(member.authority),
+            )}
+            title="Why this worker exists as a persistent lane"
+          >
+            {titleFromKebab(member.authority)}
+          </span>
+          <span className="rounded-full border border-[var(--theme-border)] bg-[var(--theme-card)] px-2 py-0.5 text-[var(--theme-muted)]">
+            context: {titleFromKebab(member.contextOwnership).toLowerCase()}
+          </span>
+          <span className="rounded-full border border-[var(--theme-border)] bg-[var(--theme-card)] px-2 py-0.5 text-[var(--theme-muted)]">
+            handoff: {member.handoffPolicy || 'checkpoint-only'}
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[var(--theme-muted)]">
+          <span className="min-w-0 truncate" title={boundaryReasons.map(formatBoundaryReason).join(' · ')}>
+            独立理由：{primaryBoundaryReason}
+          </span>
+          <span
+            className={cn(
+              'shrink-0 rounded-full border px-2 py-0.5 font-semibold',
+              member.canReceiveDirectUserIntent
+                ? 'border-emerald-400/40 bg-emerald-500/10 text-emerald-100'
+                : 'border-[var(--theme-border)] bg-[var(--theme-card)] text-[var(--theme-muted)]',
+            )}
+          >
+            {member.canReceiveDirectUserIntent ? '可接收用户入口' : '仅经编排器'}
+          </span>
+        </div>
+      </section>
 
       <div
         ref={chatAnchorRef}
@@ -469,9 +533,9 @@ export function OperationalWorkerCard({
               <HugeiconsIcon icon={ArrowLeft01Icon} size={11} />
             </button>
             <div className="min-w-0 flex-1 text-center">
-              <div className="truncate">{activeFocusPanel?.label ?? 'Panel'}</div>
+              <div className="truncate">{activeFocusPanel.label}</div>
               <div className="truncate text-[10px] font-medium normal-case tracking-normal text-[var(--theme-muted)]/80">
-                {activeFocusPanel?.meta ?? outputFreshness}
+                {activeFocusPanel.meta}
               </div>
             </div>
             <div className="flex items-center gap-1">
@@ -499,7 +563,7 @@ export function OperationalWorkerCard({
           </div>
 
           <p className="mb-2 mx-auto max-w-2xl text-center text-[11px] leading-relaxed text-[var(--theme-muted)]">
-            {activeFocusPanel?.helper ?? 'Worker details'}
+            {activeFocusPanel.helper}
           </p>
 
           {focusPanel === 'tasks' ? (
@@ -555,7 +619,7 @@ export function OperationalWorkerCard({
           className="inline-flex items-center gap-1 rounded-full border border-[var(--theme-border)] bg-[var(--theme-bg)] px-2.5 py-1 text-[var(--theme-muted)] transition-colors hover:bg-[var(--theme-card2)] hover:text-[var(--theme-text)]"
         >
           <HugeiconsIcon icon={CheckListIcon} size={11} />
-          Route to agent
+          分派任务
         </button>
         <button
           type="button"
@@ -563,7 +627,7 @@ export function OperationalWorkerCard({
           className="inline-flex items-center gap-1 rounded-full border border-[var(--theme-border)] bg-[var(--theme-bg)] px-2.5 py-1 text-[var(--theme-muted)] transition-colors hover:bg-[var(--theme-card2)] hover:text-[var(--theme-text)]"
         >
           <HugeiconsIcon icon={ComputerTerminal01Icon} size={11} />
-          Open terminal
+          打开终端
         </button>
       </div>
       </>

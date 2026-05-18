@@ -1,4 +1,5 @@
-import { Fragment, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { usePageTitle } from '@/hooks/use-page-title'
 import {
@@ -37,9 +38,9 @@ type FilesListResponse = {
   entries: Array<FileEntry>
 }
 
-export const FILE_BROWSER_MODE_LABEL = 'Server workspace'
+export const FILE_BROWSER_MODE_LABEL = '服务端工作区'
 export const FILE_BROWSER_REMOTE_HELP =
-  'Files are loaded from the Workspace server via /api/files, so remote deployments show files created by the agent.'
+  '文件通过 /api/files 从 Workspace 服务端加载；远程部署时也能看到 Agent 创建的文件。'
 
 type FileReadResponse = {
   type: 'text' | 'image'
@@ -306,7 +307,7 @@ function tokenizeJson(code: string): Array<HighlightToken> {
   let lastIndex = 0
 
   for (const match of code.matchAll(pattern)) {
-    const index = match.index ?? 0
+    const index = match.index
     pushHighlightToken(tokens, code.slice(lastIndex, index))
 
     const [value, stringValue, colon] = match
@@ -333,7 +334,7 @@ function tokenizeCode(code: string): Array<HighlightToken> {
   let lastIndex = 0
 
   for (const match of code.matchAll(pattern)) {
-    const index = match.index ?? 0
+    const index = match.index
     const value = match[0]
     pushHighlightToken(tokens, code.slice(lastIndex, index))
 
@@ -428,24 +429,24 @@ function DiffModal({
           <div className="flex shrink-0 items-center justify-between gap-3 border-b border-primary-200 dark:border-neutral-800 px-5 py-3">
             <div className="min-w-0">
               <DialogTitle className="text-sm font-semibold text-primary-900 dark:text-neutral-100 truncate">
-                Review changes — {fileName}
+                复核改动 — {fileName}
               </DialogTitle>
               <DialogDescription className="mt-0.5 text-xs text-primary-500 dark:text-neutral-400">
                 <span className="text-emerald-600 font-medium">
-                  +{addedCount} added
+                  +{addedCount} 新增
                 </span>
                 {' · '}
                 <span className="text-red-600 font-medium">
-                  −{removedCount} removed
+                  −{removedCount} 删除
                 </span>
               </DialogDescription>
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <Button variant="outline" size="sm" onClick={onCancel}>
-                Cancel
+                取消
               </Button>
               <Button size="sm" onClick={onSave}>
-                Save anyway
+                仍然保存
               </Button>
             </div>
           </div>
@@ -455,7 +456,7 @@ function DiffModal({
             {/* Left — original */}
             <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
               <div className="shrink-0 px-3 py-1.5 text-[11px] font-semibold text-primary-500 dark:text-neutral-400 bg-primary-100/60 dark:bg-neutral-900/60 border-b border-primary-200 dark:border-neutral-800 uppercase tracking-wide">
-                Original
+                原始内容
               </div>
               <div className="flex-1 overflow-auto">
                 <div className="font-mono text-[11px] leading-relaxed">
@@ -794,7 +795,7 @@ function FilePanel({ selectedEntry }: FilePanelProps) {
         <div className="flex h-full items-center justify-center text-center text-primary-400 dark:text-neutral-600">
           <div>
             <div className="text-5xl mb-3 opacity-40">📂</div>
-            <p className="text-sm">Select a file to preview or edit</p>
+            <p className="text-sm">选择文件后即可预览或编辑</p>
           </div>
         </div>
       </>
@@ -810,7 +811,7 @@ function FilePanel({ selectedEntry }: FilePanelProps) {
             <div className="text-5xl mb-3 opacity-40">📁</div>
             <p className="text-sm font-medium">{selectedEntry.name}</p>
             <p className="text-xs mt-1 opacity-70">
-              Select a file inside to preview
+              选择其中的文件进行预览
             </p>
           </div>
         </div>
@@ -845,7 +846,7 @@ function FilePanel({ selectedEntry }: FilePanelProps) {
             disabled={!dirty || saving}
             onClick={handleSave}
           >
-            {saving ? 'Saving…' : savedOk ? '✓ Saved' : 'Save'}
+            {saving ? '保存中…' : savedOk ? '✓ 已保存' : '保存'}
           </Button>
         )}
       </div>
@@ -875,7 +876,7 @@ function FilePanel({ selectedEntry }: FilePanelProps) {
         <div className="flex h-full flex-col">
           {header}
           <div className="flex flex-1 items-center justify-center text-sm text-primary-400 dark:text-neutral-500">
-            Loading…
+            正在加载…
           </div>
           {footer}
         </div>
@@ -914,7 +915,7 @@ function FilePanel({ selectedEntry }: FilePanelProps) {
                 className="max-h-full max-w-full rounded-lg border border-primary-200 dark:border-neutral-800 shadow-sm object-contain"
               />
             ) : (
-              <div className="text-sm text-primary-400">No preview</div>
+              <div className="text-sm text-primary-400">暂无预览</div>
             )}
           </div>
           {footer}
@@ -1243,18 +1244,18 @@ export function FilesScreen() {
             </div>
             {treeLoading ? (
               <div className="px-3 py-2 text-xs text-primary-400 dark:text-neutral-500">
-                Loading server workspace…
+                正在加载服务端工作区…
               </div>
             ) : treeError ? (
               <div className="space-y-1 px-3 py-2 text-xs text-red-500">
                 <div>{treeError}</div>
                 <div className="text-primary-400 dark:text-neutral-500">
-                  Check the server workspace catalog or HERMES_WORKSPACE_DIR; this browser no longer needs local folder access.
+                  检查服务端工作区目录或 HERMES_WORKSPACE_DIR；浏览器不再需要本地文件夹权限。
                 </div>
               </div>
             ) : entries.length === 0 ? (
               <div className="px-3 py-2 text-xs text-primary-400 dark:text-neutral-500">
-                Server workspace is empty. Agent-created files will appear here after they are written to the configured workspace path.
+                服务端工作区暂无文件；Agent 写入配置的工作区路径后会显示在这里。
               </div>
             ) : (
               entries
@@ -1306,7 +1307,7 @@ export function FilesScreen() {
               setContextMenu(null)
             }}
           >
-            ✏️ Rename
+            ✏️ 重命名
           </button>
           {contextMenu.entry.type === 'folder' ? (
             <button
@@ -1320,7 +1321,7 @@ export function FilesScreen() {
                 setContextMenu(null)
               }}
             >
-              📁 New folder inside
+              📁 新建子文件夹
             </button>
           ) : (
             <button
@@ -1330,7 +1331,7 @@ export function FilesScreen() {
                 setContextMenu(null)
               }}
             >
-              ⬇️ Download
+              ⬇️ 下载
             </button>
           )}
           <button
@@ -1340,7 +1341,7 @@ export function FilesScreen() {
               setContextMenu(null)
             }}
           >
-            🗑️ Delete
+            🗑️ 删除
           </button>
         </div>
       ) : null}
@@ -1355,12 +1356,12 @@ export function FilesScreen() {
         <DialogContent>
           <div className="p-5 space-y-3">
             <DialogTitle>
-              {promptState?.mode === 'rename' ? 'Rename' : 'New Folder'}
+              {promptState?.mode === 'rename' ? '重命名' : '新建文件夹'}
             </DialogTitle>
             <DialogDescription>
               {promptState?.mode === 'rename'
-                ? 'Enter a new name.'
-                : 'Enter a folder name to create.'}
+                ? '输入新的名称。'
+                : '输入要创建的文件夹名称。'}
             </DialogDescription>
             <input
               value={promptValue}
@@ -1372,8 +1373,8 @@ export function FilesScreen() {
               autoFocus
             />
             <div className="flex justify-end gap-2 pt-2">
-              <DialogClose render={<Button variant="outline">Cancel</Button>} />
-              <Button onClick={() => void handlePromptSubmit()}>Save</Button>
+              <DialogClose render={<Button variant="outline">取消</Button>} />
+              <Button onClick={() => void handlePromptSubmit()}>保存</Button>
             </div>
           </div>
         </DialogContent>
@@ -1389,22 +1390,22 @@ export function FilesScreen() {
         <DialogContent>
           <div className="p-5 space-y-3">
             <DialogTitle>
-              Delete {deleteConfirm?.type === 'folder' ? 'Folder' : 'File'}
+              删除{deleteConfirm?.type === 'folder' ? '文件夹' : '文件'}
             </DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete{' '}
-              <strong>{deleteConfirm?.name}</strong>?
+              确定要删除{' '}
+              <strong>{deleteConfirm?.name}</strong> 吗？
               {deleteConfirm?.type === 'folder' &&
-                ' This will delete all contents inside.'}{' '}
-              This action cannot be undone.
+                ' 这会删除其中的全部内容。'}{' '}
+              此操作无法撤销。
             </DialogDescription>
             <div className="flex justify-end gap-2 pt-2">
-              <DialogClose render={<Button variant="outline">Cancel</Button>} />
+              <DialogClose render={<Button variant="outline">取消</Button>} />
               <Button
                 variant="destructive"
                 onClick={() => void handleDeleteConfirmed()}
               >
-                Delete
+                删除
               </Button>
             </div>
           </div>

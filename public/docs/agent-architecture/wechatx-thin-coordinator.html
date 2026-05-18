@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WeChatX + Hermes Agent 架构：薄协调器 + 专职 Agent</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #17201a;
+        --muted: #5b6b61;
+        --line: #d7e7dc;
+        --card: #f8fbf8;
+        --soft: #edf8f0;
+        --accent: #167a4a;
+      }
+      body {
+        margin: 0;
+        background: #f3f7f4;
+        color: var(--ink);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        line-height: 1.7;
+      }
+      main {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 40px 20px 64px;
+      }
+      header,
+      section {
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.82);
+        box-shadow: 0 18px 60px rgba(16, 48, 28, 0.08);
+        padding: 24px;
+        margin-bottom: 18px;
+      }
+      h1 {
+        margin: 0 0 10px;
+        font-size: clamp(1.7rem, 4vw, 2.5rem);
+        line-height: 1.2;
+      }
+      h2 {
+        margin: 0 0 12px;
+        font-size: 1.2rem;
+      }
+      p,
+      li {
+        color: var(--muted);
+      }
+      .eyebrow {
+        color: var(--accent);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+      .principle {
+        border-radius: 16px;
+        background: var(--soft);
+        border: 1px solid var(--line);
+        padding: 16px;
+        font-weight: 700;
+        color: var(--accent);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        overflow: hidden;
+        border-radius: 16px;
+        background: var(--card);
+      }
+      th,
+      td {
+        border-bottom: 1px solid var(--line);
+        padding: 10px 12px;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        color: var(--ink);
+        background: var(--soft);
+        font-size: 0.86rem;
+      }
+      td {
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .meta {
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="eyebrow">Hermes Workspace Decision</div>
+        <h1>WeChatX + Hermes Agent 架构：薄协调器 + 专职 Agent</h1>
+        <p>
+          决策日期：2026-05-15。基于 WeChatX runtime 验证、agency-agents-zh 筛选和重叠审计，当前采用“薄协调器 + 可独立专职 Agent + 能力卡展示层”。
+        </p>
+        <p class="meta">
+          源 Markdown：<a href="/docs/agent-architecture/wechatx-thin-coordinator.md">wechatx-thin-coordinator.md</a>
+        </p>
+      </header>
+
+      <section>
+        <h2>架构原则</h2>
+        <div class="principle">薄协调器 + 可独立专职 Agent + 能力卡展示层</div>
+        <ul>
+          <li>共享策略层（router、approval、visible-context、stability-gate）不拆。</li>
+          <li>只把有明确重用价值和独立状态边界的 knowledge / project-codex 做成可替换专职模块。</li>
+          <li>不拆散 WeChatX；现有结构已经是合理的 coordinator 形态。</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>已稳定运行的能力型 Agent</h2>
+        <table>
+          <thead>
+            <tr><th>Agent</th><th>运行证据</th><th>Hermes Workspace 接入方式</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>router</td><td>421 runs，current errors 0</td><td>能力卡 + API 调用</td></tr>
+            <tr><td>knowledge</td><td>77 runs</td><td>能力卡 + 未来可独立 worker</td></tr>
+            <tr><td>project-codex</td><td>306 runs</td><td>能力卡 + SDD 桥接</td></tr>
+            <tr><td>general</td><td>2 runs</td><td>兜底；暂不扩张</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>能力卡定位</h2>
+        <table>
+          <thead>
+            <tr><th>能力卡</th><th>背后 Agent</th><th>用途</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>影响面扫描</td><td>project-codex + knowledge</td><td>重构、工具引入、架构变更前先扫真实入口和风险边界。</td></tr>
+            <tr><td>链接真实性分析</td><td>knowledge</td><td>微信、公众号、知乎、小红书等内容链接分析。</td></tr>
+            <tr><td>知识库沉淀</td><td>knowledge</td><td>原始资料进入 Research KB，可复用结论进入 Engram。</td></tr>
+            <tr><td>Codex 项目执行</td><td>project-codex</td><td>项目分析、计划、执行、验收和提交。</td></tr>
+            <tr><td>高风险审批</td><td>router</td><td>发布、权限、密钥、群发、删除等高风险动作前置拦截。</td></tr>
+            <tr><td>长期稳定门禁</td><td>router + project-codex</td><td>上线前验证真实进程、端口、页面、API、日志和用户可见结果。</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>明确不做</h2>
+        <ul>
+          <li>不把 WeChatX coordinator 拆散；共享策略层必须保持集中。</li>
+          <li>不一次性补齐 10 个 Swarm 角色；成熟一个接入一个。</li>
+          <li>不全量安装 agency-agents-zh 215 个角色；只吸收核心能力。</li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

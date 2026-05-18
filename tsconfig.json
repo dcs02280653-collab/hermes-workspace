@@ -30,5 +30,6 @@
     "paths": {
       "@/*": ["./src/*"]
     }
-  }
+  },
+  "exclude": ["playground-ws-worker"]
 }

@@ -64,10 +64,62 @@ function expandHome(p: string): string {
   return p.startsWith('~') ? join(homedir(), p.slice(1)) : p
 }
 
+function readPositiveIntEnv(name: string, fallback: number): number {
+  const raw = process.env[name]
+  if (!raw) return fallback
+  const parsed = Number.parseInt(raw, 10)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback
+}
+
+function getProviderPollTimeoutMs(): number {
+  return readPositiveIntEnv('HERMES_PROVIDER_USAGE_TIMEOUT_MS', 3500)
+}
+
+function providerTimeoutResult(
+  provider: string,
+  displayName: string,
+  now: number,
+): ProviderUsageResult {
+  return {
+    provider,
+    displayName,
+    status: 'error',
+    message: `Usage request timed out after ${getProviderPollTimeoutMs()}ms`,
+    lines: [],
+    updatedAt: now,
+  }
+}
+
+async function withProviderTimeout(
+  provider: string,
+  displayName: string,
+  run: () => Promise<ProviderUsageResult>,
+  now: number,
+): Promise<ProviderUsageResult> {
+  let timeoutId: ReturnType<typeof setTimeout> | undefined
+  try {
+    return await Promise.race([
+      Promise.resolve().then(run),
+      new Promise<ProviderUsageResult>((resolve) => {
+        timeoutId = setTimeout(
+          () => resolve(providerTimeoutResult(provider, displayName, now)),
+          getProviderPollTimeoutMs(),
+        )
+      }),
+    ])
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId)
+  }
+}
+
 // ── Claude OAuth ─────────────────────────────────────────────────────────────
 
 const CLAUDE_CRED_FILE = '~/.claude/.credentials.json'
 const CLAUDE_KEYCHAIN_SERVICE = 'Claude Code-credentials'
+const CLAUDE_KEYCHAIN_TIMEOUT_MS = readPositiveIntEnv(
+  'HERMES_PROVIDER_USAGE_KEYCHAIN_TIMEOUT_MS',
+  1000,
+)
 const CLAUDE_USAGE_URL = 'https://api.anthropic.com/api/oauth/usage'
 const CLAUDE_REFRESH_URL = 'https://platform.claude.com/v1/oauth/token'
 const CLAUDE_CLIENT_ID = '9d1c250a-e61b-44d9-88ed-5944d1962f5e'
@@ -121,7 +173,7 @@ function loadClaudeCredentials(): ClaudeCredentials | null {
     try {
       const raw = execSync(
         `security find-generic-password -s "${CLAUDE_KEYCHAIN_SERVICE}" -w 2>/dev/null`,
-        { encoding: 'utf-8', timeout: 5000 },
+        { encoding: 'utf-8', timeout: CLAUDE_KEYCHAIN_TIMEOUT_MS },
       ).trim()
       if (raw) {
         let parsed: Record<string, unknown> | null = null
@@ -991,20 +1043,33 @@ export async function getProviderUsage(
     return cache.payload
   }
 
-  const results = await Promise.allSettled([
-    fetchClaudeUsage(),
-    fetchCodexUsage(),
-    fetchOpenAIUsage(),
-    fetchOpenRouterUsage(),
-  ])
+  const providerPolls = [
+    {
+      provider: 'claude',
+      displayName: 'Claude (OAuth)',
+      run: fetchClaudeUsage,
+    },
+    { provider: 'codex', displayName: 'Codex', run: fetchCodexUsage },
+    { provider: 'openai', displayName: 'OpenAI', run: fetchOpenAIUsage },
+    {
+      provider: 'openrouter',
+      displayName: 'OpenRouter',
+      run: fetchOpenRouterUsage,
+    },
+  ]
+
+  const results = await Promise.allSettled(
+    providerPolls.map((poll) =>
+      withProviderTimeout(poll.provider, poll.displayName, poll.run, now),
+    ),
+  )
 
   const providers: ProviderUsageResult[] = results.map((r, i) => {
     if (r.status === 'fulfilled') return r.value
-    const names = ['Claude (OAuth)', 'Codex', 'OpenAI', 'OpenRouter']
-    const ids = ['claude', 'codex', 'openai', 'openrouter']
+    const poll = providerPolls[i]
     return {
-      provider: ids[i],
-      displayName: names[i],
+      provider: poll.provider,
+      displayName: poll.displayName,
       status: 'error' as const,
       message: r.reason instanceof Error ? r.reason.message : String(r.reason),
       lines: [],

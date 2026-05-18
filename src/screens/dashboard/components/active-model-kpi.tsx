@@ -75,7 +75,7 @@ export function ActiveModelKpi({
           className="text-[10px] font-semibold uppercase tracking-[0.18em]"
           style={{ color: 'var(--theme-muted)' }}
         >
-          Active Model
+          当前模型
         </span>
         <span
           className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold"
@@ -86,8 +86,11 @@ export function ActiveModelKpi({
             color: tone,
           }}
         >
-          <span className="size-1.5 rounded-full" style={{ background: tone }} />
-          {connected ? 'Online' : 'Offline'}
+          <span
+            className="size-1.5 rounded-full"
+            style={{ background: tone }}
+          />
+          {connected ? '在线' : '离线'}
         </span>
       </div>
 
@@ -103,12 +106,13 @@ export function ActiveModelKpi({
           <span
             className="rounded px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em]"
             style={{
-              background: 'color-mix(in srgb, var(--theme-accent) 12%, transparent)',
+              background:
+                'color-mix(in srgb, var(--theme-accent) 12%, transparent)',
               color: 'var(--theme-accent)',
             }}
-            title="Share of API calls in the analytics window."
+            title="分析窗口内 API 调用占比。"
           >
-            {share}% calls
+            {share}% 调用
           </span>
         ) : null}
       </div>
@@ -120,7 +124,7 @@ export function ActiveModelKpi({
         >
           {provider}
           {sessionsForModel !== null
-            ? ` · ${formatCount(sessionsForModel)} sessions`
+            ? ` · ${formatCount(sessionsForModel)} 会话`
             : ''}
         </span>
         {modelInfo?.effectiveContextLength ? (
@@ -128,7 +132,7 @@ export function ActiveModelKpi({
             className="font-mono uppercase tracking-[0.12em]"
             style={{ color: 'var(--theme-muted)' }}
           >
-            ctx {formatCount(modelInfo.effectiveContextLength)}
+            上下文 {formatCount(modelInfo.effectiveContextLength)}
           </span>
         ) : null}
       </div>

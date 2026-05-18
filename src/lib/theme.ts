@@ -11,6 +11,8 @@ export type ThemeId =
   | 'claude-slate-light'
   | 'scifi'
   | 'scifi-light'
+  | 'workspace-pro'
+  | 'workspace-pro-light'
 
 export const THEMES: Array<{
   id: ThemeId
@@ -21,7 +23,8 @@ export const THEMES: Array<{
   {
     id: 'claude-nous',
     label: 'Nous',
-    description: 'Deep teal background, cream accent — matches Nous Research chrome',
+    description:
+      'Deep teal background, cream accent — matches Nous Research chrome',
     icon: '◱',
   },
   {
@@ -90,6 +93,19 @@ export const THEMES: Array<{
     description: 'Cold steel and teal — cyberpunk interface in daylight',
     icon: '🌌',
   },
+  {
+    id: 'workspace-pro',
+    label: '托管工作台',
+    description:
+      'Calm professional AI workbench — clean panels, soft depth, focused execution',
+    icon: '◈',
+  },
+  {
+    id: 'workspace-pro-light',
+    label: '托管工作台 Light',
+    description: 'Bright professional AI workbench for long daily sessions',
+    icon: '◇',
+  },
 ]
 
 const STORAGE_KEY = 'claude-theme'
@@ -104,7 +120,8 @@ const LIGHT_THEME_MAP: Record<
   'claude-official': 'claude-official-light',
   'claude-classic': 'claude-classic-light',
   'claude-slate': 'claude-slate-light',
-  'scifi': 'scifi-light',
+  scifi: 'scifi-light',
+  'workspace-pro': 'workspace-pro-light',
 }
 const DARK_THEME_MAP: Record<
   Extract<ThemeId, `${string}-light`>,
@@ -116,6 +133,7 @@ const DARK_THEME_MAP: Record<
   'claude-classic-light': 'claude-classic',
   'claude-slate-light': 'claude-slate',
   'scifi-light': 'scifi',
+  'workspace-pro-light': 'workspace-pro',
 }
 
 const LIGHT_THEMES = new Set<ThemeId>([
@@ -125,6 +143,7 @@ const LIGHT_THEMES = new Set<ThemeId>([
   'claude-classic-light',
   'claude-slate-light',
   'scifi-light',
+  'workspace-pro-light',
 ])
 
 export function isValidTheme(

@@ -105,6 +105,38 @@ const DEFAULT_CATEGORIES = [
   'Finance & Crypto',
 ]
 
+const CATEGORY_LABELS: Record<string, string> = {
+  All: '全部分类',
+  'Web & Frontend': 'Web 与前端',
+  'Coding Agents': '编程智能体',
+  'Git & GitHub': 'Git 与 GitHub',
+  'DevOps & Cloud': 'DevOps 与云服务',
+  'Browser & Automation': '浏览器与自动化',
+  'Image & Video': '图像与视频',
+  'Search & Research': '搜索与研究',
+  'AI & LLMs': 'AI 与大模型',
+  Productivity: '效率工具',
+  'Marketing & Sales': '市场与销售',
+  Communication: '沟通协作',
+  'Data & Analytics': '数据分析',
+  'Finance & Crypto': '金融与加密',
+}
+
+function categoryLabel(value: string): string {
+  return CATEGORY_LABELS[value] ?? value
+}
+
+function originLabel(value?: string): string {
+  if (value === 'builtin') return '内置'
+  if (value === 'agent-created') return 'Agent 创建'
+  if (value === 'marketplace') return '技能市场'
+  return '未知来源'
+}
+
+function installStateLabel(installed: boolean): string {
+  return installed ? '已安装' : '可用'
+}
+
 function resolveSkillSearchTier(
   skill: SkillSummary,
   query: string,
@@ -154,7 +186,15 @@ export function SkillsScreen() {
   }, [searchInput, tab])
 
   const skillsQuery = useQuery({
-    queryKey: ['skills-browser', tab, searchInput, category, origin, page, sort],
+    queryKey: [
+      'skills-browser',
+      tab,
+      searchInput,
+      category,
+      origin,
+      page,
+      sort,
+    ],
     queryFn: async function fetchSkills(): Promise<SkillsApiResponse> {
       const params = new URLSearchParams()
       params.set('tab', tab)
@@ -170,7 +210,7 @@ export function SkillsScreen() {
         error?: string
       }
       if (!response.ok) {
-        throw new Error(payload.error || 'Failed to fetch skills')
+        throw new Error(payload.error || '技能列表加载失败')
       }
       return payload
     },
@@ -190,7 +230,7 @@ export function SkillsScreen() {
       )
       const payload = (await response.json()) as HubSearchResponse
       if (!response.ok) {
-        throw new Error(payload.error || 'Failed to search skills hub')
+        throw new Error(payload.error || '技能中心搜索失败')
       }
       return payload
     },
@@ -247,17 +287,17 @@ export function SkillsScreen() {
         const author =
           skill.author ||
           (skill.repo ? skill.repo.split('/')[0] : null) ||
-          (skill.extra as Record<string, unknown>)?.author ||
+          skill.extra?.author ||
           skill.source ||
           'Community'
         const homepage =
           skill.homepage ||
           skill.repo ||
-          (skill.extra as Record<string, unknown>)?.homepage ||
+          skill.extra?.homepage ||
           null
         const category =
           skill.category ||
-          (skill.extra as Record<string, unknown>)?.category ||
+          skill.extra?.category ||
           'Productivity'
 
         return {
@@ -368,7 +408,7 @@ export function SkillsScreen() {
         ok?: boolean
       }
       if (!response.ok) {
-        throw new Error(data.error || 'Action failed')
+        throw new Error(data.error || '操作失败')
       }
 
       if (
@@ -378,11 +418,11 @@ export function SkillsScreen() {
         if (data.command) {
           await copyCommandAndToast(
             data.command,
-            data.error || 'Gateway action unavailable.',
+            data.error || '网关操作暂不可用。',
           )
           return
         }
-        throw new Error(data.error || 'Action failed')
+        throw new Error(data.error || '操作失败')
       }
 
       await Promise.all([
@@ -462,14 +502,13 @@ export function SkillsScreen() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1.5">
               <p className="text-xs font-medium uppercase text-primary-500 tabular-nums">
-                Hermes Workspace Marketplace
+                Hermes Workspace 技能市场
               </p>
               <h1 className="text-2xl font-medium text-ink text-balance sm:text-3xl">
-                Skills Browser
+                技能浏览器
               </h1>
               <p className="text-sm text-primary-500 text-pretty sm:text-base">
-                Discover, install, and manage skills across your local workspace
-                and Skills Hub.
+                发现、安装并管理本地工作区和 Skills Hub 中的技能。
               </p>
             </div>
           </div>
@@ -483,8 +522,8 @@ export function SkillsScreen() {
                 onChange={(event) => handleSearchChange(event.target.value)}
                 placeholder={
                   tab === 'marketplace'
-                    ? 'Search Skills Hub, GitHub, and local fallback'
-                    : 'Search by name, tags, or description'
+                    ? '搜索 Skills Hub、GitHub 和本地备用源'
+                    : '按名称、标签或描述搜索'
                 }
                 className="h-9 w-full min-w-0 flex-1 rounded-lg border border-primary-200 bg-primary-100/60 px-3 text-sm text-ink outline-none transition-colors focus:border-primary sm:min-w-[220px]"
               />
@@ -492,14 +531,12 @@ export function SkillsScreen() {
               {tab === 'installed' ? (
                 <select
                   value={category}
-                  onChange={(event) =>
-                    handleCategoryChange(event.target.value)
-                  }
+                  onChange={(event) => handleCategoryChange(event.target.value)}
                   className="h-9 rounded-lg border border-primary-200 bg-primary-100/60 px-3 text-sm text-ink outline-none"
                 >
                   {categories.map((item) => (
                     <option key={item} value={item}>
-                      {item}
+                      {categoryLabel(item)}
                     </option>
                   ))}
                 </select>
@@ -511,10 +548,10 @@ export function SkillsScreen() {
                   onChange={(event) => handleOriginChange(event.target.value)}
                   className="h-9 rounded-lg border border-primary-200 bg-primary-100/60 px-3 text-sm text-ink outline-none"
                 >
-                  <option value="All">All Origins</option>
-                  <option value="builtin">Built-in</option>
-                  <option value="agent-created">Agent-created</option>
-                  <option value="marketplace">Marketplace</option>
+                  <option value="All">全部来源</option>
+                  <option value="builtin">内置</option>
+                  <option value="agent-created">Agent 创建</option>
+                  <option value="marketplace">技能市场</option>
                 </select>
               ) : null}
 
@@ -528,8 +565,8 @@ export function SkillsScreen() {
                   }
                   className="h-9 rounded-lg border border-primary-200 bg-primary-100/60 px-3 text-sm text-ink outline-none"
                 >
-                  <option value="name">Name A-Z</option>
-                  <option value="category">Category</option>
+                  <option value="name">名称 A-Z</option>
+                  <option value="category">分类</option>
                 </select>
               ) : null}
 
@@ -537,11 +574,11 @@ export function SkillsScreen() {
                 className="ml-auto rounded-xl border border-primary-200 bg-primary-100/60 p-1"
                 variant="default"
               >
-                <TabsTab value="installed" className="min-w-[110px]">
-                  Installed
+                <TabsTab value="installed" className="min-w-[110px]" >
+                  已安装
                 </TabsTab>
-                <TabsTab value="marketplace" className="min-w-[120px]">
-                  Marketplace
+                <TabsTab value="marketplace" className="min-w-[120px]" >
+                  技能市场
                 </TabsTab>
               </TabsList>
             </div>
@@ -558,7 +595,7 @@ export function SkillsScreen() {
                 loading={skillsQuery.isPending}
                 actionSkillId={actionSkillId}
                 tab="installed"
-                onOpenDetails={setSelectedSkill}
+                onOpen详情={setSelectedSkill}
                 onInstall={(skillId) => runSkillAction('install', { skillId })}
                 onUninstall={(skillId) =>
                   runSkillAction('uninstall', { skillId })
@@ -573,7 +610,7 @@ export function SkillsScreen() {
               <div className="flex items-center justify-between gap-2">
                 {hubQuery.data?.source ? (
                   <div className="text-xs text-primary-500">
-                    Source: {hubQuery.data.source}
+                    来源：{hubQuery.data.source}
                   </div>
                 ) : (
                   <div />
@@ -584,14 +621,13 @@ export function SkillsScreen() {
                 <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                   {hubQuery.error instanceof Error
                     ? hubQuery.error.message
-                    : 'Failed to load marketplace skills.'}
+                    : '技能市场加载失败。'}
                 </div>
               ) : hubQuery.data &&
                 (hubQuery.data.source === 'installed-fallback' ||
                   hubQuery.data.source === 'error') ? (
                 <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
-                  Skills Hub search unavailable — showing installed skills
-                  instead. Ensure the Hermes Agent gateway is running.
+                  Skills Hub 暂不可用，当前显示已安装技能。请确认 Hermes Agent 网关正在运行。
                 </div>
               ) : null}
 
@@ -602,13 +638,13 @@ export function SkillsScreen() {
                 tab="marketplace"
                 emptyState={{
                   title: searchInput.trim()
-                    ? 'No hub skills found'
-                    : 'Search the Skills Hub',
+                    ? '未找到 Hub 技能'
+                    : '搜索 Skills Hub',
                   description: searchInput.trim()
-                    ? 'Try a different search term. If Skills Hub is unavailable, local installed skills are used as fallback.'
-                    : 'Start typing to search Skills Hub and other skill sources.',
+                    ? '换个关键词试试。如果 Skills Hub 不可用，会使用本地已安装技能作为备用结果。'
+                    : '输入关键词即可搜索 Skills Hub 和其他技能来源。',
                 }}
-                onOpenDetails={setSelectedSkill}
+                onOpen详情={setSelectedSkill}
                 onInstall={(skillId) => {
                   const skill = hubQuery.data?.results.find(
                     (entry) => entry.id === skillId,
@@ -632,7 +668,7 @@ export function SkillsScreen() {
         {tab !== 'marketplace' ? (
           <footer className="flex items-center justify-between rounded-xl border border-primary-200 bg-primary-50/80 px-3 py-2.5 text-sm text-primary-500 tabular-nums">
             <span>
-              {(skillsQuery.data?.total || 0).toLocaleString()} total skills
+              {(skillsQuery.data?.total || 0).toLocaleString()} 个技能
             </span>
             <div className="flex items-center gap-2">
               <Button
@@ -641,7 +677,7 @@ export function SkillsScreen() {
                 disabled={page <= 1 || skillsQuery.isPending}
                 onClick={() => setPage((current) => Math.max(1, current - 1))}
               >
-                Previous
+                上一页
               </Button>
               <span className="min-w-[82px] text-center">
                 {page} / {totalPages}
@@ -654,7 +690,7 @@ export function SkillsScreen() {
                   setPage((current) => Math.min(totalPages, current + 1))
                 }
               >
-                Next
+                下一页
               </Button>
             </div>
           </footer>
@@ -677,8 +713,8 @@ export function SkillsScreen() {
                   {selectedSkill.icon} {selectedSkill.name}
                 </DialogTitle>
                 <DialogDescription className="mt-1 text-pretty">
-                  by {selectedSkill.author} • {selectedSkill.category} •{' '}
-                  {selectedSkill.fileCount.toLocaleString()} files
+                  作者：{selectedSkill.author} · {categoryLabel(selectedSkill.category)} ·{' '}
+                  {selectedSkill.fileCount.toLocaleString()} 个文件
                 </DialogDescription>
                 {selectedSkill.security && (
                   <div className="mt-3 rounded-xl border border-primary-200 bg-primary-50/80 overflow-hidden">
@@ -719,7 +755,7 @@ export function SkillsScreen() {
                         ))
                       ) : (
                         <span className="rounded-md border border-primary-200 bg-primary-100/50 px-2 py-0.5 text-xs text-primary-500">
-                          No triggers listed
+                          暂无触发词
                         </span>
                       )}
                     </div>
@@ -751,15 +787,11 @@ export function SkillsScreen() {
                           'border-emerald-300/70 bg-emerald-100/60 text-emerald-700 dark:border-emerald-700/50 dark:bg-emerald-900/30 dark:text-emerald-200',
                       )}
                     >
-                      {selectedSkill.origin === 'builtin'
-                        ? 'Built-in'
-                        : selectedSkill.origin === 'agent-created'
-                          ? 'Agent-created'
-                          : 'Marketplace'}
+                      {originLabel(selectedSkill.origin)}
                     </span>
                   ) : null}
                   <p className="text-sm text-primary-500 text-pretty">
-                    Source:{' '}
+                    来源：{' '}
                     <code className="inline-code">
                       {selectedSkill.sourcePath}
                     </code>
@@ -777,7 +809,7 @@ export function SkillsScreen() {
                         })
                       }}
                     >
-                      Uninstall
+                      卸载
                     </Button>
                   ) : (
                     <Button
@@ -787,7 +819,7 @@ export function SkillsScreen() {
                         runSkillAction('install', { skillId: selectedSkill.id })
                       }
                     >
-                      Install
+                      安装
                     </Button>
                   )}
                   <Button
@@ -795,7 +827,7 @@ export function SkillsScreen() {
                     size="sm"
                     onClick={() => setSelectedSkill(null)}
                   >
-                    Close
+                    关闭
                   </Button>
                 </div>
               </div>
@@ -816,7 +848,7 @@ type SkillsGridProps = {
     title: string
     description: string
   }
-  onOpenDetails: (skill: SkillSummary) => void
+  onOpen详情: (skill: SkillSummary) => void
   onInstall: (skillId: string) => void
   onUninstall: (skillId: string) => void
   onToggle: (skillId: string, enabled: boolean) => void
@@ -827,24 +859,24 @@ const SECURITY_BADGE: Record<
   { label: string; badgeClass: string; confidence: string }
 > = {
   safe: {
-    label: 'Benign',
+    label: '安全',
     badgeClass: 'bg-green-100 text-green-700 border-green-200',
-    confidence: 'HIGH CONFIDENCE',
+    confidence: '高置信度',
   },
   low: {
-    label: 'Benign',
+    label: '安全',
     badgeClass: 'bg-green-100 text-green-700 border-green-200',
-    confidence: 'MODERATE',
+    confidence: '中等置信度',
   },
   medium: {
-    label: 'Caution',
+    label: '需留意',
     badgeClass: 'bg-amber-100 text-amber-700 border-amber-200',
-    confidence: 'REVIEW RECOMMENDED',
+    confidence: '建议复核',
   },
   high: {
-    label: 'Warning',
+    label: '警告',
     badgeClass: 'bg-red-100 text-red-700 border-red-200',
-    confidence: 'MANUAL REVIEW',
+    confidence: '需要人工复核',
   },
 }
 
@@ -857,7 +889,6 @@ function SecurityBadge({
 }) {
   if (!security) return null
   const config = SECURITY_BADGE[security.level]
-  if (!config) return null
 
   const [expanded, setExpanded] = useState(false)
 
@@ -897,22 +928,21 @@ function SecurityBadge({
 }
 
 function SecurityScanCard({ security }: { security: SecurityRisk }) {
-  const [showDetails, setShowDetails] = useState(false)
+  const [show详情, setShow详情] = useState(false)
   const config = SECURITY_BADGE[security.level]
-  if (!config) return null
 
   const summaryText =
     security.flags.length === 0
-      ? 'No risky patterns detected. This skill appears safe to install.'
+      ? '未发现明显风险模式，可以继续安装。'
       : security.level === 'high'
-        ? `Found ${security.flags.length} potential security concern${security.flags.length !== 1 ? 's' : ''}. Review before installing.`
-        : `The skill's code was scanned for common risk patterns. ${security.flags.length} item${security.flags.length !== 1 ? 's' : ''} noted.`
+        ? `发现 ${security.flags.length} 项潜在安全风险，安装前请先复核。`
+        : `已扫描技能代码中的常见风险模式，发现 ${security.flags.length} 项需要注意。`
 
   return (
     <div className="text-xs">
       <div className="px-3 pt-3 pb-2">
         <p className="text-[10px] font-semibold uppercase tracking-wider text-primary-400 mb-2">
-          Security Scan
+          安全扫描
         </p>
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
@@ -944,14 +974,14 @@ function SecurityScanCard({ security }: { security: SecurityRisk }) {
             type="button"
             onClick={(e) => {
               e.stopPropagation()
-              setShowDetails((v) => !v)
+              setShow详情((v) => !v)
             }}
             className="flex w-full items-center justify-between px-3 py-2 text-accent-500 hover:text-accent-600 transition-colors"
           >
-            <span className="text-[11px] font-medium">Details</span>
-            <span className="text-[10px]">{showDetails ? '▲' : '▼'}</span>
+            <span className="text-[11px] font-medium">详情</span>
+            <span className="text-[10px]">{show详情 ? '▲' : '▼'}</span>
           </button>
-          {showDetails && (
+          {show详情 && (
             <div className="px-3 pb-3 space-y-1">
               {security.flags.map((flag) => (
                 <div
@@ -968,8 +998,7 @@ function SecurityScanCard({ security }: { security: SecurityRisk }) {
       )}
       <div className="border-t border-primary-100 px-3 py-2">
         <p className="text-[10px] text-primary-400 italic">
-          Like a lobster shell, security has layers — review code before you run
-          it.
+          安全需要分层确认：运行技能前请先复核代码。
         </p>
       </div>
     </div>
@@ -982,7 +1011,7 @@ function SkillsGrid({
   actionSkillId,
   tab,
   emptyState,
-  onOpenDetails,
+  onOpen详情,
   onInstall,
   onUninstall,
   onToggle,
@@ -995,11 +1024,10 @@ function SkillsGrid({
     return (
       <div className="rounded-xl border border-dashed border-primary-200 bg-primary-100/40 px-4 py-8 text-center">
         <p className="text-sm font-medium text-primary-700">
-          {emptyState?.title || 'No skills found'}
+          {emptyState?.title || '未找到技能'}
         </p>
         <p className="mt-1 text-xs text-primary-500 text-pretty max-w-sm mx-auto">
-          {emptyState?.description ||
-            'Try adjusting your filters or search term'}
+          {emptyState?.description || '可以调整筛选条件或搜索词'}
         </p>
       </div>
     )
@@ -1029,7 +1057,7 @@ function SkillsGrid({
                   </div>
                   {skill.author ? (
                     <p className="line-clamp-1 text-xs text-primary-500">
-                      by {skill.author}
+                      作者：{skill.author}
                     </p>
                   ) : null}
                 </div>
@@ -1046,11 +1074,7 @@ function SkillsGrid({
                           'border-emerald-300/70 bg-emerald-100/60 text-emerald-700 dark:border-emerald-700/50 dark:bg-emerald-900/30 dark:text-emerald-200',
                       )}
                     >
-                      {skill.origin === 'builtin'
-                        ? 'Built-in'
-                        : skill.origin === 'agent-created'
-                          ? 'Agent-created'
-                          : 'Marketplace'}
+                      {originLabel(skill.origin)}
                     </span>
                   ) : null}
                   <span
@@ -1061,7 +1085,7 @@ function SkillsGrid({
                         : 'border-primary-200 bg-primary-100/60 text-primary-500',
                     )}
                   >
-                    {skill.installed ? 'Installed' : 'Available'}
+                    {installStateLabel(skill.installed)}
                   </span>
                 </div>
               </div>
@@ -1073,7 +1097,7 @@ function SkillsGrid({
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
                 <SecurityBadge security={skill.security} />
                 <span className="rounded-md border border-primary-200 bg-primary-100/50 px-2 py-0.5 text-xs text-primary-500">
-                  {skill.category}
+                  {categoryLabel(skill.category)}
                 </span>
                 {skill.triggers.slice(0, 2).map((trigger) => (
                   <span
@@ -1089,9 +1113,9 @@ function SkillsGrid({
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => onOpenDetails(skill)}
+                  onClick={() => onOpen详情(skill)}
                 >
-                  Details
+                  详情
                 </Button>
 
                 {tab === 'installed' ? (
@@ -1103,9 +1127,9 @@ function SkillsGrid({
                         onCheckedChange={(checked) =>
                           onToggle(skill.id, checked)
                         }
-                        aria-label={`Toggle ${skill.name}`}
+                        aria-label={`启用或停用 ${skill.name}`}
                       />
-                      {skill.enabled ? 'Enabled' : 'Disabled'}
+                      {skill.enabled ? '已启用' : '已停用'}
                     </div>
                     <Button
                       variant="outline"
@@ -1113,7 +1137,7 @@ function SkillsGrid({
                       disabled={isActing}
                       onClick={() => onUninstall(skill.id)}
                     >
-                      Uninstall
+                      卸载
                     </Button>
                   </div>
                 ) : skill.installed ? (
@@ -1123,7 +1147,7 @@ function SkillsGrid({
                     disabled={isActing}
                     onClick={() => onUninstall(skill.id)}
                   >
-                    Uninstall
+                    卸载
                   </Button>
                 ) : (
                   <Button
@@ -1131,7 +1155,7 @@ function SkillsGrid({
                     disabled={isActing}
                     onClick={() => onInstall(skill.id)}
                   >
-                    Install
+                    安装
                   </Button>
                 )}
               </div>
@@ -1147,7 +1171,7 @@ type FeaturedGridProps = {
   skills: Array<SkillSummary>
   loading: boolean
   actionSkillId: string | null
-  onOpenDetails: (skill: SkillSummary) => void
+  onOpen详情: (skill: SkillSummary) => void
   onInstall: (skillId: string) => void
   onUninstall: (skillId: string) => void
 }
@@ -1156,7 +1180,7 @@ function FeaturedGrid({
   skills,
   loading,
   actionSkillId,
-  onOpenDetails,
+  onOpen详情,
   onInstall,
   onUninstall,
 }: FeaturedGridProps) {
@@ -1189,7 +1213,7 @@ function FeaturedGrid({
                 <h3 className="text-lg font-medium text-ink text-balance">
                   {skill.icon} {skill.name}
                 </h3>
-                <p className="text-sm text-primary-500">by {skill.author}</p>
+                <p className="text-sm text-primary-500">作者：{skill.author}</p>
               </div>
 
               <span
@@ -1200,7 +1224,7 @@ function FeaturedGrid({
                     : 'border-primary-200 bg-primary-100/60 text-primary-500',
                 )}
               >
-                {skill.installed ? 'Installed' : 'Staff Pick'}
+                {skill.installed ? '已安装' : '精选'}
               </span>
             </div>
 
@@ -1212,9 +1236,9 @@ function FeaturedGrid({
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => onOpenDetails(skill)}
+                onClick={() => onOpen详情(skill)}
               >
-                Details
+                详情
               </Button>
               {skill.installed ? (
                 <Button
@@ -1223,7 +1247,7 @@ function FeaturedGrid({
                   disabled={isActing}
                   onClick={() => onUninstall(skill.id)}
                 >
-                  Uninstall
+                  卸载
                 </Button>
               ) : (
                 <Button
@@ -1231,7 +1255,7 @@ function FeaturedGrid({
                   disabled={isActing}
                   onClick={() => onInstall(skill.id)}
                 >
-                  Install
+                  安装
                 </Button>
               )}
             </div>

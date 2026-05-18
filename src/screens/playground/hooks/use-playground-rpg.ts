@@ -358,17 +358,18 @@ export function usePlaygroundRpg() {
       completedQuest = quest
       return completeQuestState(next, quest)
     })
-    if (completedQuest) {
-      pushToast('quest', 'Quest Complete', completedQuest.title)
-      pushToast('xp', '+ XP', `+${completedQuest.reward.xp} XP`)
-      if (completedQuest.reward.items?.length) {
-        for (const itemId of completedQuest.reward.items) {
+    const questForToast = completedQuest as PlaygroundQuest | null
+    if (questForToast) {
+      pushToast('quest', 'Quest Complete', questForToast.title)
+      pushToast('xp', '+ XP', `+${questForToast.reward.xp} XP`)
+      if (questForToast.reward.items?.length) {
+        for (const itemId of questForToast.reward.items) {
           const item = itemById(itemId)
           if (item) pushToast('item', '+ Item', item.name)
         }
       }
-      if (completedQuest.reward.title) {
-        pushToast('title', 'Title Unlocked', completedQuest.reward.title)
+      if (questForToast.reward.title) {
+        pushToast('title', 'Title Unlocked', questForToast.reward.title)
       }
     }
   }, [pushToast])

@@ -8,6 +8,9 @@ import {
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import appCss from '../styles.css?url'
+import { getRootSurfaceState } from './-root-layout-state'
+import type { AuthStatus } from '@/lib/claude-auth'
+import { fetchClaudeAuthStatus } from '@/lib/claude-auth'
 import { SearchModal } from '@/components/search/search-modal'
 import { UsageMeter } from '@/components/usage-meter'
 import { TerminalShortcutListener } from '@/components/terminal-shortcut-listener'
@@ -27,8 +30,6 @@ import {
 } from '@/components/onboarding/claude-onboarding'
 import { ErrorBoundary } from '@/components/error-boundary'
 import { LoginScreen } from '@/components/auth/login-screen'
-import { fetchClaudeAuthStatus, type AuthStatus } from '@/lib/claude-auth'
-import { getRootSurfaceState } from './-root-layout-state'
 
 const APP_CSP = [
   "default-src 'self'",
@@ -57,6 +58,12 @@ const VALID_THEMES = [
   'claude-classic-light',
   'claude-slate',
   'claude-slate-light',
+  'matrix',
+  'matrix-light',
+  'scifi',
+  'scifi-light',
+  'workspace-pro',
+  'workspace-pro-light',
 ]
 
 const themeScript = `
@@ -67,7 +74,7 @@ const themeScript = `
     const root = document.documentElement
     const storedTheme = localStorage.getItem('${THEME_STORAGE_KEY}')
     const theme = ${JSON.stringify(VALID_THEMES)}.includes(storedTheme) ? storedTheme : '${DEFAULT_THEME}'
-    const lightThemes = ['claude-nous-light', 'claude-official-light', 'claude-classic-light', 'claude-slate-light']
+    const lightThemes = ['claude-nous-light', 'claude-official-light', 'claude-classic-light', 'claude-slate-light', 'matrix-light', 'scifi-light', 'workspace-pro-light']
     const isDark = !lightThemes.includes(theme)
     root.classList.remove('light', 'dark', 'system')
     root.classList.add(isDark ? 'dark' : 'light')
@@ -98,9 +105,15 @@ const themeColorScript = `
       'claude-classic-light': '#F5F2ED',
       'claude-slate': '#0d1117',
       'claude-slate-light': '#F6F8FA',
+      'matrix': '#020804',
+      'matrix-light': '#F4FFF6',
+      'scifi': '#060B18',
+      'scifi-light': '#EEF1F5',
+      'workspace-pro': '#0F172A',
+      'workspace-pro-light': '#F6F7FB',
     }
     const nextColor = colors[theme] || colors['${DEFAULT_THEME}']
-    const isDark = !['claude-nous-light', 'claude-official-light', 'claude-classic-light', 'claude-slate-light'].includes(String(theme))
+    const isDark = !['claude-nous-light', 'claude-official-light', 'claude-classic-light', 'claude-slate-light', 'matrix-light', 'scifi-light', 'workspace-pro-light'].includes(String(theme))
 
     let meta = document.querySelector('meta[name="theme-color"]')
     if (!meta) {
@@ -221,7 +234,10 @@ export function wrapInlineScript(source: string): string {
 }
 
 type ServiceWorkerLike = {
-  register: (scriptURL: string, options?: RegistrationOptions) => Promise<unknown>
+  register: (
+    scriptURL: string,
+    options?: RegistrationOptions,
+  ) => Promise<unknown>
 }
 
 type CachesLike = {
@@ -251,20 +267,35 @@ export async function registerAppServiceWorker({
 }
 
 function RootLayout() {
-  const { settings } = useSettings()
+const { settings } = useSettings()
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const isHermesWorldLandingRoute =
     pathname === '/hermes-world' ||
     pathname.startsWith('/hermes-world/') ||
     pathname === '/world' ||
     pathname.startsWith('/world/')
-  const isGameSurfaceRoute = isHermesWorldLandingRoute || pathname === '/playground' || pathname.startsWith('/playground/')
+  const isGameSurfaceRoute =
+    isHermesWorldLandingRoute ||
+    pathname === '/playground' ||
+    pathname.startsWith('/playground/')
   const [onboardingComplete, setOnboardingComplete] = useState<boolean | null>(
     null,
   )
   const [authStatus, setAuthStatus] = useState<AuthStatus | null>(null)
   const [mounted, setMounted] = useState(false)
   useApplyChatWidth()
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const desktop = window as Window & {
+      hermesDesktop?: {
+        bootstrap: {
+          setCurrentRoute: (pathname?: string) => Promise<unknown>
+        }
+      }
+    }
+    desktop.hermesDesktop?.bootstrap.setCurrentRoute(pathname)
+  }, [pathname])
 
   useEffect(() => {
     setMounted(true)
@@ -294,7 +325,7 @@ function RootLayout() {
             modelConfigured?: boolean
           } | null,
         ) => {
-          if (status?.ok || (status?.chatReady && status?.modelConfigured)) {
+          if (status && (status.ok || (status.chatReady && status.modelConfigured))) {
             localStorage.setItem(ONBOARDING_KEY, 'true')
             syncOnboardingCompletion()
           }
@@ -374,7 +405,8 @@ function RootLayout() {
           {!isGameSurfaceRoute ? <UsageMeter visible={settings.showUsageMeter} /> : null}
           {!isHermesWorldLandingRoute ? <KeyboardShortcutsModal /> : null}
           {!isHermesWorldLandingRoute ? <UpdateCenterNotifier /> : null}
-          {rootSurfaceState.showPostOnboardingOverlays && !isGameSurfaceRoute ? (
+          {rootSurfaceState.showPostOnboardingOverlays &&
+          !isGameSurfaceRoute ? (
             <>
               <MobilePromptTrigger />
               <OnboardingTour />
@@ -388,9 +420,10 @@ function RootLayout() {
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="zh-CN" className="notranslate" translate="no" suppressHydrationWarning>
       <head>
         <meta httpEquiv="Content-Security-Policy" content={APP_CSP} />
+        <meta name="google" content="notranslate" />
         <script
           dangerouslySetInnerHTML={{
             __html: wrapInlineScript(`
@@ -415,7 +448,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           }}
         />
       </head>
-      <body>
+      <body className="notranslate" translate="no">
         <script
           dangerouslySetInnerHTML={{
             __html: wrapInlineScript(`
@@ -460,10 +493,20 @@ function RootDocument({ children }: { children: React.ReactNode }) {
                 txt = '#24292f';
                 muted = '#57606A';
                 accent = '#3b82f6';
+              } else if (theme === 'workspace-pro') {
+                bg = '#0F172A';
+                txt = '#E5E7EB';
+                muted = '#94A3B8';
+                accent = '#7C3AED';
+              } else if (theme === 'workspace-pro-light') {
+                bg = '#F6F7FB';
+                txt = '#111827';
+                muted = '#64748B';
+                accent = '#2563EB';
               }
             } catch(e){}
 
-            var isDark = !['claude-nous-light','claude-official-light','claude-classic-light','claude-slate-light'].includes(theme);
+            var isDark = !['claude-nous-light','claude-official-light','claude-classic-light','claude-slate-light','matrix-light','scifi-light','workspace-pro-light'].includes(theme);
             var quips = ["Consulting the oracle...","Loading ancient knowledge...","Warming up the messenger...","Calibrating tool chain...","Summoning your agent...","Preparing the workspace...","Bridging realms...","Initializing agent runtime..."];
             var quip = quips[Math.floor(Math.random() * quips.length)];
 
@@ -494,8 +537,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
                 setTimeout(function(){ el.remove(); }, 500);
               }, 300);
             };
-            // Fallback: always dismiss after 5s
-            setTimeout(function(){ window.__dismissSplash && window.__dismissSplash(); }, 5000);
+            // Fallback: never let the brand splash block the daily workbench.
+            setTimeout(function(){ window.__dismissSplash && window.__dismissSplash(); }, 2500);
             // Fast dismiss: returning users skip quickly
             try {
               if (localStorage.getItem('claude-claude-url') || localStorage.getItem('claude-url')) {
@@ -516,10 +559,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             function check() {
               var el = document.querySelector('nav, aside, .workspace-shell, [data-testid]');
               var elapsed = Date.now() - start;
-              if (el && elapsed > 2500) { window.__dismissSplash && window.__dismissSplash(); }
+              if (el && elapsed > 900) { window.__dismissSplash && window.__dismissSplash(); }
               else { setTimeout(check, 200); }
             }
-            setTimeout(check, 2500);
+            setTimeout(check, 900);
           })()
         `),
           }}

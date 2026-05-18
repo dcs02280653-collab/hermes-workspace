@@ -1,8 +1,11 @@
 import {
   BubbleChatAddIcon,
+  Chat01Icon,
   CheckmarkCircle02Icon,
+  CommandLineIcon,
   ConsoleIcon,
   Edit02Icon,
+  File01Icon,
   Moon02Icon,
   PuzzleIcon,
   Settings02Icon,
@@ -10,8 +13,8 @@ import {
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { useQuery } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
-import { useEffect, useMemo, useState } from 'react'
+import { useNavigate, useRouterState } from '@tanstack/react-router'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   Area,
   AreaChart,
@@ -51,6 +54,7 @@ import { cn } from '@/lib/utils'
 import { applyTheme, useSettingsStore } from '@/hooks/use-settings'
 import { openHamburgerMenu } from '@/components/mobile-hamburger-menu'
 import { useFeatureAvailable } from '@/hooks/use-feature-available'
+import { toast } from '@/components/ui/toast'
 
 // `IconSvgObject` isn't exported from @hugeicons/react; reuse the
 // inferred type from a real icon import for prop typing.
@@ -175,7 +179,10 @@ function EnhancedBadge({ label = 'Enhanced API' }: { label?: string }) {
       className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em]"
       style={{
         border: `1px solid ${themeColor('--theme-accent-border', 'rgba(245, 158, 11, 0.28)')}`,
-        background: themeColor('--theme-accent-subtle', 'rgba(245, 158, 11, 0.12)'),
+        background: themeColor(
+          '--theme-accent-subtle',
+          'rgba(245, 158, 11, 0.12)',
+        ),
         color: themeColor('--theme-accent', '#f59e0b'),
       }}
     >
@@ -300,15 +307,35 @@ function ActivityChart({
           >
             <defs>
               <linearGradient id="g-sessions" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={palette.accent} stopOpacity={0.3} />
-                <stop offset="100%" stopColor={palette.accent} stopOpacity={0} />
+                <stop
+                  offset="0%"
+                  stopColor={palette.accent}
+                  stopOpacity={0.3}
+                />
+                <stop
+                  offset="100%"
+                  stopColor={palette.accent}
+                  stopOpacity={0}
+                />
               </linearGradient>
               <linearGradient id="g-messages" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={palette.success} stopOpacity={0.2} />
-                <stop offset="100%" stopColor={palette.success} stopOpacity={0} />
+                <stop
+                  offset="0%"
+                  stopColor={palette.success}
+                  stopOpacity={0.2}
+                />
+                <stop
+                  offset="100%"
+                  stopColor={palette.success}
+                  stopOpacity={0}
+                />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke={palette.border} opacity={0.45} />
+            <CartesianGrid
+              strokeDasharray="3 3"
+              stroke={palette.border}
+              opacity={0.45}
+            />
             <XAxis
               dataKey="date"
               tick={{ fontSize: 10, fill: palette.muted }}
@@ -364,11 +391,17 @@ function ActivityChart({
       </div>
       <div className="mt-2 flex items-center gap-5 text-[10px] text-muted">
         <span className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full" style={{ background: palette.accent }} />
+          <span
+            className="size-2 rounded-full"
+            style={{ background: palette.accent }}
+          />
           Sessions
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full" style={{ background: palette.success }} />
+          <span
+            className="size-2 rounded-full"
+            style={{ background: palette.success }}
+          />
           Messages
         </span>
       </div>
@@ -391,7 +424,9 @@ function SkillsWidget({
   const skillsQuery = useQuery({
     queryKey: ['claude-skills'],
     queryFn: async () => {
-      const res = await fetch('/api/skills?tab=installed&limit=200&summary=search')
+      const res = await fetch(
+        '/api/skills?tab=installed&limit=200&summary=search',
+      )
       if (!res.ok) return []
       const data = await res.json()
       return (data?.skills ?? []) as Array<Record<string, unknown>>
@@ -418,8 +453,7 @@ function SkillsWidget({
   const enabled = skills.filter((s) => s.enabled !== false).length
   const usedThisWindow = usage?.distinctSkills ?? null
   const topUsed = usage?.topSkills[0]
-  const topInstalled =
-    skills.find((s) => s.enabled !== false) ?? skills.at(0)
+  const topInstalled = skills.find((s) => s.enabled !== false) ?? skills.at(0)
   const topName = topUsed?.skill ?? String(topInstalled?.name ?? '—')
 
   return (
@@ -470,6 +504,545 @@ function SkillsWidget({
             : `${enabled} enabled · top: ${topName}`}
       </div>
     </button>
+  )
+}
+
+type DesktopBootstrapStatus = {
+  hermesInstalled: boolean
+  gatewayReachable: boolean
+  dashboardReachable: boolean
+  installerRunning: boolean
+  localServerReady: boolean
+  localServerPort: number
+  openAtLogin: boolean
+}
+
+type HermesDesktopAPI = {
+  bootstrap: {
+    status: () => Promise<DesktopBootstrapStatus>
+    startBackend: () => Promise<unknown>
+    openLogs: () => Promise<unknown>
+    showWindow: (pathname?: string) => Promise<unknown>
+    openRoute: (pathname?: string) => Promise<unknown>
+    setOpenAtLogin: (enabled: boolean) => Promise<unknown>
+  }
+}
+
+
+type SwarmMissionDashboardSummary = {
+  id: string
+  title: string
+  state: string
+  updatedAt: number
+  assignments?: Array<{
+    id?: string
+    workerId?: string
+    task?: string
+    state?: string
+    reviewRequired?: boolean
+    reviewedAt?: number | null
+  }>
+}
+
+type SwarmMissionListResponse = {
+  ok?: boolean
+  missions?: Array<SwarmMissionDashboardSummary>
+}
+
+type KnowledgeDashboardPage = {
+  path: string
+  title: string
+  status?: string
+  updated?: string
+  modified: string
+}
+
+type KnowledgeDashboardResponse = {
+  pages?: Array<KnowledgeDashboardPage>
+  exists?: boolean
+}
+
+
+function getHermesDesktopAPI(): HermesDesktopAPI | null {
+  if (typeof window === 'undefined') return null
+  return (
+    (window as Window & { hermesDesktop?: HermesDesktopAPI }).hermesDesktop ??
+    null
+  )
+}
+
+function DesktopHealthCard({
+  palette,
+}: {
+  palette: ReturnType<typeof readDashboardPalette>
+}) {
+  const desktop = useMemo(() => getHermesDesktopAPI(), [])
+  const [status, setStatus] = useState<DesktopBootstrapStatus | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [refreshing, setRefreshing] = useState(false)
+
+  const refresh = useCallback(async () => {
+    if (!desktop) return
+    setRefreshing(true)
+    setError(null)
+    try {
+      const next = await desktop.bootstrap.status()
+      setStatus(next)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setRefreshing(false)
+    }
+  }, [desktop])
+
+  useEffect(() => {
+    void refresh()
+    if (!desktop) return undefined
+    const timer = window.setInterval(() => {
+      void refresh()
+    }, 5_000)
+    return () => window.clearInterval(timer)
+  }, [desktop, refresh])
+
+  const repair = useCallback(async () => {
+    if (!desktop) return
+    setRefreshing(true)
+    setError(null)
+    try {
+      await desktop.bootstrap.startBackend()
+      await refresh()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setRefreshing(false)
+    }
+  }, [desktop, refresh])
+
+  const openLogs = useCallback(async () => {
+    await desktop?.bootstrap.openLogs()
+  }, [desktop])
+
+  const openSwarm = useCallback(async () => {
+    if (!desktop) return
+    await desktop.bootstrap.openRoute('/swarm')
+  }, [desktop])
+
+  const openRoot = useCallback(async () => {
+    if (!desktop) return
+    await desktop.bootstrap.showWindow('/')
+  }, [desktop])
+
+  const toggleOpenAtLogin = useCallback(async () => {
+    if (!desktop || !status) return
+    setRefreshing(true)
+    setError(null)
+    try {
+      await desktop.bootstrap.setOpenAtLogin(!status.openAtLogin)
+      await refresh()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setRefreshing(false)
+    }
+  }, [desktop, refresh, status])
+
+  if (!desktop) return null
+
+  const renderStatus = (
+    label: string,
+    ok: boolean,
+    detail?: string,
+  ): ReactNode => (
+    <div
+      className="flex items-center justify-between rounded-lg border px-3 py-2 text-xs"
+      style={{
+        borderColor: palette.border,
+        background: alpha(palette.card, 0.75),
+      }}
+    >
+      <div className="flex flex-col gap-0.5">
+        <span className="font-semibold text-ink">{label}</span>
+        {detail ? <span className="text-[10px] text-muted">{detail}</span> : null}
+      </div>
+      <span
+        className="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em]"
+        style={{
+          background: ok
+            ? alpha(palette.success, 0.18)
+            : alpha(palette.danger, 0.18),
+          color: ok ? palette.success : palette.danger,
+        }}
+      >
+        {ok ? 'ready' : 'offline'}
+      </span>
+    </div>
+  )
+
+  return (
+    <GlassCard
+      title="Desktop health"
+      titleRight={
+        <span className="text-[10px] text-muted">
+          {refreshing ? 'refreshing…' : 'live bridge'}
+        </span>
+      }
+      accentColor={palette.success}
+    >
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+        {renderStatus(
+          'Workspace server',
+          Boolean(status?.localServerReady),
+          `port ${status?.localServerPort ?? '—'}`,
+        )}
+        {renderStatus(
+          'Hermes gateway',
+          Boolean(status?.gatewayReachable),
+          status?.hermesInstalled ? 'backend reachable' : 'not installed yet',
+        )}
+        {renderStatus(
+          'Dashboard backend',
+          Boolean(status?.dashboardReachable),
+          status?.dashboardReachable ? 'dashboard ready' : 'waiting for dashboard',
+        )}
+        {renderStatus(
+          'Installer',
+          !status?.installerRunning,
+          status?.installerRunning ? 'bootstrap in progress' : 'idle',
+        )}
+        {renderStatus(
+          'Launch at login',
+          Boolean(status?.openAtLogin),
+          status?.openAtLogin ? 'enabled' : 'disabled',
+        )}
+      </div>
+
+      {error ? (
+        <div
+          className="mt-3 rounded-lg border px-3 py-2 text-xs"
+          style={{
+            borderColor: alpha(palette.danger, 0.35),
+            background: alpha(palette.danger, 0.08),
+            color: palette.danger,
+          }}
+        >
+          {error}
+        </div>
+      ) : null}
+
+      <div className="mt-3 flex flex-wrap gap-2">
+        <SecondaryAction
+          label={refreshing ? 'Refreshing' : 'Refresh'}
+          icon={Settings02Icon}
+          onClick={() => void refresh()}
+          disabled={refreshing}
+        />
+        <SecondaryAction
+          label="Repair backend"
+          icon={PuzzleIcon}
+          onClick={() => void repair()}
+          disabled={refreshing}
+        />
+        <SecondaryAction
+          label="Open logs"
+          icon={ConsoleIcon}
+          onClick={() => void openLogs()}
+          disabled={refreshing}
+        />
+        <SecondaryAction
+          label="Open Swarm"
+          icon={BubbleChatAddIcon}
+          onClick={() => void openSwarm()}
+          disabled={refreshing}
+        />
+        <SecondaryAction
+          label={status?.openAtLogin ? 'Disable launch at login' : 'Enable launch at login'}
+          icon={CheckmarkCircle02Icon}
+          onClick={() => void toggleOpenAtLogin()}
+          disabled={refreshing}
+        />
+        <SecondaryAction
+          label="Open home"
+          icon={Edit02Icon}
+          onClick={() => void openRoot()}
+          disabled={refreshing}
+        />
+      </div>
+    </GlassCard>
+  )
+}
+
+function TodayContextCard({
+  palette,
+  overview,
+  sessionRows,
+
+  missions,
+  knowledge,
+  onOpenLatestSession,
+  onOpenSwarm,
+  onOpenLogs,
+  onOpenTasks,
+  onOpenKnowledge,
+
+}: {
+  palette: ReturnType<typeof readDashboardPalette>
+  overview: DashboardOverview | null
+  sessionRows: Array<SessionRowData>
+
+  missions: Array<SwarmMissionDashboardSummary>
+  knowledge: KnowledgeDashboardResponse | null
+  onOpenLatestSession: (sessionKey: string) => void
+  onOpenSwarm: () => void
+  onOpenLogs: () => void
+  onOpenTasks: () => void
+  onOpenKnowledge: () => void
+
+}) {
+  const latestSession: SessionRowData | null =
+    sessionRows.length > 0 ? sessionRows[0] : null
+  const hasLatestSession = latestSession !== null
+  const incident = overview?.incidents[0] ?? null
+  const cronFailure = overview?.cron?.recentFailures[0] ?? null
+  const topSkill = overview?.skillsUsage?.topSkills[0]?.skill ?? null
+  const activeAgents = overview?.status?.activeAgents ?? null
+  const gatewayState = overview?.status?.gatewayState ?? 'unknown'
+  const nextRunAt = overview?.cron?.nextRunAt ?? null
+
+
+  const missionAssignments = missions.flatMap((mission) => mission.assignments ?? [])
+  const openAssignments = missionAssignments.filter((assignment) => {
+    const state = assignment.state ?? ''
+    return state !== 'done' && state !== 'cancelled'
+  })
+  const reviewAssignments = openAssignments.filter((assignment) => {
+    const state = assignment.state ?? ''
+    return state === 'reviewing' || (assignment.reviewRequired && state === 'checkpointed')
+  })
+  const blockedAssignments = openAssignments.filter((assignment) => {
+    const state = assignment.state ?? ''
+    return state === 'blocked' || state === 'needs_input'
+  })
+  const latestMissionTitle = missions.length > 0 ? missions[0].title : null
+
+  const knowledgePages = knowledge?.pages ?? []
+  const reviewLikePages = knowledgePages.filter((page) => {
+    const status = (page.status ?? '').toLowerCase()
+    return status.includes('review') || status.includes('pending') || status.includes('todo')
+  })
+  const recentlyUpdatedKnowledgeTitle = knowledgePages.length > 0
+    ? [...knowledgePages]
+        .sort((a, b) => Date.parse(b.updated ?? b.modified) - Date.parse(a.updated ?? a.modified))[0]
+        .title
+    : null
+
+  const recommendation = blockedAssignments.length > 0
+    ? {
+        label: 'Resolve blocked work',
+        reason: `${blockedAssignments.length} swarm assignment${blockedAssignments.length === 1 ? '' : 's'} blocked`,
+        onSelect: onOpenTasks,
+      }
+    : incident
+      ? {
+          label: 'Check logs',
+          reason: incident.label,
+          onSelect: onOpenLogs,
+        }
+      : cronFailure
+        ? {
+            label: 'Inspect failed cron',
+            reason: cronFailure.name,
+            onSelect: onOpenLogs,
+          }
+        : reviewAssignments.length > 0
+          ? {
+              label: 'Review queued work',
+              reason: `${reviewAssignments.length} assignment${reviewAssignments.length === 1 ? '' : 's'} waiting for review`,
+              onSelect: onOpenSwarm,
+            }
+          : hasLatestSession
+            ? {
+                label: 'Continue latest session',
+                reason: latestSession.title,
+                onSelect: () => onOpenLatestSession(latestSession.key),
+              }
+            : reviewLikePages.length > 0
+              ? {
+                  label: 'Open knowledge inbox',
+                  reason: `${reviewLikePages.length} knowledge page${reviewLikePages.length === 1 ? '' : 's'} pending/review`,
+                  onSelect: onOpenKnowledge,
+                }
+              : {
+                  label: 'Open Swarm',
+                  reason: 'No recent session yet',
+                  onSelect: onOpenSwarm,
+                }
+
+
+  return (
+    <GlassCard
+      title="Today’s context"
+      titleRight={<span className="text-[10px] text-muted">auto summary</span>}
+      accentColor={palette.accentSecondary}
+    >
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+        <div className="rounded-lg border px-3 py-2" style={{ borderColor: palette.border }}>
+          <div className="text-[10px] uppercase tracking-[0.14em] text-muted">
+            Gateway
+          </div>
+          <div className="mt-1 text-sm font-semibold text-ink">{gatewayState}</div>
+        </div>
+        <div className="rounded-lg border px-3 py-2" style={{ borderColor: palette.border }}>
+          <div className="text-[10px] uppercase tracking-[0.14em] text-muted">
+            Active agents
+          </div>
+          <div className="mt-1 text-sm font-semibold text-ink">
+            {activeAgents === null ? '—' : String(activeAgents)}
+          </div>
+        </div>
+        <div className="rounded-lg border px-3 py-2" style={{ borderColor: palette.border }}>
+          <div className="text-[10px] uppercase tracking-[0.14em] text-muted">
+
+            Open work
+          </div>
+          <div className="mt-1 text-sm font-semibold text-ink">
+            {openAssignments.length > 0 ? `${openAssignments.length} active` : 'none'}
+          </div>
+          {latestMissionTitle ? (
+            <div className="mt-1 line-clamp-1 text-[11px] text-muted">{latestMissionTitle}</div>
+          ) : null}
+        </div>
+        <div className="rounded-lg border px-3 py-2" style={{ borderColor: palette.border }}>
+          <div className="text-[10px] uppercase tracking-[0.14em] text-muted">
+            Knowledge pulse
+          </div>
+          <div className="mt-1 text-sm font-semibold text-ink">
+            {reviewLikePages.length > 0 ? `${reviewLikePages.length} review` : recentlyUpdatedKnowledgeTitle ? 'updated' : 'none'}
+          </div>
+          <div className="mt-1 line-clamp-1 text-[11px] text-muted">
+            {recentlyUpdatedKnowledgeTitle ? recentlyUpdatedKnowledgeTitle : nextRunAt ? `next cron ${new Date(nextRunAt).toLocaleString()}` : 'no recent knowledge update'}
+
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-2 text-[10px]">
+        {incident ? (
+          <span
+            className="rounded-full border px-2 py-1 font-semibold uppercase tracking-[0.12em]"
+            style={{
+              borderColor: alpha(palette.danger, 0.3),
+              background: alpha(palette.danger, 0.1),
+              color: palette.danger,
+            }}
+          >
+            Incident: {incident.label}
+          </span>
+        ) : null}
+        {cronFailure ? (
+          <span
+            className="rounded-full border px-2 py-1 font-semibold uppercase tracking-[0.12em]"
+            style={{
+              borderColor: alpha(palette.warning, 0.3),
+              background: alpha(palette.warning, 0.1),
+              color: palette.warning,
+            }}
+          >
+            Cron: {cronFailure.name}
+          </span>
+        ) : null}
+        {topSkill ? (
+          <span
+            className="rounded-full border px-2 py-1 font-semibold uppercase tracking-[0.12em]"
+            style={{
+              borderColor: alpha(palette.accent, 0.3),
+              background: alpha(palette.accent, 0.1),
+              color: palette.accent,
+            }}
+          >
+            Top skill: {topSkill}
+          </span>
+        ) : null}
+
+        {reviewAssignments.length > 0 ? (
+          <span
+            className="rounded-full border px-2 py-1 font-semibold uppercase tracking-[0.12em]"
+            style={{
+              borderColor: alpha(palette.accentSecondary, 0.3),
+              background: alpha(palette.accentSecondary, 0.1),
+              color: palette.accentSecondary,
+            }}
+          >
+            Review: {reviewAssignments.length}
+          </span>
+        ) : null}
+        {reviewLikePages.length > 0 ? (
+          <span
+            className="rounded-full border px-2 py-1 font-semibold uppercase tracking-[0.12em]"
+            style={{
+              borderColor: alpha(palette.success, 0.3),
+              background: alpha(palette.success, 0.1),
+              color: palette.success,
+            }}
+          >
+            Knowledge: {reviewLikePages.length}
+          </span>
+        ) : null}
+
+      </div>
+
+      <div
+        className="mt-3 rounded-lg border px-3 py-2"
+        style={{
+          borderColor: alpha(palette.accentSecondary, 0.25),
+          background: alpha(palette.accentSecondary, 0.08),
+        }}
+      >
+        <div className="text-[10px] uppercase tracking-[0.14em] text-muted">
+          Recommended next step
+        </div>
+        <div className="mt-1 text-sm font-semibold text-ink">
+          {recommendation.label}
+        </div>
+        <div className="mt-0.5 text-xs text-muted">{recommendation.reason}</div>
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-2">
+        <SecondaryAction
+          label={recommendation.label}
+          icon={Chat01Icon}
+          onClick={() => recommendation.onSelect()}
+        />
+        <SecondaryAction
+          label="Open Swarm"
+          icon={CommandLineIcon}
+          onClick={onOpenSwarm}
+        />
+        <SecondaryAction
+
+          label="Open tasks"
+          icon={CheckmarkCircle02Icon}
+          onClick={onOpenTasks}
+        />
+        <SecondaryAction
+          label="Open knowledge"
+          icon={File01Icon}
+          onClick={onOpenKnowledge}
+        />
+        <SecondaryAction
+          label="Open logs"
+          icon={ConsoleIcon}
+
+          onClick={onOpenLogs}
+        />
+        {hasLatestSession ? (
+          <SecondaryAction
+            label="Open latest"
+            icon={Chat01Icon}
+            onClick={() => onOpenLatestSession(latestSession.key)}
+          />
+        ) : null}
+      </div>
+    </GlassCard>
   )
 }
 
@@ -628,10 +1201,167 @@ function SessionRow({
   )
 }
 
+function WorkbenchHero({
+  sessions,
+  sessionsUnavailable,
+  onContinueMainline,
+  onNewChat,
+  onOpenBlocks,
+  onTodayAudit,
+  isContinueMainlinePending,
+}: {
+  sessions: Array<SessionRowData>
+  sessionsUnavailable: boolean
+  onContinueMainline: () => void
+  onNewChat: () => void
+  onOpenBlocks: () => void
+  onTodayAudit: () => void
+  isContinueMainlinePending: boolean
+}) {
+  const activeCount = sessions.filter((session) =>
+    /running|active|executing|thinking|pending|queued/i.test(
+      `${session.status} ${session.kind}`,
+    ),
+  ).length
+  const recentCount = sessions.filter((session) => {
+    if (!session.updatedAt) return false
+    return Date.now() - session.updatedAt < 1000 * 60 * 60 * 24
+  }).length
+  const lastTitle = sessions[0]?.title || '暂无最近任务'
+
+  return (
+    <section data-testid="dashboard-workbench-hero" className="relative overflow-hidden rounded-[1.5rem] border border-[var(--theme-border)] bg-[linear-gradient(135deg,color-mix(in_srgb,var(--theme-card)_92%,transparent),color-mix(in_srgb,var(--theme-accent)_10%,var(--theme-card2)))] p-5 shadow-[var(--theme-shadow-2)] md:p-6">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full opacity-60 blur-3xl"
+        style={{
+          background:
+            'radial-gradient(circle, color-mix(in srgb, var(--theme-accent) 34%, transparent), transparent 70%)',
+        }}
+      />
+      <div className="relative z-10 grid gap-5 lg:grid-cols-[1.35fr_0.65fr] lg:items-end">
+        <div className="space-y-4">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--theme-accent-border)] bg-[var(--theme-accent-subtle)] px-3 py-1 text-xs font-semibold text-[var(--theme-accent)]">
+            <span className="size-1.5 rounded-full bg-[var(--theme-success)]" />
+            托管工作台 · 中文 Agent 入口
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight text-[var(--theme-text)] md:text-4xl">
+              今天让 Hermes 帮你推进什么？
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--theme-muted)] md:text-base">
+              从自然语言发起任务，把多智能体执行、任务看板、运行结果和系统健康收拢到一个工作台。
+            </p>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2" aria-label="今日入口">
+            <button
+              type="button"
+              onClick={onContinueMainline}
+              disabled={isContinueMainlinePending}
+              className="group rounded-2xl border border-[var(--theme-accent-border)] bg-[var(--theme-accent-subtle)] p-3 text-left transition hover:-translate-y-0.5 hover:bg-[color-mix(in_srgb,var(--theme-accent)_18%,var(--theme-card))] disabled:cursor-wait disabled:opacity-80"
+            >
+              <span className="flex items-center gap-2 text-sm font-semibold text-[var(--theme-text)]">
+                {isContinueMainlinePending ? (
+                  <span
+                    aria-hidden="true"
+                    className="inline-block size-3 rounded-full border-2 border-current border-r-transparent animate-spin"
+                  />
+                ) : null}
+                {isContinueMainlinePending ? '正在打开主线…' : '继续上次主线'}
+              </span>
+              <span className="mt-1 block text-xs leading-5 text-[var(--theme-muted)]">
+                {isContinueMainlinePending
+                  ? '已开始切换到对话入口，正在准备上下文'
+                  : '自动带入“托管 + 影响面扫描 + 自审计”'}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={onNewChat}
+              className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-card)] p-3 text-left transition hover:-translate-y-0.5 hover:border-[var(--theme-accent-border)]"
+            >
+              <span className="text-sm font-semibold text-[var(--theme-text)]">
+                新建托管任务
+              </span>
+              <span className="mt-1 block text-xs leading-5 text-[var(--theme-muted)]">
+                打开空白输入框，直接说你想完成什么
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={onOpenBlocks}
+              className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-card)] p-3 text-left transition hover:-translate-y-0.5 hover:border-[var(--theme-accent-border)]"
+            >
+              <span className="text-sm font-semibold text-[var(--theme-text)]">
+                查看阻塞与任务
+              </span>
+              <span className="mt-1 block text-xs leading-5 text-[var(--theme-muted)]">
+                进入任务看板，优先处理卡点
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={onTodayAudit}
+              className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-card)] p-3 text-left transition hover:-translate-y-0.5 hover:border-[var(--theme-accent-border)]"
+            >
+              <span className="text-sm font-semibold text-[var(--theme-text)]">
+                今日自审计
+              </span>
+              <span className="mt-1 block text-xs leading-5 text-[var(--theme-muted)]">
+                生成检查清单，发现还需改进的地方
+              </span>
+            </button>
+          </div>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-1">
+          <WorkbenchStat
+            label="进行中"
+            value={sessionsUnavailable ? '—' : String(activeCount)}
+          />
+          <WorkbenchStat
+            label="24h 更新"
+            value={sessionsUnavailable ? '—' : String(recentCount)}
+          />
+          <WorkbenchStat label="最近任务" value={lastTitle} compact />
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function WorkbenchStat({
+  label,
+  value,
+  compact,
+}: {
+  label: string
+  value: string
+  compact?: boolean
+}) {
+  return (
+    <div className="rounded-2xl border border-[var(--theme-border)] bg-[color-mix(in_srgb,var(--theme-card)_86%,transparent)] p-3">
+      <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--theme-muted)]">
+        {label}
+      </div>
+      <div
+        className={cn(
+          'mt-1 font-semibold text-[var(--theme-text)]',
+          compact ? 'line-clamp-2 text-sm leading-5' : 'text-2xl tabular-nums',
+        )}
+      >
+        {value}
+      </div>
+    </div>
+  )
+}
+
 // ── Main Dashboard ───────────────────────────────────────────────
 
 export function DashboardScreen() {
   const navigate = useNavigate()
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
   const skillsAvailable = useFeatureAvailable('skills')
   const sessionsQuery = useQuery({
     // Use a dedicated query key — NOT chatQueryKeys.sessions — to avoid
@@ -710,17 +1440,17 @@ export function DashboardScreen() {
           source: (s.source as string | undefined) ?? null,
           model: (s.model as string | undefined) ?? null,
           messageCount:
-            ((s.messageCount as number | undefined) ??
-              (s.message_count as number | undefined) ??
-              0),
+            (s.messageCount as number | undefined) ??
+            (s.message_count as number | undefined) ??
+            0,
           toolCallCount:
-            ((s.toolCallCount as number | undefined) ??
-              (s.tool_call_count as number | undefined) ??
-              0),
+            (s.toolCallCount as number | undefined) ??
+            (s.tool_call_count as number | undefined) ??
+            0,
           tokenCount:
-            ((s.tokenCount as number | undefined) ??
-              (s.totalTokens as number | undefined) ??
-              0),
+            (s.tokenCount as number | undefined) ??
+            (s.totalTokens as number | undefined) ??
+            0,
           startedAt: (s.startedAt as number | undefined) ?? null,
           updatedAt: (s.updatedAt as number | undefined) ?? null,
         })),
@@ -794,10 +1524,7 @@ export function DashboardScreen() {
   })
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      window.localStorage.setItem(
-        'dashboard.analyticsPeriod',
-        String(period),
-      )
+      window.localStorage.setItem('dashboard.analyticsPeriod', String(period))
     }
   }, [period])
 
@@ -819,34 +1546,125 @@ export function DashboardScreen() {
     staleTime: 5_000,
     refetchInterval: 30_000,
   })
+
+  const missionsQuery = useQuery<Array<SwarmMissionDashboardSummary>>({
+    queryKey: ['dashboard', 'swarm-missions'],
+    queryFn: async () => {
+      const res = await fetch('/api/swarm-missions?limit=20')
+      if (!res.ok) throw new Error(`swarm missions ${res.status}`)
+      const data = (await res.json()) as SwarmMissionListResponse
+      return Array.isArray(data.missions) ? data.missions : []
+    },
+    staleTime: 10_000,
+    refetchInterval: 30_000,
+    retry: 1,
+  })
+
+  const knowledgeQuery = useQuery<KnowledgeDashboardResponse | null>({
+    queryKey: ['dashboard', 'knowledge-list'],
+    queryFn: async () => {
+      const res = await fetch('/api/knowledge/list')
+      if (!res.ok) throw new Error(`knowledge list ${res.status}`)
+      return (await res.json()) as KnowledgeDashboardResponse
+    },
+    staleTime: 60_000,
+    refetchInterval: 120_000,
+    retry: 1,
+  })
+
   const overview = overviewQuery.data ?? null
 
   const palette = useDashboardPalette()
+  const desktopApi = useMemo(() => getHermesDesktopAPI(), [])
 
   const updateSettings = useSettingsStore((state) => state.updateSettings)
+  const [isContinueMainlinePending, setIsContinueMainlinePending] =
+    useState(false)
   const [isDark, setIsDark] = useState(() => {
     if (typeof document === 'undefined') return true
     const dt = document.documentElement.getAttribute('data-theme') || ''
     return !dt.endsWith('-light')
   })
 
+  useEffect(() => {
+    if (!isContinueMainlinePending) return
+    if (pathname.startsWith('/chat')) {
+      setIsContinueMainlinePending(false)
+      return
+    }
+    const timeout = window.setTimeout(() => {
+      setIsContinueMainlinePending(false)
+    }, 10_000)
+    return () => window.clearTimeout(timeout)
+  }, [isContinueMainlinePending, pathname])
+
+  const openNewChat = useCallback(
+    (draft?: string) => {
+      if (typeof window !== 'undefined') {
+        const key = 'claude-draft-new'
+        if (draft?.trim()) window.sessionStorage.setItem(key, draft.trim())
+        else window.sessionStorage.removeItem(key)
+      }
+      void navigate({
+        to: '/chat/$sessionKey',
+        params: { sessionKey: 'new' },
+      })
+    },
+    [navigate],
+  )
+
+  const continueMainline = useCallback(() => {
+    setIsContinueMainlinePending(true)
+    toast('正在打开主线对话，已带入影响面扫描提示…', {
+      type: 'info',
+      duration: 6000,
+    })
+    window.setTimeout(() => {
+      openNewChat(
+        '托管，继续当前项目的主线任务。先做影响面扫描，合理切片，完成后自审计并给我结论。',
+      )
+    }, 250)
+  }, [openNewChat])
+
+  const startTodayAudit = useCallback(() => {
+    openNewChat(
+      '托管，检查今天 Hermes Workspace 还有哪些卡点。先做影响面扫描，只做低风险修复，完成后自审计。',
+    )
+  }, [openNewChat])
+
+
   return (
     <div className="min-h-full">
       {/* Floating mobile nav: hamburger left, theme toggle right */}
-      <div className="md:hidden fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-2 h-12" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
+      <div
+        className="md:hidden fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-2 h-12"
+        style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
+      >
         <button
           type="button"
-          aria-label="Open navigation menu"
+          aria-label="打开导航菜单"
           onClick={openHamburgerMenu}
           className="flex items-center justify-center w-11 h-11 rounded-xl active:bg-white/10 transition-colors touch-manipulation"
         >
-          <svg width="20" height="16" viewBox="0 0 20 16" fill="none" className="opacity-70" style={{ color: 'var(--color-ink, #111)' }}>
-            <path d="M1 1.5H19M1 8H19M1 14.5H13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          <svg
+            width="20"
+            height="16"
+            viewBox="0 0 20 16"
+            fill="none"
+            className="opacity-70"
+            style={{ color: 'var(--color-ink, #111)' }}
+          >
+            <path
+              d="M1 1.5H19M1 8H19M1 14.5H13"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
           </svg>
         </button>
         <button
           type="button"
-          aria-label="Toggle theme"
+          aria-label="切换主题"
           onClick={() => {
             const LIGHT_DARK_PAIRS: Record<string, string> = {
               'claude-nous': 'claude-nous-light',
@@ -858,9 +1676,15 @@ export function DashboardScreen() {
               'claude-slate': 'claude-slate-light',
               'claude-slate-light': 'claude-slate',
             }
-            const cur = document.documentElement.getAttribute('data-theme') || 'claude-official'
-            const nextDataTheme = LIGHT_DARK_PAIRS[cur] || (isDark ? 'claude-official-light' : 'claude-official')
-            import('@/lib/theme').then(({ setTheme }) => { setTheme(nextDataTheme as any) })
+            const cur =
+              document.documentElement.getAttribute('data-theme') ||
+              'claude-official'
+            const nextDataTheme =
+              LIGHT_DARK_PAIRS[cur] ||
+              (isDark ? 'claude-official-light' : 'claude-official')
+            import('@/lib/theme').then(({ setTheme }) => {
+              setTheme(nextDataTheme as any)
+            })
             const nextMode = nextDataTheme.endsWith('-light') ? 'light' : 'dark'
             applyTheme(nextMode)
             updateSettings({ theme: nextMode })
@@ -869,11 +1693,24 @@ export function DashboardScreen() {
           className="flex items-center justify-center w-11 h-11 rounded-xl active:bg-white/10 transition-colors touch-manipulation"
           style={{ color: 'var(--theme-muted)' }}
         >
-          <HugeiconsIcon icon={isDark ? Sun02Icon : Moon02Icon} size={20} strokeWidth={1.5} />
+          <HugeiconsIcon
+            icon={isDark ? Sun02Icon : Moon02Icon}
+            size={20}
+            strokeWidth={1.5}
+          />
         </button>
       </div>
       <div className="px-4 pt-14 md:pt-4 py-4 md:px-8 md:py-6 lg:px-10 space-y-5 pb-28">
-      {/* ── Header: brand lockup left, action cluster right.
+        <WorkbenchHero
+          sessions={sessionRows}
+          sessionsUnavailable={sessionsQuery.isError || sessionsUnavailable}
+          onContinueMainline={continueMainline}
+          onNewChat={() => openNewChat()}
+          onOpenBlocks={() => navigate({ to: '/tasks' })}
+          onTodayAudit={startTodayAudit}
+          isContinueMainlinePending={isContinueMainlinePending}
+        />
+        {/* ── Header: brand lockup left, action cluster right.
            Iteration 010: dropped redundant "Dashboard" eyebrow (the
            page IS the dashboard); promoted "Hermes Workspace" to
            the primary heading at a larger weight. Logo bumped from
@@ -883,319 +1720,335 @@ export function DashboardScreen() {
            (not centered) on purpose: ops dashboards put brand left
            + actions right because that's the spatial hierarchy
            operators expect (Linear, Vercel, Datadog all do this). */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex items-center gap-3">
-          <span
-            className="relative inline-flex shrink-0 items-center justify-center rounded-xl border"
-            style={{
-              width: 44,
-              height: 44,
-              borderColor:
-                'color-mix(in srgb, var(--theme-accent) 35%, var(--theme-border))',
-              background:
-                'linear-gradient(135deg, color-mix(in srgb, var(--theme-accent) 14%, var(--theme-card)), var(--theme-card))',
-              boxShadow:
-                '0 0 0 4px color-mix(in srgb, var(--theme-accent) 6%, transparent)',
-            }}
-          >
-            <img
-              src="/claude-avatar.webp"
-              alt="Hermes Workspace logo"
-              className="size-8 rounded-md"
-              style={{ background: 'transparent' }}
-            />
-          </span>
-          {/* Iter 011: dropped the 'Operator console · vX.Y.Z'
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-center gap-3">
+            <span
+              className="relative inline-flex shrink-0 items-center justify-center rounded-xl border"
+              style={{
+                width: 44,
+                height: 44,
+                borderColor:
+                  'color-mix(in srgb, var(--theme-accent) 35%, var(--theme-border))',
+                background:
+                  'linear-gradient(135deg, color-mix(in srgb, var(--theme-accent) 14%, var(--theme-card)), var(--theme-card))',
+                boxShadow:
+                  '0 0 0 4px color-mix(in srgb, var(--theme-accent) 6%, transparent)',
+              }}
+            >
+              <img
+                src="/claude-avatar.webp"
+                alt="Hermes Workspace logo"
+                className="size-8 rounded-md"
+                style={{ background: 'transparent' }}
+              />
+            </span>
+            {/* Iter 011: dropped the 'Operator console · vX.Y.Z'
               eyebrow. The gateway version is already on the OpsStrip
               (♦ GATEWAY V0.12.0), so the eyebrow was duplicating it.
               Single bold lockup feels cleaner; vertical centering on
               the lockup matches the height of the action cluster on
               the right so they don't visually drift. */}
-          <div className="flex flex-col justify-center">
-            <h1
-              className="text-2xl font-bold tracking-tight"
-              style={{
-                color: 'var(--theme-text)',
-                letterSpacing: '-0.015em',
-                lineHeight: 1.1,
-              }}
-            >
-              Hermes Workspace
-            </h1>
+            <div className="flex flex-col justify-center">
+              <h1
+                className="text-2xl font-bold tracking-tight"
+                style={{
+                  color: 'var(--theme-text)',
+                  letterSpacing: '-0.015em',
+                  lineHeight: 1.1,
+                }}
+              >
+                Hermes Workspace
+              </h1>
+            </div>
           </div>
-        </div>
-        {/* Action row: hierarchy per Hermes Agent review.
+          {/* Action row: hierarchy per Hermes Agent review.
            New Chat is primary (full button + accent), Terminal +
            Skills are secondary, Settings collapses to icon-only. */}
-        <div className="flex w-full flex-wrap items-center justify-end gap-2 lg:max-w-xl">
-          <button
-            type="button"
-            onClick={() =>
-              navigate({
-                to: '/chat/$sessionKey',
-                params: { sessionKey: 'new' },
-              })
-            }
-            className="group relative inline-flex items-center gap-2 overflow-hidden rounded-lg px-3.5 py-2 text-sm font-semibold uppercase tracking-[0.05em] transition-all hover:scale-[1.02] active:scale-[0.99]"
-            style={{
-              background: `linear-gradient(135deg, ${palette.accent}, ${palette.accentSecondary})`,
-              color: 'var(--theme-on-accent, white)',
-              boxShadow: `0 6px 18px -8px ${palette.accent}aa, inset 0 1px 0 0 rgba(255,255,255,0.18)`,
-            }}
-          >
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-0 opacity-0 transition-opacity group-hover:opacity-100"
+          <div className="flex w-full flex-wrap items-center justify-end gap-2 lg:max-w-xl">
+            <button
+              type="button"
+              onClick={() => openNewChat()}
+              className="group relative inline-flex items-center gap-2 overflow-hidden rounded-lg px-3.5 py-2 text-sm font-semibold uppercase tracking-[0.05em] transition-all hover:scale-[1.02] active:scale-[0.99]"
               style={{
-                background:
-                  'linear-gradient(135deg, rgba(255,255,255,0.15), transparent 60%)',
+                background: `linear-gradient(135deg, ${palette.accent}, ${palette.accentSecondary})`,
+                color: 'var(--theme-on-accent, white)',
+                boxShadow: `0 6px 18px -8px ${palette.accent}aa, inset 0 1px 0 0 rgba(255,255,255,0.18)`,
               }}
+            >
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-0 opacity-0 transition-opacity group-hover:opacity-100"
+                style={{
+                  background:
+                    'linear-gradient(135deg, rgba(255,255,255,0.15), transparent 60%)',
+                }}
+              />
+              <HugeiconsIcon
+                icon={BubbleChatAddIcon}
+                size={16}
+                strokeWidth={1.8}
+              />
+              <span>新建对话</span>
+            </button>
+            <SecondaryAction
+              label="终端"
+              icon={ConsoleIcon}
+              onClick={() => navigate({ to: '/terminal' })}
             />
-            <HugeiconsIcon
-              icon={BubbleChatAddIcon}
-              size={16}
-              strokeWidth={1.8}
+            <SecondaryAction
+              label="技能"
+              icon={PuzzleIcon}
+              onClick={() => navigate({ to: '/skills' })}
+              disabled={!skillsAvailable}
             />
-            <span>New Chat</span>
-          </button>
-          <SecondaryAction
-            label="Terminal"
-            icon={ConsoleIcon}
-            onClick={() => navigate({ to: '/terminal' })}
-          />
-          <SecondaryAction
-            label="Skills"
-            icon={PuzzleIcon}
-            onClick={() => navigate({ to: '/skills' })}
-            disabled={!skillsAvailable}
-          />
-          {/* Edit toggle: enters "layout edit mode" where each widget
+            {/* Edit toggle: enters "layout edit mode" where each widget
               shows an X button and a banner appears for re-adding
               hidden widgets. Persisted to localStorage. */}
-          <button
-            type="button"
-            aria-label={layout.editMode ? 'Done editing layout' : 'Edit layout'}
-            title={layout.editMode ? 'Done editing layout' : 'Edit layout'}
-            onClick={layout.toggleEdit}
-            className="inline-flex size-9 items-center justify-center rounded-lg border transition-all hover:scale-[1.05] hover:bg-[var(--theme-card)]/70"
-            style={{
-              borderColor: layout.editMode
-                ? 'var(--theme-accent)'
-                : 'var(--theme-border)',
-              background: layout.editMode
-                ? 'color-mix(in srgb, var(--theme-accent) 14%, transparent)'
-                : 'linear-gradient(135deg, color-mix(in srgb, var(--theme-card) 80%, transparent), transparent)',
-              color: layout.editMode
-                ? 'var(--theme-accent)'
-                : 'var(--theme-muted)',
-            }}
-          >
-            <HugeiconsIcon
-              icon={layout.editMode ? CheckmarkCircle02Icon : Edit02Icon}
-              size={15}
-              strokeWidth={1.7}
-            />
-          </button>
-          <button
-            type="button"
-            aria-label="Settings"
-            title="Settings"
-            onClick={() => navigate({ to: '/settings', search: {} })}
-            className="inline-flex size-9 items-center justify-center rounded-lg border transition-all hover:scale-[1.05] hover:bg-[var(--theme-card)]/70 hover:text-[var(--theme-text)]"
-            style={{
-              borderColor: 'var(--theme-border)',
-              color: 'var(--theme-muted)',
-              background:
-                'linear-gradient(135deg, color-mix(in srgb, var(--theme-card) 80%, transparent), transparent)',
-            }}
-          >
-            <HugeiconsIcon
-              icon={Settings02Icon}
-              size={15}
-              strokeWidth={1.7}
-            />
-          </button>
+            <button
+              type="button"
+              aria-label={layout.editMode ? '完成布局编辑' : '编辑布局'}
+              title={layout.editMode ? '完成布局编辑' : '编辑布局'}
+              onClick={layout.toggleEdit}
+              className="inline-flex size-9 items-center justify-center rounded-lg border transition-all hover:scale-[1.05] hover:bg-[var(--theme-card)]/70"
+              style={{
+                borderColor: layout.editMode
+                  ? 'var(--theme-accent)'
+                  : 'var(--theme-border)',
+                background: layout.editMode
+                  ? 'color-mix(in srgb, var(--theme-accent) 14%, transparent)'
+                  : 'linear-gradient(135deg, color-mix(in srgb, var(--theme-card) 80%, transparent), transparent)',
+                color: layout.editMode
+                  ? 'var(--theme-accent)'
+                  : 'var(--theme-muted)',
+              }}
+            >
+              <HugeiconsIcon
+                icon={layout.editMode ? CheckmarkCircle02Icon : Edit02Icon}
+                size={15}
+                strokeWidth={1.7}
+              />
+            </button>
+            <button
+              type="button"
+              aria-label="设置"
+              title="设置"
+              onClick={() => navigate({ to: '/settings', search: {} })}
+              className="inline-flex size-9 items-center justify-center rounded-lg border transition-all hover:scale-[1.05] hover:bg-[var(--theme-card)]/70 hover:text-[var(--theme-text)]"
+              style={{
+                borderColor: 'var(--theme-border)',
+                color: 'var(--theme-muted)',
+                background:
+                  'linear-gradient(135deg, color-mix(in srgb, var(--theme-card) 80%, transparent), transparent)',
+              }}
+            >
+              <HugeiconsIcon
+                icon={Settings02Icon}
+                size={15}
+                strokeWidth={1.7}
+              />
+            </button>
+          </div>
         </div>
-      </div>
 
-      {/* ── Attention marquee ──
+        {/* ── Attention marquee ──
            Iteration 008: lifted *out* of the OpsStrip into its own
            dedicated row above it. Fixed Eric's 'feels cluttered'
            concern by giving the ticker its own visual chamber
            (warning gradient, separated border) so it doesn't blend
            into the gateway/version/cron line below it. */}
-      {(overview?.incidents.length ?? 0) > 0 ? (
-        <AttentionMarquee overview={overview ?? null} />
-      ) : null}
+        {(overview?.incidents.length ?? 0) > 0 ? (
+          <AttentionMarquee overview={overview ?? null} />
+        ) : null}
 
-      {/* ── Ops strip (gateway + version drift + platforms + cron pulse). ── */}
-      <OpsStrip
-        status={overview?.status ?? null}
-        cron={overview?.cron ?? null}
-        platforms={overview?.platforms ?? []}
-      />
+        {/* ── Ops strip (gateway + version drift + platforms + cron pulse). ── */}
+        <OpsStrip
+          status={overview?.status ?? null}
+          cron={overview?.cron ?? null}
+          platforms={overview?.platforms ?? []}
+        />
 
-      {/* ── Hero Metrics: 3 analytics tiles + Active Model KPI in slot 4 ── */}
-      <HeroMetrics
-        analytics={overview?.analytics ?? null}
-        fallback={{
-          sessions: stats.totalSessions,
-          messages: stats.totalMessages,
-          toolCalls: stats.totalToolCalls,
-          tokens: stats.totalTokens,
-        }}
-        extraTile={
-          <ActiveModelKpi
-            modelInfo={overview?.modelInfo ?? null}
-            analytics={overview?.analytics ?? null}
-          />
-        }
-      />
+        <DesktopHealthCard palette={palette} />
+        <TodayContextCard
+          palette={palette}
+          overview={overview ?? null}
+          sessionRows={sessionRows}
 
-      {/* ── Edit-mode banner (only renders when toggled). ── */}
-      <EditModePanel layout={layout} />
+          missions={missionsQuery.data ?? []}
+          knowledge={knowledgeQuery.data ?? null}
 
-      {/* ── Analytics chart (left) + Top models / Provider mix / Cache
+          onOpenLatestSession={(sessionKey) =>
+            void navigate({
+              to: '/chat/$sessionKey',
+              params: { sessionKey },
+            })
+          }
+          onOpenSwarm={() => void navigate({ to: '/swarm' })}
+          onOpenLogs={() => {
+            void desktopApi?.bootstrap.openLogs()
+          }}
+
+          onOpenTasks={() => void navigate({ to: '/tasks' })}
+          onOpenKnowledge={() => void navigate({ to: '/memory' })}
+
+        />
+
+        {/* ── Hero Metrics: 3 analytics tiles + Active Model KPI in slot 4 ── */}
+        <HeroMetrics
+          analytics={overview?.analytics ?? null}
+          fallback={{
+            sessions: stats.totalSessions,
+            messages: stats.totalMessages,
+            toolCalls: stats.totalToolCalls,
+            tokens: stats.totalTokens,
+          }}
+          extraTile={
+            <ActiveModelKpi
+              modelInfo={overview?.modelInfo ?? null}
+              analytics={overview?.analytics ?? null}
+            />
+          }
+        />
+
+        {/* ── Edit-mode banner (only renders when toggled). ── */}
+        <EditModePanel layout={layout} />
+
+        {/* ── Analytics chart (left) + Top models / Provider mix / Cache
            efficiency stacked on the right. The right-side stack now
            occupies the full vertical of the chart so we don't get the
            floating-card empty-space Eric flagged in iter 008. ── */}
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
-        {layout.isVisible('analytics_chart') ? (
-          <div className="lg:col-span-8">
-            <WidgetShell id="analytics_chart" layout={layout}>
-              <AnalyticsChartCard
-                analytics={overview?.analytics ?? null}
-                insights={overview?.insights ?? []}
-                period={period}
-                onPeriodChange={setPeriod}
-                loading={overviewQuery.isFetching}
-              />
-            </WidgetShell>
-          </div>
-        ) : null}
-        {layout.isVisible('top_models') ||
-        layout.isVisible('provider_mix') ||
-        layout.isVisible('cache_efficiency') ||
-        layout.isVisible('velocity') ||
-        layout.isVisible('cost_ledger') ? (
-          <div
-            className={
-              layout.isVisible('analytics_chart')
-                ? 'flex flex-col gap-3 lg:col-span-4'
-                : 'flex flex-col gap-3 lg:col-span-12'
-            }
-          >
-            {layout.isVisible('top_models') ? (
-              <WidgetShell id="top_models" layout={layout}>
-                <TopModelsCard analytics={overview?.analytics ?? null} />
-              </WidgetShell>
-            ) : null}
-            {layout.isVisible('cache_efficiency') ? (
-              <WidgetShell id="cache_efficiency" layout={layout}>
-                <CacheEfficiencyCard
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+          {layout.isVisible('analytics_chart') ? (
+            <div className="lg:col-span-8">
+              <WidgetShell id="analytics_chart" layout={layout}>
+                <AnalyticsChartCard
                   analytics={overview?.analytics ?? null}
+                  insights={overview?.insights ?? []}
+                  period={period}
+                  onPeriodChange={setPeriod}
+                  loading={overviewQuery.isFetching}
                 />
               </WidgetShell>
-            ) : null}
-            {layout.isVisible('provider_mix') ? (
-              <WidgetShell id="provider_mix" layout={layout}>
-                <ProviderMixCard analytics={overview?.analytics ?? null} />
-              </WidgetShell>
-            ) : null}
-            {layout.isVisible('velocity') ? (
-              <WidgetShell id="velocity" layout={layout}>
-                <VelocityCard analytics={overview?.analytics ?? null} />
-              </WidgetShell>
-            ) : null}
-            {layout.isVisible('cost_ledger') ? (
-              <WidgetShell id="cost_ledger" layout={layout}>
-                <CostLedgerCard
-                  analytics={overview?.analytics ?? null}
-                />
-              </WidgetShell>
-            ) : null}
-          </div>
-        ) : null}
-      </div>
+            </div>
+          ) : null}
+          {layout.isVisible('top_models') ||
+          layout.isVisible('provider_mix') ||
+          layout.isVisible('cache_efficiency') ||
+          layout.isVisible('velocity') ||
+          layout.isVisible('cost_ledger') ? (
+            <div
+              className={
+                layout.isVisible('analytics_chart')
+                  ? 'flex flex-col gap-3 lg:col-span-4'
+                  : 'flex flex-col gap-3 lg:col-span-12'
+              }
+            >
+              {layout.isVisible('top_models') ? (
+                <WidgetShell id="top_models" layout={layout}>
+                  <TopModelsCard analytics={overview?.analytics ?? null} />
+                </WidgetShell>
+              ) : null}
+              {layout.isVisible('cache_efficiency') ? (
+                <WidgetShell id="cache_efficiency" layout={layout}>
+                  <CacheEfficiencyCard
+                    analytics={overview?.analytics ?? null}
+                  />
+                </WidgetShell>
+              ) : null}
+              {layout.isVisible('provider_mix') ? (
+                <WidgetShell id="provider_mix" layout={layout}>
+                  <ProviderMixCard analytics={overview?.analytics ?? null} />
+                </WidgetShell>
+              ) : null}
+              {layout.isVisible('velocity') ? (
+                <WidgetShell id="velocity" layout={layout}>
+                  <VelocityCard analytics={overview?.analytics ?? null} />
+                </WidgetShell>
+              ) : null}
+              {layout.isVisible('cost_ledger') ? (
+                <WidgetShell id="cost_ledger" layout={layout}>
+                  <CostLedgerCard analytics={overview?.analytics ?? null} />
+                </WidgetShell>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
 
-      {/* ── Primary content: Sessions Intelligence (replaces 14d Activity) + side rail ──
+        {/* ── Primary content: Sessions Intelligence (replaces 14d Activity) + side rail ──
            Iteration 006 layout per Eric:
            - Attention now rides the OpsStrip marquee, not the rail.
            - Achievements moved up to sit beside Top Models would push the chart out
              of place; instead it now lives at the *top* of the side rail since the
              rail itself is right of the chart, which produces the same visual order.
            - Logs default off; still toggleable from edit mode for power users. */}
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
-        {/* Iter 013 main column order: Operator Tip first (compact),
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+          {/* Iter 013 main column order: Operator Tip first (compact),
             then Sessions Intelligence (the bottom anchor that grows
             to fill the column to match the side rail height), then
             optional Logs Tail at the bottom for power users in edit
             mode. The column itself is `min-h-full flex` so the
             child Sessions card's `flex-1` actually expands. */}
-        <div className="flex min-h-full flex-col gap-3 lg:col-span-8">
-          {layout.isVisible('operator_tip') ? (
-            <WidgetShell id="operator_tip" layout={layout}>
-              <OperatorTipCard overview={overview ?? null} />
-            </WidgetShell>
-          ) : null}
-          {layout.isVisible('sessions_intelligence') ? (
-            <div className="flex min-h-0 flex-1 flex-col">
-              <WidgetShell id="sessions_intelligence" layout={layout}>
-                {sessionsQuery.isError || sessionsUnavailable ? (
-                  <UnavailableWidget
-                    title="Recent Sessions"
-                    description={
-                      sessionsQuery.isError
-                        ? getUnavailableReason('sessions')
-                        : sessionsUnavailableMessage
-                    }
-                  />
-                ) : (
-                  <SessionsIntelligenceCard sessions={sessionRows} />
-                )}
+          <div className="flex min-h-full flex-col gap-3 lg:col-span-8">
+            {layout.isVisible('operator_tip') ? (
+              <WidgetShell id="operator_tip" layout={layout}>
+                <OperatorTipCard overview={overview ?? null} />
               </WidgetShell>
-            </div>
-          ) : null}
-          {layout.isVisible('logs_tail') ? (
-            <WidgetShell id="logs_tail" layout={layout}>
-              <LogsTailCard logs={overview?.logs ?? null} />
-            </WidgetShell>
-          ) : null}
-        </div>
-        {/* Side rail. Achievements is now first (sits beside Top Models
+            ) : null}
+            {layout.isVisible('sessions_intelligence') ? (
+              <div className="flex min-h-0 flex-1 flex-col">
+                <WidgetShell id="sessions_intelligence" layout={layout}>
+                  {sessionsQuery.isError || sessionsUnavailable ? (
+                    <UnavailableWidget
+                      title="Recent Sessions"
+                      description={
+                        sessionsQuery.isError
+                          ? getUnavailableReason('sessions')
+                          : sessionsUnavailableMessage
+                      }
+                    />
+                  ) : (
+                    <SessionsIntelligenceCard sessions={sessionRows} />
+                  )}
+                </WidgetShell>
+              </div>
+            ) : null}
+            {layout.isVisible('logs_tail') ? (
+              <WidgetShell id="logs_tail" layout={layout}>
+                <LogsTailCard logs={overview?.logs ?? null} />
+              </WidgetShell>
+            ) : null}
+          </div>
+          {/* Side rail. Achievements is now first (sits beside Top Models
             visually since the rail is right of the chart row + sessions),
             then Skills, then the rhythm card. Mix & rhythm is the unique
             chart in this column — keeping it.
             `min-h-full` + the trailing `flex-1` rhythm card together
             stretch the rail to match Sessions Intelligence height so
             we don't get the dangling gap Eric flagged in iter 007. */}
-        <div className="flex min-h-full flex-col gap-3 lg:col-span-4">
-          <WidgetShell id="achievements" layout={layout}>
-            <AchievementsCard
-              achievements={overview?.achievements ?? null}
-            />
-          </WidgetShell>
-          <WidgetShell id="skills_usage" layout={layout}>
-            <SkillsUsageCard
-              usage={overview?.skillsUsage ?? null}
-              installedCount={skillsInstalled}
-              onOpen={() => navigate({ to: '/skills' })}
-            />
-          </WidgetShell>
-          {/* `flex-1` here pushes the rhythm card to consume any
+          <div className="flex min-h-full flex-col gap-3 lg:col-span-4">
+            <WidgetShell id="achievements" layout={layout}>
+              <AchievementsCard achievements={overview?.achievements ?? null} />
+            </WidgetShell>
+            <WidgetShell id="skills_usage" layout={layout}>
+              <SkillsUsageCard
+                usage={overview?.skillsUsage ?? null}
+                installedCount={skillsInstalled}
+                onOpen={() => navigate({ to: '/skills' })}
+              />
+            </WidgetShell>
+            {/* `flex-1` here pushes the rhythm card to consume any
               remaining vertical space so the rail's bottom aligns
               with Sessions Intelligence. The card itself uses
               h-full + flex-1 to honor the stretch. */}
-          <div className="flex min-h-0 flex-1 flex-col">
-            <WidgetShell id="mix_rhythm" layout={layout}>
-              <TokenMixHourCard
-                analytics={overview?.analytics ?? null}
-                sessions={sessionRows}
-              />
-            </WidgetShell>
+            <div className="flex min-h-0 flex-1 flex-col">
+              <WidgetShell id="mix_rhythm" layout={layout}>
+                <TokenMixHourCard
+                  analytics={overview?.analytics ?? null}
+                  sessions={sessionRows}
+                />
+              </WidgetShell>
+            </div>
           </div>
         </div>
-      </div>
       </div>
     </div>
   )

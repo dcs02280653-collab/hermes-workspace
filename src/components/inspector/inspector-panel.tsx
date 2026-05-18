@@ -89,7 +89,9 @@ function ArtifactsTab() {
         >
           <div className="flex items-center justify-between gap-2">
             <span className="font-medium">{artifact.text}</span>
-            <span style={{ color: 'var(--theme-accent)' }}>{artifact.time}</span>
+            <span style={{ color: 'var(--theme-accent)' }}>
+              {artifact.time}
+            </span>
           </div>
         </div>
       ))}
@@ -247,7 +249,7 @@ function MemoryTab() {
     }
   }, [])
 
-  if (loading) return <LoadingState text="Loading memory…" />
+  if (loading) return <LoadingState text="正在加载记忆…" />
   if (error) return <ErrorState text={`Memory: ${error}`} />
   if (!files || files.length === 0)
     return <EmptyState text="No memory files available" />
@@ -317,7 +319,7 @@ function SkillsTab() {
     }
   }, [])
 
-  if (loading) return <LoadingState text="Loading skills…" />
+  if (loading) return <LoadingState text="正在加载技能…" />
   if (error) return <ErrorState text={`Skills: ${error}`} />
   if (skills.length === 0) return <EmptyState text="No skills found" />
 
@@ -428,7 +430,7 @@ function McpTab() {
     }
   }, [])
 
-  if (loading) return <LoadingState text="Loading MCP servers…" />
+  if (loading) return <LoadingState text="正在加载 MCP 服务…" />
   if (error) return <ErrorState text={`MCP: ${error}`} />
   if (!servers || servers.length === 0)
     return <EmptyState text="No MCP servers configured" />
@@ -507,7 +509,9 @@ function LogsTab() {
 
 // ── Panel ─────────────────────────────────────────────────────────────────────
 
-export function InspectorPanel({ embedded = false }: { embedded?: boolean } = {}) {
+export function InspectorPanel({
+  embedded = false,
+}: { embedded?: boolean } = {}) {
   const isOpen = useInspectorStore((s) => s.isOpen)
   const memoryAvailable = useFeatureAvailable('memory')
   const skillsAvailable = useFeatureAvailable('skills')

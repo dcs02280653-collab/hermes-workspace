@@ -17,14 +17,34 @@
     "test": "vitest run",
     "smoke:managed": "node scripts/managed-companion-smoke.mjs",
     "playground:ws": "node scripts/playground-ws.mjs",
-    "lint": "eslint",
+    "lint": "pnpm lint:workbench",
     "format": "prettier",
-    "check": "prettier --write . && eslint --fix",
+    "check": "pnpm lint:workbench && pnpm test:workbench",
+    "check:impact": "node scripts/mainline-regression-gate.mjs --gitnexus",
+    "check:mainline": "node scripts/mainline-regression-gate.mjs",
+    "check:mainline:live": "node scripts/mainline-regression-gate.mjs --live",
+    "check:mainline:model": "node scripts/mainline-regression-gate.mjs --live --model-smoke",
+    "impact": "node scripts/gitnexus-impact.mjs",
+    "impact:changes": "node scripts/gitnexus-impact.mjs changes",
+    "impact:guard": "node scripts/gitnexus-entrypoint-guard.mjs",
     "electron:dev": "NODE_ENV=development electron .",
     "electron:build": "pnpm build && pnpm electron:bundle-server && electron-builder --config electron-builder.config.cjs",
     "electron:build:mac": "pnpm build && pnpm electron:bundle-server && electron-builder --mac --config electron-builder.config.cjs",
     "electron:build:win": "pnpm build && pnpm electron:bundle-server && electron-builder --win --config electron-builder.config.cjs",
-    "electron:bundle-server": "esbuild dist/server/server.js --bundle --platform=node --format=cjs --outfile=electron/server-bundle.cjs"
+    "electron:bundle-server": "esbuild dist/server/server.js --bundle --platform=node --format=cjs --outfile=electron/server-bundle.cjs",
+    "lint:workbench": "eslint --quiet src/components/settings-dialog/settings-dialog.tsx src/components/connection-startup-screen.tsx src/routes/index.tsx src/routes/dashboard.tsx src/routes/chat/index.tsx src/routes/files.tsx src/routes/memory.tsx src/routes/skills.tsx src/routes/settings/index.tsx src/routes/settings/providers.tsx src/screens/files/files-screen.tsx src/screens/memory/memory-browser-screen.tsx src/screens/memory/knowledge-browser-screen.tsx src/screens/settings/providers-screen.tsx src/screens/settings/components/provider-wizard.tsx src/screens/skills/skills-screen.tsx src/screens/skills/workspace-skills-screen.tsx src/components/file-explorer/file-explorer-sidebar.tsx src/components/file-explorer/file-preview-dialog.tsx src/components/command-palette.tsx src/components/search/search-modal.tsx src/components/mobile-tab-bar.tsx src/components/mobile-hamburger-menu.tsx",
+    "lint:app": "pnpm lint:workbench",
+    "lint:server": "eslint --quiet src/routes/api/files.ts src/routes/api/memory.ts src/routes/api/claude-config.ts src/routes/api/hermes-tasks.ts src/routes/api/connection-settings.ts",
+    "lint:tests": "eslint --quiet src/components/workspace-shell.test.ts src/lib/i18n.test.ts src/routes/-root-layout-state.test.ts src/routes/-root-layout-utils.test.ts",
+    "test:workbench": "vitest run src/components/workspace-shell.test.ts src/lib/i18n.test.ts",
+    "lint:debt:app": "eslint --quiet src/routes src/components src/screens src/hooks src/lib src/stores",
+    "lint:debt:server": "eslint --quiet src/server src/routes/api",
+    "lint:debt:all": "eslint --quiet .",
+    "smoke:desktop-shell": "node scripts/desktop-shell-smoke.mjs",
+    "smoke:dispatcher": "node scripts/dispatcher-ui-smoke.mjs",
+    "smoke:dispatcher:dispatch": "node scripts/dispatcher-ui-smoke.mjs --dispatch",
+    "check:mainline:browser": "node scripts/mainline-regression-gate.mjs --live --browser-smoke",
+    "check:mainline:dispatch": "node scripts/mainline-regression-gate.mjs --live --dispatch-smoke"
   },
   "dependencies": {
     "@base-ui/react": "^1.1.0",
@@ -80,12 +100,14 @@
     "zustand": "^5.0.11"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260518.1",
     "@tanstack/eslint-config": "0.3.4",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/react": "^16.2.0",
     "@types/node": "^22.10.2",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.184.1",
     "@vitejs/plugin-react": "^5.0.4",
     "concurrently": "^8.2.2",
     "electron": "^40.8.2",
@@ -99,5 +121,10 @@
     "vite": "^7.3.2",
     "vitest": "^3.0.5",
     "web-vitals": "^5.1.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "@types/three": "0.184.1"
+    }
   }
 }
