@@ -1,17 +1,10 @@
 import { useNavigate, useRouterState } from '@tanstack/react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  BrainIcon,
-  Building01Icon,
   Chat01Icon,
-  Clock01Icon,
   CommandLineIcon,
-  DashboardSquare01Icon,
   File01Icon,
-  McpServerIcon,
-  PuzzleIcon,
   Rocket01Icon,
-  Settings01Icon,
   UserGroupIcon,
 } from '@hugeicons/core-free-icons'
 import {
@@ -47,11 +40,11 @@ type TabItem = {
 
 export const MOBILE_NAV_TABS: Array<TabItem> = [
   {
-    id: 'dashboard',
-    label: '总览',
-    icon: DashboardSquare01Icon,
-    to: '/dashboard',
-    match: (p) => p === '/dashboard',
+    id: 'dispatcher',
+    label: '调度',
+    icon: Rocket01Icon,
+    to: '/dispatcher',
+    match: (p) => p.startsWith('/dispatcher') || p === '/',
   },
   {
     id: 'chat',
@@ -61,11 +54,11 @@ export const MOBILE_NAV_TABS: Array<TabItem> = [
     match: (p) => p.startsWith('/chat') || p === '/new',
   },
   {
-    id: 'playground',
-    label: '探索',
-    icon: Rocket01Icon,
-    to: '/playground',
-    match: (p) => p.startsWith('/playground'),
+    id: 'terminal',
+    label: '终端',
+    icon: CommandLineIcon,
+    to: '/terminal',
+    match: (p) => p.startsWith('/terminal'),
   },
   {
     id: 'files',
@@ -75,64 +68,20 @@ export const MOBILE_NAV_TABS: Array<TabItem> = [
     match: (p) => p.startsWith('/files'),
   },
   {
-    id: 'terminal',
-    label: '终端',
-    icon: CommandLineIcon,
-    to: '/terminal',
-    match: (p) => p.startsWith('/terminal'),
-  },
-  {
-    id: 'jobs',
-    label: '自动任务',
-    icon: Clock01Icon,
-    to: '/jobs',
-    match: (p) => p.startsWith('/jobs'),
-  },
-  {
     id: 'swarm',
-    label: '团队',
+    label: '高级',
     icon: UserGroupIcon,
     to: '/swarm',
-    match: (p) => p === '/swarm' || p.startsWith('/swarm2'),
-  },
-
-  {
-    id: 'memory',
-    label: '记忆',
-    icon: BrainIcon,
-    to: '/memory',
-    match: (p) => p.startsWith('/memory'),
-  },
-  {
-    id: 'skills',
-    label: '技能',
-    icon: PuzzleIcon,
-    to: '/skills',
-    match: (p) => p.startsWith('/skills'),
-  },
-  {
-    id: 'mcp',
-    label: 'MCP',
-    icon: McpServerIcon,
-    to: '/mcp',
-    match: (p) => p.startsWith('/mcp'),
-  },
-  {
-    id: 'profiles',
-    label: '配置',
-    icon: UserGroupIcon,
-    to: '/profiles',
-    match: (p) => p.startsWith('/profiles'),
-  },
-  {
-    id: 'settings',
-    label: '设置',
-    icon: Settings01Icon,
-    to: '/settings',
-    match: (p) => p.startsWith('/settings'),
+    match: (p) =>
+      p === '/swarm' ||
+      p.startsWith('/swarm2') ||
+      p.startsWith('/conductor') ||
+      p.startsWith('/operations') ||
+      p.startsWith('/dashboard') ||
+      p.startsWith('/jobs') ||
+      p.startsWith('/tasks'),
   },
 ]
-
 export function MobileTabBar() {
   const navigate = useNavigate()
   const pathname = useRouterState({ select: (s) => s.location.pathname })

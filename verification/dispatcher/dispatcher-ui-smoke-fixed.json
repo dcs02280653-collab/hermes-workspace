@@ -1,0 +1,681 @@
+{
+  "state": {
+    "dispatch": false,
+    "href": "http://127.0.0.1:3346/dispatcher",
+    "title": "调度台 — Hermes Workspace",
+    "bodyPrefix": "Hermes Workspace\nSearch\nNew Session\nMAIN\nDispatcher\nChat\nTerminal\nFiles\n高级\nKNOWLEDGE\nMemory\nSkills\nMCP\nProfiles\n会话\nLocal Chat\nMay 17 • ID a4c1950c\n<workspace_context active=\"true\" name=\"Home\" path=\"/Users/so...\nMay 17 • api-fe7b73720c0d0101\nReply exactly OK\nMay 17 • api-e1fc2ad2b74fbeff\nLocal Chat\nMay 17 • codex-smoke-final-1779028657\n<workspace_context active=\"true\" name=\"Home\" path=\"/Users/so...\nMay 17 • api-806b43fd9c0403e4\nReply exactly OK.\nMay 17 • api-1c614bc98eaadad6\nLocal Chat\nMay 17 • codex-smoke-prune-1779028519\nLocal Chat\nMay 17 • codex-smoke-1779028449\nLocal Chat\nMay 17 • main\nSession api-3c60\nMay 17 • api-3c604fab168e1015\nLocal Chat\nMay 17 • root-cause-now\n<workspace_context active=\"true\" name=\"Home\" path=\"/Users/so...\nMay 17 • api-ce6b4d1af4de33ed\nAvailable swarm workers: - builder — role=Scoped Implementat...\nMay 17 • api-f0d3bb9535561eb7\n只回复 OK 两个字母。\nMay 17 • 20260517_210047_b85d23\nLocal Chat\nMay 17 • codex-production-smoke-2\n只回复 OK 两个字母。\nMay 17 • 20260517_205653_4a86c5\nLocal Chat\nMay 17 • codex-production-smoke\n<workspace_context active=\"true\" name=\"Home\" path=\"/Users/so...\nMay 17 • api-f19f03f2d9ccba07\nLocal Chat\nMay 17 • codex-final-smoke\nLocal Chat\nMay 17 • ID a72fe4c4\n<workspace_context active=\"true\" name=\"Home\" path=\"/Users/so...\nMay 17 • api-eecab86156892f3f\n只回复 OK 两个字母。\nMay 17 • 20260517_190650_a69437\nLocal Chat\nMay 17 • ID 37a664cc\n只回复 OK 两个字母。\nMay 17 • 20260517_190414_a3be48\nLocal Chat\nMay 17 • ID 175bfa0c\n只回复 OK 两个字母。\nMay 17 • 20260517_144145_164e8f\nLocal Chat\nMay 17 • ID 31e5151a\n只回复 OK 两个字母。\nMay 17 • 20260517_141454_8c0977\nLocal Chat\nMay 17 • ID",
+    "hasStartupOverlay": false,
+    "hasMissionInput": true,
+    "hasStartDispatch": true,
+    "startDispatchDisabled": false,
+    "hasProjectSelected": true,
+    "hasAdapterRegistry": true,
+    "hasAgentActivity": true,
+    "hasFilesPrefetch": false,
+    "hasDispatchEvidence": false,
+    "hasApprovalGate": false,
+    "responses": {
+      "/api/auth-check": {
+        "ok": true,
+        "status": 200,
+        "body": {
+          "authenticated": true,
+          "authRequired": false
+        }
+      },
+      "/api/connection-status": {
+        "ok": true,
+        "status": 200,
+        "body": {
+          "status": "enhanced",
+          "label": "Enhanced",
+          "detail": "Core chat works and the Hermes Agent dashboard APIs are available.",
+          "health": true,
+          "chatReady": true,
+          "modelConfigured": true,
+          "activeModel": "gpt-5.5",
+          "chatMode": "portable",
+          "capabilities": {
+            "health": true,
+            "chatCompletions": true,
+            "models": true,
+            "streaming": true,
+            "sessions": true,
+            "skills": true,
+            "memory": true,
+            "config": true,
+            "jobs": true,
+            "mcp": false,
+            "mcpFallback": true,
+            "conductor": false,
+            "kanban": true,
+            "enhancedChat": false,
+            "dashboard": true
+          },
+          "claudeUrl": "http://127.0.0.1:8642"
+        }
+      },
+      "/api/provider-usage": {
+        "ok": true,
+        "status": 200,
+        "body": {
+          "ok": true,
+          "updatedAt": 1779090384198,
+          "providers": [
+            {
+              "provider": "claude",
+              "displayName": "Claude (OAuth)",
+              "status": "missing_credentials",
+              "message": "No Claude credentials found. Run `claude` to authenticate.",
+              "lines": [],
+              "updatedAt": 1779090384198
+            },
+            {
+              "provider": "codex",
+              "displayName": "Codex",
+              "status": "missing_credentials",
+              "message": "No Codex credentials found. Run `codex` to authenticate.",
+              "lines": [],
+              "updatedAt": 1779090384223
+            },
+            {
+              "provider": "openai",
+              "displayName": "OpenAI",
+              "status": "error",
+              "message": "Usage request timed out after 3500ms",
+              "lines": [],
+              "updatedAt": 1779090384198
+            },
+            {
+              "provider": "openrouter",
+              "displayName": "OpenRouter",
+              "status": "missing_credentials",
+              "message": "Missing OPENROUTER_API_KEY",
+              "lines": [],
+              "updatedAt": 1779090384224
+            }
+          ]
+        }
+      },
+      "/api/dispatcher-projects": {
+        "ok": true,
+        "status": 200,
+        "body": {
+          "ok": true,
+          "checkedAt": 1779090387750,
+          "activePath": "/Users/songsong/workspace",
+          "projects": [
+            {
+              "id": "/Users/songsong/workspace",
+              "name": "Home",
+              "path": "/Users/songsong/workspace",
+              "source": "home.workspace",
+              "status": "active",
+              "hasGit": false,
+              "hasPackageJson": false,
+              "hasWorkspaceFiles": false,
+              "hasStrongProjectFiles": false,
+              "score": 1000,
+              "reasons": [
+                "Current workspace"
+              ],
+              "notes": "Workspace selection",
+              "isPrimary": true,
+              "pinned": false,
+              "hidden": false
+            },
+            {
+              "id": "/Users/songsong/Documents/Projects/hermes-workspace",
+              "name": "hermes-workspace",
+              "path": "/Users/songsong/Documents/Projects/hermes-workspace",
+              "source": "documents-projects",
+              "status": "detected",
+              "hasGit": true,
+              "hasPackageJson": true,
+              "hasWorkspaceFiles": true,
+              "hasStrongProjectFiles": false,
+              "score": 155,
+              "reasons": [
+                "Git repository",
+                "package.json",
+                "tsconfig.json"
+              ],
+              "isPrimary": false,
+              "pinned": false,
+              "hidden": false
+            },
+            {
+              "id": "/Users/songsong/Documents/Projects/agency-agents-zh",
+              "name": "agency-agents-zh",
+              "path": "/Users/songsong/Documents/Projects/agency-agents-zh",
+              "source": "documents-projects",
+              "status": "detected",
+              "hasGit": true,
+              "hasPackageJson": true,
+              "hasWorkspaceFiles": false,
+              "hasStrongProjectFiles": false,
+              "score": 135,
+              "reasons": [
+                "Git repository",
+                "package.json"
+              ],
+              "isPrimary": false,
+              "pinned": false,
+              "hidden": false
+            },
+            {
+              "id": "/Users/songsong/workspace/research",
+              "name": "research",
+              "path": "/Users/songsong/workspace/research",
+              "source": "workspace-state",
+              "status": "detected",
+              "hasGit": false,
+              "hasPackageJson": false,
+              "hasWorkspaceFiles": false,
+              "hasStrongProjectFiles": false,
+              "score": 120,
+              "reasons": [],
+              "isPrimary": false,
+              "pinned": false,
+              "hidden": false
+            },
+            {
+              "id": "/Users/songsong/Documents/Codex/dna-memory",
+              "name": "dna-memory",
+              "path": "/Users/songsong/Documents/Codex/dna-memory",
+              "source": "documents-codex",
+              "status": "detected",
+              "hasGit": true,
+              "hasPackageJson": false,
+              "hasWorkspaceFiles": false,
+              "hasStrongProjectFiles": false,
+              "score": 80,
+              "reasons": [
+                "Git repository"
+              ],
+              "isPrimary": false,
+              "pinned": false,
+              "hidden": false
+            }
+          ],
+          "hiddenCount": 0
+        }
+      },
+      "/api/dispatcher/adapters": {
+        "ok": true,
+        "status": 200,
+        "body": {
+          "ok": true,
+          "adapters": [
+            {
+              "manifest": {
+                "enabled": true,
+                "id": "swarm",
+                "label": "Hermes Swarm",
+                "kind": "swarm",
+                "description": "复用现有 Conductor/Swarm worker runtime，适合多 Agent 拆分与轮询。",
+                "capabilities": [
+                  {
+                    "id": "spawn-mission",
+                    "label": "创建/轮询 Swarm Mission",
+                    "description": "通过现有 conductor-spawn bridge 生成 mission 并读取 assignments/checkpoints。",
+                    "outputKinds": [
+                      "decision",
+                      "log",
+                      "test"
+                    ],
+                    "canRunInBackground": true,
+                    "requiresProjectPath": true
+                  }
+                ],
+                "riskPolicy": {
+                  "defaultRisk": "medium",
+                  "requiresApprovalFor": [
+                    "external-send",
+                    "permission-change"
+                  ],
+                  "secretRedaction": "required"
+                }
+              },
+              "health": {
+                "status": "available",
+                "checkedAt": "2026-05-18T07:46:27.753Z",
+                "message": "swarm.yaml 可读，Swarm bridge 可作为默认调度后端。",
+                "evidence": "swarm.yaml"
+              }
+            },
+            {
+              "manifest": {
+                "enabled": true,
+                "id": "codex",
+                "label": "Codex",
+                "kind": "agent",
+                "description": "生成 Codex handoff/goal 草案；不修改 Codex LinkAI 代理配置。",
+                "capabilities": [
+                  {
+                    "id": "goal-draft",
+                    "label": "生成 Codex Goal Draft",
+                    "description": "把任务转为可审计 Codex goal/handoff，执行前保留用户授权边界。",
+                    "outputKinds": [
+                      "decision",
+                      "file",
+                      "log"
+                    ],
+                    "canRunInBackground": true,
+                    "requiresProjectPath": true
+                  }
+                ],
+                "riskPolicy": {
+                  "defaultRisk": "high",
+                  "requiresApprovalFor": [
+                    "git-push",
+                    "publish",
+                    "credential-access",
+                    "permission-change"
+                  ],
+                  "secretRedaction": "required"
+                }
+              },
+              "health": {
+                "status": "available",
+                "checkedAt": "2026-05-18T07:46:27.753Z",
+                "message": "检测到 Codex 配置；Dispatcher 仅生成/派发任务，不改代理配置。",
+                "evidence": "~/.codex/config.toml"
+              }
+            },
+            {
+              "manifest": {
+                "enabled": true,
+                "id": "terminal",
+                "label": "Terminal",
+                "kind": "terminal",
+                "description": "运行白名单验证命令并回收 exit code/stdout 摘要。",
+                "capabilities": [
+                  {
+                    "id": "verification-command",
+                    "label": "白名单验证命令",
+                    "description": "执行 lint/test/doctor 等低风险命令；写入/删除/发布类命令进入 approval。",
+                    "outputKinds": [
+                      "command",
+                      "test",
+                      "log"
+                    ],
+                    "canRunInBackground": false,
+                    "requiresProjectPath": true
+                  }
+                ],
+                "riskPolicy": {
+                  "defaultRisk": "medium",
+                  "requiresApprovalFor": [
+                    "file-delete",
+                    "git-push",
+                    "publish",
+                    "permission-change"
+                  ],
+                  "secretRedaction": "required"
+                }
+              },
+              "health": {
+                "status": "available",
+                "checkedAt": "2026-05-18T07:46:27.753Z",
+                "message": "Node server 可访问本地 shell；执行仍需风险策略约束。"
+              }
+            },
+            {
+              "manifest": {
+                "enabled": true,
+                "id": "browser",
+                "label": "Browser / Chrome",
+                "kind": "browser",
+                "description": "授权登录态复用、页面验证、截图、console/network 摘要。",
+                "capabilities": [
+                  {
+                    "id": "browser-check",
+                    "label": "页面验证与截图",
+                    "description": "打开/验证 URL，读取非敏感 runtime evidence。",
+                    "outputKinds": [
+                      "browser",
+                      "screenshot",
+                      "http",
+                      "log"
+                    ],
+                    "canRunInBackground": false,
+                    "requiresProjectPath": false
+                  }
+                ],
+                "riskPolicy": {
+                  "defaultRisk": "high",
+                  "requiresApprovalFor": [
+                    "browser-submit",
+                    "payment",
+                    "credential-access",
+                    "permission-change"
+                  ],
+                  "secretRedaction": "required"
+                }
+              },
+              "health": {
+                "status": "degraded",
+                "checkedAt": "2026-05-18T07:46:27.753Z",
+                "message": "M4 仅登记能力；实际浏览器控制在 M6 接入授权边界。"
+              }
+            },
+            {
+              "manifest": {
+                "enabled": true,
+                "id": "finder",
+                "label": "Finder / Files",
+                "kind": "filesystem",
+                "description": "定位项目目录和文件；移动/删除必须确认。",
+                "capabilities": [
+                  {
+                    "id": "reveal-path",
+                    "label": "定位文件/目录",
+                    "description": "打开 Finder 或返回路径 evidence；破坏性文件动作走 approval。",
+                    "outputKinds": [
+                      "file",
+                      "decision"
+                    ],
+                    "canRunInBackground": false,
+                    "requiresProjectPath": true
+                  }
+                ],
+                "riskPolicy": {
+                  "defaultRisk": "medium",
+                  "requiresApprovalFor": [
+                    "file-delete",
+                    "credential-access"
+                  ],
+                  "secretRedaction": "required"
+                }
+              },
+              "health": {
+                "status": "available",
+                "checkedAt": "2026-05-18T07:46:27.753Z",
+                "message": "Finder 能力依赖 macOS；非 macOS 仅保留文件路径 evidence。"
+              }
+            },
+            {
+              "manifest": {
+                "enabled": true,
+                "id": "memory",
+                "label": "Memory",
+                "kind": "memory",
+                "description": "检索 Engram/Research KB 摘要；durable lesson 仍由 Engram 协议保存。",
+                "capabilities": [
+                  {
+                    "id": "memory-search",
+                    "label": "检索历史决策/经验",
+                    "description": "读取项目相关摘要，避免重复排查和重复设计。",
+                    "outputKinds": [
+                      "memory",
+                      "decision"
+                    ],
+                    "canRunInBackground": true,
+                    "requiresProjectPath": false
+                  }
+                ],
+                "riskPolicy": {
+                  "defaultRisk": "medium",
+                  "requiresApprovalFor": [
+                    "credential-access"
+                  ],
+                  "secretRedaction": "required"
+                }
+              },
+              "health": {
+                "status": "degraded",
+                "checkedAt": "2026-05-18T07:46:27.753Z",
+                "message": "M4 只登记 Memory adapter；实际 Engram/Research KB 调用由 M6 接入。"
+              }
+            },
+            {
+              "manifest": {
+                "enabled": true,
+                "id": "trae-cn",
+                "label": "Trae CN",
+                "kind": "external",
+                "description": "通过 Codex Hub handoff packet 与外部慢代理协作。",
+                "capabilities": [
+                  {
+                    "id": "handoff-packet",
+                    "label": "生成 Handoff Packet",
+                    "description": "把问题、证据和验收标准打包给外部研判/实现代理。",
+                    "outputKinds": [
+                      "decision",
+                      "file",
+                      "log"
+                    ],
+                    "canRunInBackground": true,
+                    "requiresProjectPath": true
+                  }
+                ],
+                "riskPolicy": {
+                  "defaultRisk": "medium",
+                  "requiresApprovalFor": [
+                    "external-send",
+                    "credential-access"
+                  ],
+                  "secretRedaction": "required"
+                }
+              },
+              "health": {
+                "status": "degraded",
+                "checkedAt": "2026-05-18T07:46:27.753Z",
+                "message": "M4 只登记 Trae CN handoff 能力；结果回收在 M6 接入。"
+              }
+            },
+            {
+              "manifest": {
+                "enabled": false,
+                "id": "cloud-code",
+                "label": "Cloud Code",
+                "kind": "external",
+                "description": "预留未来云端/第三方 coding agent 接入口。",
+                "capabilities": [
+                  {
+                    "id": "future-agent",
+                    "label": "Future Agent Slot",
+                    "description": "保留 manifest，不参与当前自动规划。",
+                    "outputKinds": [
+                      "decision"
+                    ],
+                    "canRunInBackground": true,
+                    "requiresProjectPath": true
+                  }
+                ],
+                "riskPolicy": {
+                  "defaultRisk": "high",
+                  "requiresApprovalFor": [
+                    "external-send",
+                    "credential-access",
+                    "permission-change"
+                  ],
+                  "secretRedaction": "required"
+                }
+              },
+              "health": {
+                "status": "unavailable",
+                "checkedAt": "2026-05-18T07:46:27.753Z",
+                "message": "预留 adapter，尚未配置实际 Cloud Code 后端。"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "events": [
+    {
+      "type": "console",
+      "level": "debug",
+      "text": "[vite] connecting...",
+      "location": {
+        "url": "http://127.0.0.1:3346/@vite/client",
+        "lineNumber": 732,
+        "columnNumber": 8
+      }
+    },
+    {
+      "type": "console",
+      "level": "debug",
+      "text": "[vite] connected.",
+      "location": {
+        "url": "http://127.0.0.1:3346/@vite/client",
+        "lineNumber": 826,
+        "columnNumber": 11
+      }
+    },
+    {
+      "type": "console",
+      "level": "info",
+      "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold",
+      "location": {
+        "url": "http://127.0.0.1:3346/node_modules/.vite/deps/react-dom_client.js?v=f4c4cd9c",
+        "lineNumber": 20102,
+        "columnNumber": 53
+      }
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:3346/api/connection-status",
+      "status": 200
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:3346/api/auth-check",
+      "status": 200
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:3346/api/connection-status",
+      "status": 200
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:3346/api/connection-status",
+      "status": 200
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:3346/api/dispatcher/adapters",
+      "status": 200
+    },
+    {
+      "type": "requestfailed",
+      "url": "http://127.0.0.1:3346/api/auth-check",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:3346/api/connection-status",
+      "status": 200
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:3346/api/sessions",
+      "status": 200
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:3346/api/dispatcher-missions?limit=30",
+      "status": 200
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:3346/api/connection-status",
+      "status": 200
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:3346/api/dispatcher-projects",
+      "status": 200
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:3346/api/dispatcher-missions/mission-1779088913634-1xlnrn1",
+      "status": 200
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:3346/api/conductor-spawn?missionId=conductor-1779088913645&lines=60",
+      "status": 200
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:3346/api/dispatcher-missions",
+      "status": 200
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:3346/api/dispatcher-missions",
+      "status": 200
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:3346/api/dispatcher-missions?limit=30",
+      "status": 200
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:3346/api/dispatcher-missions?limit=30",
+      "status": 200
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:3346/api/auth-check",
+      "status": 200
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:3346/api/connection-status",
+      "status": 200
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:3346/api/conductor-spawn?missionId=conductor-1779088913645&lines=60",
+      "status": 200
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:3346/api/dispatcher-missions",
+      "status": 200
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:3346/api/dispatcher-missions?limit=30",
+      "status": 200
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:3346/api/dispatcher-missions",
+      "status": 200
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:3346/api/dispatcher-missions?limit=30",
+      "status": 200
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:3346/api/sessions",
+      "status": 200
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:3346/api/provider-usage",
+      "status": 200
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:3346/api/dispatcher-projects",
+      "status": 200
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:3346/api/dispatcher/adapters",
+      "status": 200
+    }
+  ]
+}

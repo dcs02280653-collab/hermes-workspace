@@ -3,6 +3,7 @@ export type HermesProviderKind = 'oauth' | 'api_key' | 'local' | 'custom'
 export type HermesAuthSource =
   | 'env'
   | 'auth-profiles'
+  | 'auth-store'
   | 'config'
   | 'local-discovery'
   | 'none'
@@ -12,6 +13,7 @@ export type HermesConfigPaths = {
   configPath: string
   envPath: string
   authProfilesPath: string
+  authStorePath?: string
 }
 
 export type HermesProviderState = {
@@ -79,6 +81,7 @@ export type NormalizeHermesConfigInput = {
   config: Record<string, unknown>
   env: Record<string, string>
   authProfiles: Record<string, unknown>
+  authStore?: Record<string, unknown>
   localProviders: Array<LocalProviderSummary>
   localModels: Array<LocalModelSummary>
 }
@@ -145,6 +148,32 @@ function authProfileToken(authProfiles: Record<string, unknown>, providerId: str
   return ''
 }
 
+function authStoreToken(authStore: Record<string, unknown> | undefined, providerId: string): string {
+  const store = readRecord(authStore)
+  const providers = readRecord(store.providers)
+  const providerState = readRecord(providers[providerId])
+  const tokens = readRecord(providerState.tokens)
+  const singletonToken =
+    readString(tokens.access_token) ||
+    readString(tokens.accessToken) ||
+    readString(providerState.access_token) ||
+    readString(providerState.accessToken)
+  if (singletonToken) return singletonToken
+
+  const pool = readRecord(store.credential_pool)
+  const entries = Array.isArray(pool[providerId]) ? (pool[providerId] as Array<unknown>) : []
+  for (const entryValue of entries) {
+    const entry = readRecord(entryValue)
+    const token =
+      readString(entry.access_token) ||
+      readString(entry.accessToken) ||
+      readString(entry.token) ||
+      readString(entry.key)
+    if (token) return token
+  }
+  return ''
+}
+
 function readCustomProviderEntries(config: Record<string, unknown>): Array<Record<string, unknown>> {
   const entries = config.custom_providers
   return Array.isArray(entries)
@@ -198,12 +227,14 @@ export function normalizeHermesConfigState(input: NormalizeHermesConfigInput): H
     }
 
     if (def.kind === 'oauth') {
-      const token = authProfileToken(input.authProfiles, def.id)
+      const token =
+        authProfileToken(input.authProfiles, def.id) ||
+        authStoreToken(input.authStore, def.id)
       if (token) {
         authenticated = true
         configured = true
-        authSource = 'auth-profiles'
-        maskedCredentials['auth-profiles'] = maskSecret(token)
+        authSource = authProfileToken(input.authProfiles, def.id) ? 'auth-profiles' : 'auth-store'
+        maskedCredentials[authSource] = maskSecret(token)
       }
       available = configured
     }

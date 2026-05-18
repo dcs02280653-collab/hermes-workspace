@@ -450,6 +450,8 @@ export function UsageMeter({ visible = true }: { visible?: boolean }) {
     () => shouldShowUsageMeterContextAlert({ pathname, visible }),
     [pathname, visible],
   )
+  const [open, setOpen] = useState(false)
+  const providerPollingEnabled = visible || open
   const [usage, setUsage] = useState<UsageSummary>(() =>
     parseSessionStatus(null),
   )
@@ -461,7 +463,6 @@ export function UsageMeter({ visible = true }: { visible?: boolean }) {
   const [providerUpdatedAt, setProviderUpdatedAt] = useState<number | null>(
     null,
   )
-  const [open, setOpen] = useState(false)
   const [statsView, setStatsView] = useState<StatsView>(getStoredStatsView)
   const [agentActivity] = useState<AgentActivity>({
     activeAgents: 0,
@@ -539,6 +540,7 @@ export function UsageMeter({ visible = true }: { visible?: boolean }) {
   }, [refresh])
 
   useEffect(() => {
+    if (!providerPollingEnabled) return undefined
     let active = true
     void refreshProviders()
     const interval = window.setInterval(() => {
@@ -549,7 +551,7 @@ export function UsageMeter({ visible = true }: { visible?: boolean }) {
       active = false
       window.clearInterval(interval)
     }
-  }, [refreshProviders])
+  }, [providerPollingEnabled, refreshProviders])
 
   useEffect(() => {
     let active = true

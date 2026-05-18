@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { MOBILE_HAMBURGER_NAV_ITEMS } from './mobile-hamburger-menu'
 import { MOBILE_NAV_TABS } from './mobile-tab-bar'
-import { DESKTOP_SIDEBAR_BACKDROP_CLASS } from './workspace-shell'
+import {
+  DESKTOP_SIDEBAR_BACKDROP_CLASS,
+  isDailyStartupBypassRoute,
+} from './workspace-shell'
 
 describe('workspace shell sidebar backdrop', () => {
   it('only spans the desktop sidebar width, not the full viewport', () => {
@@ -25,5 +28,21 @@ describe('swarm navigation alias handling', () => {
 
     expect(swarm?.to).toBe('/swarm')
     expect(swarm2).toBeUndefined()
+  })
+})
+
+describe('workspace shell startup overlay bypass routes', () => {
+  it('keeps daily workbench routes visible while backend checks finish', () => {
+    expect(isDailyStartupBypassRoute('/')).toBe(true)
+    expect(isDailyStartupBypassRoute('/dashboard')).toBe(true)
+    expect(isDailyStartupBypassRoute('/dispatcher')).toBe(true)
+    expect(isDailyStartupBypassRoute('/dispatcher?demo=1')).toBe(true)
+    expect(isDailyStartupBypassRoute('/chat/main')).toBe(true)
+    expect(isDailyStartupBypassRoute('/new')).toBe(true)
+  })
+
+  it('keeps lower-frequency utility routes eligible for the setup overlay', () => {
+    expect(isDailyStartupBypassRoute('/files')).toBe(false)
+    expect(isDailyStartupBypassRoute('/settings')).toBe(false)
   })
 })

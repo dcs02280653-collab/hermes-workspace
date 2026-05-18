@@ -53,6 +53,7 @@ export type HermesConfigFiles = {
   config: Record<string, unknown>
   env: Record<string, string>
   authProfiles: Record<string, unknown>
+  authStore: Record<string, unknown>
 }
 
 export function resolveHermesConfigPaths(): HermesConfigPaths {
@@ -65,6 +66,7 @@ export function resolveHermesConfigPaths(): HermesConfigPaths {
     configPath: path.join(hermesHome, 'config.yaml'),
     envPath: path.join(hermesHome, '.env'),
     authProfilesPath: path.join(hermesHome, 'auth-profiles.json'),
+    authStorePath: path.join(hermesHome, 'auth.json'),
   }
 }
 
@@ -151,11 +153,25 @@ function readAuthProfiles(authProfilesPath: string): Record<string, unknown> {
   }
 }
 
+function readAuthStore(authStorePath?: string): Record<string, unknown> {
+  if (!authStorePath) return {}
+  try {
+    const raw = fs.readFileSync(authStorePath, 'utf-8')
+    const parsed = JSON.parse(raw)
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : {}
+  } catch {
+    return {}
+  }
+}
+
 export function readHermesConfigFiles(paths: HermesConfigPaths): HermesConfigFiles {
   return {
     config: readYamlConfig(paths.configPath),
     env: readEnv(paths.envPath),
     authProfiles: readAuthProfiles(paths.authProfilesPath),
+    authStore: readAuthStore(paths.authStorePath),
   }
 }
 

@@ -8,6 +8,8 @@ const args = new Set(process.argv.slice(2))
 const outputJson = args.has('--json')
 const includeLive = args.has('--live')
 const includeModelSmoke = args.has('--model-smoke')
+const includeBrowserSmoke = args.has('--browser-smoke')
+const includeDispatchSmoke = args.has('--dispatch-smoke')
 const includeGitNexus = args.has('--gitnexus')
 const baseUrl = readFlag('--base-url') || 'http://127.0.0.1:3000'
 
@@ -161,6 +163,8 @@ log(
   [
     'default checks avoid model/API-token consumption',
     includeLive ? 'live HTTP checks enabled' : 'live HTTP checks skipped',
+    includeBrowserSmoke ? 'Dispatcher browser smoke enabled' : 'Dispatcher browser smoke skipped',
+    includeDispatchSmoke ? 'Dispatcher dispatch smoke enabled' : 'Dispatcher dispatch smoke skipped',
     includeModelSmoke ? 'model smoke enabled' : 'model smoke skipped',
     includeGitNexus ? 'GitNexus status enabled' : 'GitNexus status skipped',
   ].join(' · '),
@@ -207,6 +211,23 @@ if (includeModelSmoke) {
   }
 }
 
+if (includeBrowserSmoke || includeDispatchSmoke) {
+  failed =
+    !(await runCommand(
+      includeDispatchSmoke
+        ? 'Dispatcher UI dispatch smoke'
+        : 'Dispatcher UI browser smoke',
+      'node',
+      [
+        'scripts/dispatcher-ui-smoke.mjs',
+        '--base-url',
+        baseUrl,
+        ...(includeDispatchSmoke ? ['--dispatch'] : []),
+      ],
+      { timeoutMs: includeDispatchSmoke ? 90_000 : 45_000 },
+    )) || failed
+}
+
 if (includeGitNexus) {
   failed = !(await gitNexusStatus()) || failed
 }
@@ -219,6 +240,8 @@ if (outputJson) {
         baseUrl,
         options: {
           live: includeLive,
+          browserSmoke: includeBrowserSmoke,
+          dispatchSmoke: includeDispatchSmoke,
           modelSmoke: includeModelSmoke,
           gitnexus: includeGitNexus,
         },

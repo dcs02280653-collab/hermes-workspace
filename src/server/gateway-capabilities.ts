@@ -262,7 +262,16 @@ let dashboardTokenPromise: Promise<string> | null = null
 let dashboardTokenCache = ''
 
 /** Optional bearer token for authenticated gateway endpoints. */
-export const BEARER_TOKEN = process.env.HERMES_API_TOKEN || process.env.CLAUDE_API_TOKEN || ''
+export function getGatewayBearerToken(): string {
+  return process.env.HERMES_API_TOKEN || process.env.CLAUDE_API_TOKEN || ''
+}
+
+/**
+ * Back-compat export for older call sites. New code should call
+ * getGatewayBearerToken() at request time so a stale module-load env snapshot
+ * cannot freeze gateway auth state.
+ */
+export const BEARER_TOKEN = getGatewayBearerToken()
 
 /**
  * Dashboard API auth uses the ephemeral session token injected into the
@@ -271,7 +280,8 @@ export const BEARER_TOKEN = process.env.HERMES_API_TOKEN || process.env.CLAUDE_A
  * time the dashboard restarts.
  */
 function authHeaders(): Record<string, string> {
-  return BEARER_TOKEN ? { Authorization: `Bearer ${BEARER_TOKEN}` } : {}
+  const token = getGatewayBearerToken()
+  return token ? { Authorization: `Bearer ${token}` } : {}
 }
 
 /**

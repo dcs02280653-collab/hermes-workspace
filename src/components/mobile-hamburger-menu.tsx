@@ -2,11 +2,8 @@ import { useNavigate, useRouterState } from '@tanstack/react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
   BrainIcon,
-  Building01Icon,
   Cancel01Icon,
-  Castle02Icon,
   Chat01Icon,
-  Clock01Icon,
   CommandLineIcon,
   DashboardSquare01Icon,
   File01Icon,
@@ -29,25 +26,18 @@ import {
 
 export const MOBILE_HAMBURGER_NAV_ITEMS = [
   {
+    id: 'dispatcher',
+    label: '调度台',
+    icon: Rocket01Icon,
+    to: '/dispatcher',
+    match: (p: string) => p.startsWith('/dispatcher') || p === '/',
+  },
+  {
     id: 'chat',
     label: '对话',
     icon: Chat01Icon,
     to: '/chat/main',
-    match: (p: string) => p.startsWith('/chat') || p === '/new' || p === '/',
-  },
-  {
-    id: 'dashboard',
-    label: '总览',
-    icon: DashboardSquare01Icon,
-    to: '/dashboard',
-    match: (p: string) => p.startsWith('/dashboard'),
-  },
-  {
-    id: 'playground',
-    label: 'Hermes 世界',
-    icon: Castle02Icon,
-    to: '/playground',
-    match: (p: string) => p.startsWith('/playground'),
+    match: (p: string) => p.startsWith('/chat') || p === '/new',
   },
   {
     id: 'terminal',
@@ -57,34 +47,40 @@ export const MOBILE_HAMBURGER_NAV_ITEMS = [
     match: (p: string) => p.startsWith('/terminal'),
   },
   {
-    id: 'jobs',
-    label: '自动任务',
-    icon: Clock01Icon,
-    to: '/jobs',
-    match: (p: string) => p.startsWith('/jobs'),
+    id: 'files',
+    label: '文件',
+    icon: File01Icon,
+    to: '/files',
+    match: (p: string) => p.startsWith('/files'),
   },
   {
     id: 'conductor',
-    label: '调度中心',
+    label: '高级 · Conductor',
     icon: Rocket01Icon,
     to: '/conductor',
     match: (p: string) => p.startsWith('/conductor'),
   },
   {
+    id: 'swarm',
+    label: '高级 · Swarm',
+    icon: UserGroupIcon,
+    to: '/swarm',
+    match: (p: string) => p === '/swarm' || p.startsWith('/swarm2'),
+  },
+  {
     id: 'operations',
-    label: '执行台',
+    label: '高级 · 执行台',
     icon: UserMultipleIcon,
     to: '/operations',
     match: (p: string) => p.startsWith('/operations'),
   },
   {
-    id: 'swarm',
-    label: '多智能体团队',
-    icon: UserGroupIcon,
-    to: '/swarm',
-    match: (p: string) => p === '/swarm' || p.startsWith('/swarm2'),
+    id: 'dashboard',
+    label: '高级 · 总览',
+    icon: DashboardSquare01Icon,
+    to: '/dashboard',
+    match: (p: string) => p.startsWith('/dashboard'),
   },
-
   {
     id: 'memory',
     label: '记忆',
@@ -114,7 +110,6 @@ export const MOBILE_HAMBURGER_NAV_ITEMS = [
     match: (p: string) => p.startsWith('/profiles'),
   },
 ]
-
 /** Shared drawer state — used by both the trigger button and the drawer itself */
 let _setOpen: ((v: boolean) => void) | null = null
 

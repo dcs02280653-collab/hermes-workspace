@@ -27,6 +27,7 @@ import { Route as JobsRouteImport } from './routes/jobs'
 import { Route as HermesWorldRouteImport } from './routes/hermes-world'
 import { Route as FilesRouteImport } from './routes/files'
 import { Route as EarlyAccessRouteImport } from './routes/early-access'
+import { Route as DispatcherRouteImport } from './routes/dispatcher'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ConductorRouteImport } from './routes/conductor'
 import { Route as AgoraRouteImport } from './routes/agora'
@@ -39,11 +40,13 @@ import { Route as ReserveConfirmRouteImport } from './routes/reserve/confirm'
 import { Route as ChatSessionKeyRouteImport } from './routes/chat/$sessionKey'
 import { Route as ApiWorkspaceRouteImport } from './routes/api/workspace'
 import { Route as ApiVtCapitalRouteImport } from './routes/api/vt-capital'
+import { Route as ApiValidateProviderRouteImport } from './routes/api/validate-provider'
 import { Route as ApiTranscribeRouteImport } from './routes/api/transcribe'
 import { Route as ApiTerminalStreamRouteImport } from './routes/api/terminal-stream'
 import { Route as ApiTerminalResizeRouteImport } from './routes/api/terminal-resize'
 import { Route as ApiTerminalInputRouteImport } from './routes/api/terminal-input'
 import { Route as ApiTerminalCloseRouteImport } from './routes/api/terminal-close'
+import { Route as ApiTasksRouteImport } from './routes/api/tasks'
 import { Route as ApiSystemMetricsRouteImport } from './routes/api/system-metrics'
 import { Route as ApiSwarmTmuxStopRouteImport } from './routes/api/swarm-tmux-stop'
 import { Route as ApiSwarmTmuxStartRouteImport } from './routes/api/swarm-tmux-start'
@@ -81,7 +84,9 @@ import { Route as ApiPlaygroundNpcRouteImport } from './routes/api/playground-np
 import { Route as ApiPlaygroundAdminRouteImport } from './routes/api/playground-admin'
 import { Route as ApiPingRouteImport } from './routes/api/ping'
 import { Route as ApiPathsRouteImport } from './routes/api/paths'
+import { Route as ApiNetworkUrlRouteImport } from './routes/api/network-url'
 import { Route as ApiModelsRouteImport } from './routes/api/models'
+import { Route as ApiModelSwitchRouteImport } from './routes/api/model-switch'
 import { Route as ApiMemoryRouteImport } from './routes/api/memory'
 import { Route as ApiMediaRouteImport } from './routes/api/media'
 import { Route as ApiMcpRouteImport } from './routes/api/mcp'
@@ -89,16 +94,23 @@ import { Route as ApiLocalProvidersRouteImport } from './routes/api/local-provid
 import { Route as ApiIntegrationsRouteImport } from './routes/api/integrations'
 import { Route as ApiHistoryRouteImport } from './routes/api/history'
 import { Route as ApiHermesTasksRouteImport } from './routes/api/hermes-tasks'
+import { Route as ApiHermesConfigRouteImport } from './routes/api/hermes-config'
 import { Route as ApiGatewayStatusRouteImport } from './routes/api/gateway-status'
 import { Route as ApiGatewayReprobeRouteImport } from './routes/api/gateway-reprobe'
 import { Route as ApiFilesRouteImport } from './routes/api/files'
 import { Route as ApiEventsRouteImport } from './routes/api/events'
+import { Route as ApiDispatcherProjectsRouteImport } from './routes/api/dispatcher-projects'
+import { Route as ApiDispatcherMissionsRouteImport } from './routes/api/dispatcher-missions'
+import { Route as ApiDebugAnalyzeRouteImport } from './routes/api/debug-analyze'
 import { Route as ApiCrewStatusRouteImport } from './routes/api/crew-status'
 import { Route as ApiContextUsageRouteImport } from './routes/api/context-usage'
 import { Route as ApiConnectionStatusRouteImport } from './routes/api/connection-status'
 import { Route as ApiConnectionSettingsRouteImport } from './routes/api/connection-settings'
+import { Route as ApiConfigPatchRouteImport } from './routes/api/config-patch'
+import { Route as ApiConfigGetRouteImport } from './routes/api/config-get'
 import { Route as ApiConductorStopRouteImport } from './routes/api/conductor-stop'
 import { Route as ApiConductorSpawnRouteImport } from './routes/api/conductor-spawn'
+import { Route as ApiCliAgentsRouteImport } from './routes/api/cli-agents'
 import { Route as ApiClaudeUpdateRouteImport } from './routes/api/claude-update'
 import { Route as ApiClaudeTasksAssigneesRouteImport } from './routes/api/claude-tasks-assignees'
 import { Route as ApiClaudeTasksRouteImport } from './routes/api/claude-tasks'
@@ -108,6 +120,12 @@ import { Route as ApiChatEventsRouteImport } from './routes/api/chat-events'
 import { Route as ApiAuthCheckRouteImport } from './routes/api/auth-check'
 import { Route as ApiAuthRouteImport } from './routes/api/auth'
 import { Route as ApiArtifactsRouteImport } from './routes/api/artifacts'
+import { Route as ApiAgentSteerRouteImport } from './routes/api/agent-steer'
+import { Route as ApiAgentPauseRouteImport } from './routes/api/agent-pause'
+import { Route as ApiAgentKillRouteImport } from './routes/api/agent-kill'
+import { Route as ApiAgentDispatchRouteImport } from './routes/api/agent-dispatch'
+import { Route as ApiWorkspaceStatsRouteImport } from './routes/api/workspace/stats'
+import { Route as ApiWorkspaceMemoryFilesRouteImport } from './routes/api/workspace/memory-files'
 import { Route as ApiWechatxCoordinatorStatusRouteImport } from './routes/api/wechatx/coordinator-status'
 import { Route as ApiUpdateWorkspaceRouteImport } from './routes/api/update/workspace'
 import { Route as ApiUpdateStatusRouteImport } from './routes/api/update/status'
@@ -147,6 +165,16 @@ import { Route as ApiKnowledgeGraphRouteImport } from './routes/api/knowledge/gr
 import { Route as ApiKnowledgeConfigRouteImport } from './routes/api/knowledge/config'
 import { Route as ApiHermesworldReservationsRouteImport } from './routes/api/hermesworld/reservations'
 import { Route as ApiHermesTasksTaskIdRouteImport } from './routes/api/hermes-tasks.$taskId'
+import { Route as ApiGatewaySessionsRouteImport } from './routes/api/gateway/sessions'
+import { Route as ApiGatewayApprovalsRouteImport } from './routes/api/gateway/approvals'
+import { Route as ApiGatewayAgentsRouteImport } from './routes/api/gateway/agents'
+import { Route as ApiDispatcherTraeResultsRouteImport } from './routes/api/dispatcher/trae-results'
+import { Route as ApiDispatcherMvpRunsRouteImport } from './routes/api/dispatcher/mvp-runs'
+import { Route as ApiDispatcherExtendedRunsRouteImport } from './routes/api/dispatcher/extended-runs'
+import { Route as ApiDispatcherCodexGoalRouteImport } from './routes/api/dispatcher/codex-goal'
+import { Route as ApiDispatcherBrowserSmokeRouteImport } from './routes/api/dispatcher/browser-smoke'
+import { Route as ApiDispatcherAdaptersRouteImport } from './routes/api/dispatcher/adapters'
+import { Route as ApiDispatcherMissionsMissionIdRouteImport } from './routes/api/dispatcher-missions.$missionId'
 import { Route as ApiDashboardOverviewRouteImport } from './routes/api/dashboard/overview'
 import { Route as ApiClaudeTasksTaskIdRouteImport } from './routes/api/claude-tasks.$taskId'
 import { Route as ApiClaudeProxySplatRouteImport } from './routes/api/claude-proxy/$'
@@ -157,6 +185,10 @@ import { Route as ApiSessionsSessionKeyActiveRunRouteImport } from './routes/api
 import { Route as ApiMcpHubSourcesIdRouteImport } from './routes/api/mcp/hub-sources.$id'
 import { Route as ApiMcpNameLogsRouteImport } from './routes/api/mcp/$name.logs'
 import { Route as ApiHermesworldReservationsConfirmRouteImport } from './routes/api/hermesworld/reservations/confirm'
+import { Route as ApiCliAgentsPidKillRouteImport } from './routes/api/cli-agents/$pid/kill'
+import { Route as ApiApprovalsApprovalIdActionRouteImport } from './routes/api/approvals/$approvalId/$action'
+import { Route as ApiGatewayApprovalsApprovalIdActionRouteImport } from './routes/api/gateway/approvals/$approvalId/$action'
+import { Route as ApiDispatcherApprovalsApprovalIdDecideRouteImport } from './routes/api/dispatcher/approvals/$approvalId/decide'
 
 const WorldRoute = WorldRouteImport.update({
   id: '/world',
@@ -248,6 +280,11 @@ const EarlyAccessRoute = EarlyAccessRouteImport.update({
   path: '/early-access',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DispatcherRoute = DispatcherRouteImport.update({
+  id: '/dispatcher',
+  path: '/dispatcher',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -308,6 +345,11 @@ const ApiVtCapitalRoute = ApiVtCapitalRouteImport.update({
   path: '/api/vt-capital',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiValidateProviderRoute = ApiValidateProviderRouteImport.update({
+  id: '/api/validate-provider',
+  path: '/api/validate-provider',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTranscribeRoute = ApiTranscribeRouteImport.update({
   id: '/api/transcribe',
   path: '/api/transcribe',
@@ -331,6 +373,11 @@ const ApiTerminalInputRoute = ApiTerminalInputRouteImport.update({
 const ApiTerminalCloseRoute = ApiTerminalCloseRouteImport.update({
   id: '/api/terminal-close',
   path: '/api/terminal-close',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTasksRoute = ApiTasksRouteImport.update({
+  id: '/api/tasks',
+  path: '/api/tasks',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSystemMetricsRoute = ApiSystemMetricsRouteImport.update({
@@ -520,9 +567,19 @@ const ApiPathsRoute = ApiPathsRouteImport.update({
   path: '/api/paths',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiNetworkUrlRoute = ApiNetworkUrlRouteImport.update({
+  id: '/api/network-url',
+  path: '/api/network-url',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiModelsRoute = ApiModelsRouteImport.update({
   id: '/api/models',
   path: '/api/models',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiModelSwitchRoute = ApiModelSwitchRouteImport.update({
+  id: '/api/model-switch',
+  path: '/api/model-switch',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiMemoryRoute = ApiMemoryRouteImport.update({
@@ -560,6 +617,11 @@ const ApiHermesTasksRoute = ApiHermesTasksRouteImport.update({
   path: '/api/hermes-tasks',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiHermesConfigRoute = ApiHermesConfigRouteImport.update({
+  id: '/api/hermes-config',
+  path: '/api/hermes-config',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiGatewayStatusRoute = ApiGatewayStatusRouteImport.update({
   id: '/api/gateway-status',
   path: '/api/gateway-status',
@@ -578,6 +640,21 @@ const ApiFilesRoute = ApiFilesRouteImport.update({
 const ApiEventsRoute = ApiEventsRouteImport.update({
   id: '/api/events',
   path: '/api/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDispatcherProjectsRoute = ApiDispatcherProjectsRouteImport.update({
+  id: '/api/dispatcher-projects',
+  path: '/api/dispatcher-projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDispatcherMissionsRoute = ApiDispatcherMissionsRouteImport.update({
+  id: '/api/dispatcher-missions',
+  path: '/api/dispatcher-missions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDebugAnalyzeRoute = ApiDebugAnalyzeRouteImport.update({
+  id: '/api/debug-analyze',
+  path: '/api/debug-analyze',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiCrewStatusRoute = ApiCrewStatusRouteImport.update({
@@ -600,6 +677,16 @@ const ApiConnectionSettingsRoute = ApiConnectionSettingsRouteImport.update({
   path: '/api/connection-settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiConfigPatchRoute = ApiConfigPatchRouteImport.update({
+  id: '/api/config-patch',
+  path: '/api/config-patch',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiConfigGetRoute = ApiConfigGetRouteImport.update({
+  id: '/api/config-get',
+  path: '/api/config-get',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiConductorStopRoute = ApiConductorStopRouteImport.update({
   id: '/api/conductor-stop',
   path: '/api/conductor-stop',
@@ -608,6 +695,11 @@ const ApiConductorStopRoute = ApiConductorStopRouteImport.update({
 const ApiConductorSpawnRoute = ApiConductorSpawnRouteImport.update({
   id: '/api/conductor-spawn',
   path: '/api/conductor-spawn',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCliAgentsRoute = ApiCliAgentsRouteImport.update({
+  id: '/api/cli-agents',
+  path: '/api/cli-agents',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiClaudeUpdateRoute = ApiClaudeUpdateRouteImport.update({
@@ -654,6 +746,36 @@ const ApiArtifactsRoute = ApiArtifactsRouteImport.update({
   id: '/api/artifacts',
   path: '/api/artifacts',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAgentSteerRoute = ApiAgentSteerRouteImport.update({
+  id: '/api/agent-steer',
+  path: '/api/agent-steer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAgentPauseRoute = ApiAgentPauseRouteImport.update({
+  id: '/api/agent-pause',
+  path: '/api/agent-pause',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAgentKillRoute = ApiAgentKillRouteImport.update({
+  id: '/api/agent-kill',
+  path: '/api/agent-kill',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAgentDispatchRoute = ApiAgentDispatchRouteImport.update({
+  id: '/api/agent-dispatch',
+  path: '/api/agent-dispatch',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWorkspaceStatsRoute = ApiWorkspaceStatsRouteImport.update({
+  id: '/stats',
+  path: '/stats',
+  getParentRoute: () => ApiWorkspaceRoute,
+} as any)
+const ApiWorkspaceMemoryFilesRoute = ApiWorkspaceMemoryFilesRouteImport.update({
+  id: '/memory-files',
+  path: '/memory-files',
+  getParentRoute: () => ApiWorkspaceRoute,
 } as any)
 const ApiWechatxCoordinatorStatusRoute =
   ApiWechatxCoordinatorStatusRouteImport.update({
@@ -852,6 +974,60 @@ const ApiHermesTasksTaskIdRoute = ApiHermesTasksTaskIdRouteImport.update({
   path: '/$taskId',
   getParentRoute: () => ApiHermesTasksRoute,
 } as any)
+const ApiGatewaySessionsRoute = ApiGatewaySessionsRouteImport.update({
+  id: '/api/gateway/sessions',
+  path: '/api/gateway/sessions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiGatewayApprovalsRoute = ApiGatewayApprovalsRouteImport.update({
+  id: '/api/gateway/approvals',
+  path: '/api/gateway/approvals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiGatewayAgentsRoute = ApiGatewayAgentsRouteImport.update({
+  id: '/api/gateway/agents',
+  path: '/api/gateway/agents',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDispatcherTraeResultsRoute =
+  ApiDispatcherTraeResultsRouteImport.update({
+    id: '/api/dispatcher/trae-results',
+    path: '/api/dispatcher/trae-results',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiDispatcherMvpRunsRoute = ApiDispatcherMvpRunsRouteImport.update({
+  id: '/api/dispatcher/mvp-runs',
+  path: '/api/dispatcher/mvp-runs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDispatcherExtendedRunsRoute =
+  ApiDispatcherExtendedRunsRouteImport.update({
+    id: '/api/dispatcher/extended-runs',
+    path: '/api/dispatcher/extended-runs',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiDispatcherCodexGoalRoute = ApiDispatcherCodexGoalRouteImport.update({
+  id: '/api/dispatcher/codex-goal',
+  path: '/api/dispatcher/codex-goal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDispatcherBrowserSmokeRoute =
+  ApiDispatcherBrowserSmokeRouteImport.update({
+    id: '/api/dispatcher/browser-smoke',
+    path: '/api/dispatcher/browser-smoke',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiDispatcherAdaptersRoute = ApiDispatcherAdaptersRouteImport.update({
+  id: '/api/dispatcher/adapters',
+  path: '/api/dispatcher/adapters',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDispatcherMissionsMissionIdRoute =
+  ApiDispatcherMissionsMissionIdRouteImport.update({
+    id: '/$missionId',
+    path: '/$missionId',
+    getParentRoute: () => ApiDispatcherMissionsRoute,
+  } as any)
 const ApiDashboardOverviewRoute = ApiDashboardOverviewRouteImport.update({
   id: '/api/dashboard/overview',
   path: '/api/dashboard/overview',
@@ -905,6 +1081,29 @@ const ApiHermesworldReservationsConfirmRoute =
     path: '/confirm',
     getParentRoute: () => ApiHermesworldReservationsRoute,
   } as any)
+const ApiCliAgentsPidKillRoute = ApiCliAgentsPidKillRouteImport.update({
+  id: '/$pid/kill',
+  path: '/$pid/kill',
+  getParentRoute: () => ApiCliAgentsRoute,
+} as any)
+const ApiApprovalsApprovalIdActionRoute =
+  ApiApprovalsApprovalIdActionRouteImport.update({
+    id: '/api/approvals/$approvalId/$action',
+    path: '/api/approvals/$approvalId/$action',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiGatewayApprovalsApprovalIdActionRoute =
+  ApiGatewayApprovalsApprovalIdActionRouteImport.update({
+    id: '/$approvalId/$action',
+    path: '/$approvalId/$action',
+    getParentRoute: () => ApiGatewayApprovalsRoute,
+  } as any)
+const ApiDispatcherApprovalsApprovalIdDecideRoute =
+  ApiDispatcherApprovalsApprovalIdDecideRouteImport.update({
+    id: '/api/dispatcher/approvals/$approvalId/decide',
+    path: '/api/dispatcher/approvals/$approvalId/decide',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -912,6 +1111,7 @@ export interface FileRoutesByFullPath {
   '/agora': typeof AgoraRoute
   '/conductor': typeof ConductorRoute
   '/dashboard': typeof DashboardRoute
+  '/dispatcher': typeof DispatcherRoute
   '/early-access': typeof EarlyAccessRoute
   '/files': typeof FilesRoute
   '/hermes-world': typeof HermesWorldRoute
@@ -930,6 +1130,10 @@ export interface FileRoutesByFullPath {
   '/terminal': typeof TerminalRoute
   '/vt-capital': typeof VtCapitalRoute
   '/world': typeof WorldRoute
+  '/api/agent-dispatch': typeof ApiAgentDispatchRoute
+  '/api/agent-kill': typeof ApiAgentKillRoute
+  '/api/agent-pause': typeof ApiAgentPauseRoute
+  '/api/agent-steer': typeof ApiAgentSteerRoute
   '/api/artifacts': typeof ApiArtifactsRouteWithChildren
   '/api/auth': typeof ApiAuthRoute
   '/api/auth-check': typeof ApiAuthCheckRoute
@@ -939,16 +1143,23 @@ export interface FileRoutesByFullPath {
   '/api/claude-tasks': typeof ApiClaudeTasksRouteWithChildren
   '/api/claude-tasks-assignees': typeof ApiClaudeTasksAssigneesRoute
   '/api/claude-update': typeof ApiClaudeUpdateRoute
+  '/api/cli-agents': typeof ApiCliAgentsRouteWithChildren
   '/api/conductor-spawn': typeof ApiConductorSpawnRoute
   '/api/conductor-stop': typeof ApiConductorStopRoute
+  '/api/config-get': typeof ApiConfigGetRoute
+  '/api/config-patch': typeof ApiConfigPatchRoute
   '/api/connection-settings': typeof ApiConnectionSettingsRoute
   '/api/connection-status': typeof ApiConnectionStatusRoute
   '/api/context-usage': typeof ApiContextUsageRoute
   '/api/crew-status': typeof ApiCrewStatusRoute
+  '/api/debug-analyze': typeof ApiDebugAnalyzeRoute
+  '/api/dispatcher-missions': typeof ApiDispatcherMissionsRouteWithChildren
+  '/api/dispatcher-projects': typeof ApiDispatcherProjectsRoute
   '/api/events': typeof ApiEventsRoute
   '/api/files': typeof ApiFilesRoute
   '/api/gateway-reprobe': typeof ApiGatewayReprobeRoute
   '/api/gateway-status': typeof ApiGatewayStatusRoute
+  '/api/hermes-config': typeof ApiHermesConfigRoute
   '/api/hermes-tasks': typeof ApiHermesTasksRouteWithChildren
   '/api/history': typeof ApiHistoryRoute
   '/api/integrations': typeof ApiIntegrationsRoute
@@ -956,7 +1167,9 @@ export interface FileRoutesByFullPath {
   '/api/mcp': typeof ApiMcpRouteWithChildren
   '/api/media': typeof ApiMediaRoute
   '/api/memory': typeof ApiMemoryRouteWithChildren
+  '/api/model-switch': typeof ApiModelSwitchRoute
   '/api/models': typeof ApiModelsRoute
+  '/api/network-url': typeof ApiNetworkUrlRoute
   '/api/paths': typeof ApiPathsRoute
   '/api/ping': typeof ApiPingRoute
   '/api/playground-admin': typeof ApiPlaygroundAdminRoute
@@ -994,13 +1207,15 @@ export interface FileRoutesByFullPath {
   '/api/swarm-tmux-start': typeof ApiSwarmTmuxStartRoute
   '/api/swarm-tmux-stop': typeof ApiSwarmTmuxStopRoute
   '/api/system-metrics': typeof ApiSystemMetricsRoute
+  '/api/tasks': typeof ApiTasksRoute
   '/api/terminal-close': typeof ApiTerminalCloseRoute
   '/api/terminal-input': typeof ApiTerminalInputRoute
   '/api/terminal-resize': typeof ApiTerminalResizeRoute
   '/api/terminal-stream': typeof ApiTerminalStreamRoute
   '/api/transcribe': typeof ApiTranscribeRoute
+  '/api/validate-provider': typeof ApiValidateProviderRoute
   '/api/vt-capital': typeof ApiVtCapitalRoute
-  '/api/workspace': typeof ApiWorkspaceRoute
+  '/api/workspace': typeof ApiWorkspaceRouteWithChildren
   '/chat/$sessionKey': typeof ChatSessionKeyRoute
   '/reserve/confirm': typeof ReserveConfirmRoute
   '/settings/providers': typeof SettingsProvidersRoute
@@ -1011,6 +1226,16 @@ export interface FileRoutesByFullPath {
   '/api/claude-proxy/$': typeof ApiClaudeProxySplatRoute
   '/api/claude-tasks/$taskId': typeof ApiClaudeTasksTaskIdRoute
   '/api/dashboard/overview': typeof ApiDashboardOverviewRoute
+  '/api/dispatcher-missions/$missionId': typeof ApiDispatcherMissionsMissionIdRoute
+  '/api/dispatcher/adapters': typeof ApiDispatcherAdaptersRoute
+  '/api/dispatcher/browser-smoke': typeof ApiDispatcherBrowserSmokeRoute
+  '/api/dispatcher/codex-goal': typeof ApiDispatcherCodexGoalRoute
+  '/api/dispatcher/extended-runs': typeof ApiDispatcherExtendedRunsRoute
+  '/api/dispatcher/mvp-runs': typeof ApiDispatcherMvpRunsRoute
+  '/api/dispatcher/trae-results': typeof ApiDispatcherTraeResultsRoute
+  '/api/gateway/agents': typeof ApiGatewayAgentsRoute
+  '/api/gateway/approvals': typeof ApiGatewayApprovalsRouteWithChildren
+  '/api/gateway/sessions': typeof ApiGatewaySessionsRoute
   '/api/hermes-tasks/$taskId': typeof ApiHermesTasksTaskIdRoute
   '/api/hermesworld/reservations': typeof ApiHermesworldReservationsRouteWithChildren
   '/api/knowledge/config': typeof ApiKnowledgeConfigRoute
@@ -1050,11 +1275,17 @@ export interface FileRoutesByFullPath {
   '/api/update/status': typeof ApiUpdateStatusRoute
   '/api/update/workspace': typeof ApiUpdateWorkspaceRoute
   '/api/wechatx/coordinator-status': typeof ApiWechatxCoordinatorStatusRoute
+  '/api/workspace/memory-files': typeof ApiWorkspaceMemoryFilesRoute
+  '/api/workspace/stats': typeof ApiWorkspaceStatsRoute
+  '/api/approvals/$approvalId/$action': typeof ApiApprovalsApprovalIdActionRoute
+  '/api/cli-agents/$pid/kill': typeof ApiCliAgentsPidKillRoute
   '/api/hermesworld/reservations/confirm': typeof ApiHermesworldReservationsConfirmRoute
   '/api/mcp/$name/logs': typeof ApiMcpNameLogsRoute
   '/api/mcp/hub-sources/$id': typeof ApiMcpHubSourcesIdRoute
   '/api/sessions/$sessionKey/active-run': typeof ApiSessionsSessionKeyActiveRunRoute
   '/api/sessions/$sessionKey/status': typeof ApiSessionsSessionKeyStatusRoute
+  '/api/dispatcher/approvals/$approvalId/decide': typeof ApiDispatcherApprovalsApprovalIdDecideRoute
+  '/api/gateway/approvals/$approvalId/$action': typeof ApiGatewayApprovalsApprovalIdActionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -1062,6 +1293,7 @@ export interface FileRoutesByTo {
   '/agora': typeof AgoraRoute
   '/conductor': typeof ConductorRoute
   '/dashboard': typeof DashboardRoute
+  '/dispatcher': typeof DispatcherRoute
   '/early-access': typeof EarlyAccessRoute
   '/files': typeof FilesRoute
   '/hermes-world': typeof HermesWorldRoute
@@ -1079,6 +1311,10 @@ export interface FileRoutesByTo {
   '/terminal': typeof TerminalRoute
   '/vt-capital': typeof VtCapitalRoute
   '/world': typeof WorldRoute
+  '/api/agent-dispatch': typeof ApiAgentDispatchRoute
+  '/api/agent-kill': typeof ApiAgentKillRoute
+  '/api/agent-pause': typeof ApiAgentPauseRoute
+  '/api/agent-steer': typeof ApiAgentSteerRoute
   '/api/artifacts': typeof ApiArtifactsRouteWithChildren
   '/api/auth': typeof ApiAuthRoute
   '/api/auth-check': typeof ApiAuthCheckRoute
@@ -1088,16 +1324,23 @@ export interface FileRoutesByTo {
   '/api/claude-tasks': typeof ApiClaudeTasksRouteWithChildren
   '/api/claude-tasks-assignees': typeof ApiClaudeTasksAssigneesRoute
   '/api/claude-update': typeof ApiClaudeUpdateRoute
+  '/api/cli-agents': typeof ApiCliAgentsRouteWithChildren
   '/api/conductor-spawn': typeof ApiConductorSpawnRoute
   '/api/conductor-stop': typeof ApiConductorStopRoute
+  '/api/config-get': typeof ApiConfigGetRoute
+  '/api/config-patch': typeof ApiConfigPatchRoute
   '/api/connection-settings': typeof ApiConnectionSettingsRoute
   '/api/connection-status': typeof ApiConnectionStatusRoute
   '/api/context-usage': typeof ApiContextUsageRoute
   '/api/crew-status': typeof ApiCrewStatusRoute
+  '/api/debug-analyze': typeof ApiDebugAnalyzeRoute
+  '/api/dispatcher-missions': typeof ApiDispatcherMissionsRouteWithChildren
+  '/api/dispatcher-projects': typeof ApiDispatcherProjectsRoute
   '/api/events': typeof ApiEventsRoute
   '/api/files': typeof ApiFilesRoute
   '/api/gateway-reprobe': typeof ApiGatewayReprobeRoute
   '/api/gateway-status': typeof ApiGatewayStatusRoute
+  '/api/hermes-config': typeof ApiHermesConfigRoute
   '/api/hermes-tasks': typeof ApiHermesTasksRouteWithChildren
   '/api/history': typeof ApiHistoryRoute
   '/api/integrations': typeof ApiIntegrationsRoute
@@ -1105,7 +1348,9 @@ export interface FileRoutesByTo {
   '/api/mcp': typeof ApiMcpRouteWithChildren
   '/api/media': typeof ApiMediaRoute
   '/api/memory': typeof ApiMemoryRouteWithChildren
+  '/api/model-switch': typeof ApiModelSwitchRoute
   '/api/models': typeof ApiModelsRoute
+  '/api/network-url': typeof ApiNetworkUrlRoute
   '/api/paths': typeof ApiPathsRoute
   '/api/ping': typeof ApiPingRoute
   '/api/playground-admin': typeof ApiPlaygroundAdminRoute
@@ -1143,13 +1388,15 @@ export interface FileRoutesByTo {
   '/api/swarm-tmux-start': typeof ApiSwarmTmuxStartRoute
   '/api/swarm-tmux-stop': typeof ApiSwarmTmuxStopRoute
   '/api/system-metrics': typeof ApiSystemMetricsRoute
+  '/api/tasks': typeof ApiTasksRoute
   '/api/terminal-close': typeof ApiTerminalCloseRoute
   '/api/terminal-input': typeof ApiTerminalInputRoute
   '/api/terminal-resize': typeof ApiTerminalResizeRoute
   '/api/terminal-stream': typeof ApiTerminalStreamRoute
   '/api/transcribe': typeof ApiTranscribeRoute
+  '/api/validate-provider': typeof ApiValidateProviderRoute
   '/api/vt-capital': typeof ApiVtCapitalRoute
-  '/api/workspace': typeof ApiWorkspaceRoute
+  '/api/workspace': typeof ApiWorkspaceRouteWithChildren
   '/chat/$sessionKey': typeof ChatSessionKeyRoute
   '/reserve/confirm': typeof ReserveConfirmRoute
   '/settings/providers': typeof SettingsProvidersRoute
@@ -1160,6 +1407,16 @@ export interface FileRoutesByTo {
   '/api/claude-proxy/$': typeof ApiClaudeProxySplatRoute
   '/api/claude-tasks/$taskId': typeof ApiClaudeTasksTaskIdRoute
   '/api/dashboard/overview': typeof ApiDashboardOverviewRoute
+  '/api/dispatcher-missions/$missionId': typeof ApiDispatcherMissionsMissionIdRoute
+  '/api/dispatcher/adapters': typeof ApiDispatcherAdaptersRoute
+  '/api/dispatcher/browser-smoke': typeof ApiDispatcherBrowserSmokeRoute
+  '/api/dispatcher/codex-goal': typeof ApiDispatcherCodexGoalRoute
+  '/api/dispatcher/extended-runs': typeof ApiDispatcherExtendedRunsRoute
+  '/api/dispatcher/mvp-runs': typeof ApiDispatcherMvpRunsRoute
+  '/api/dispatcher/trae-results': typeof ApiDispatcherTraeResultsRoute
+  '/api/gateway/agents': typeof ApiGatewayAgentsRoute
+  '/api/gateway/approvals': typeof ApiGatewayApprovalsRouteWithChildren
+  '/api/gateway/sessions': typeof ApiGatewaySessionsRoute
   '/api/hermes-tasks/$taskId': typeof ApiHermesTasksTaskIdRoute
   '/api/hermesworld/reservations': typeof ApiHermesworldReservationsRouteWithChildren
   '/api/knowledge/config': typeof ApiKnowledgeConfigRoute
@@ -1199,11 +1456,17 @@ export interface FileRoutesByTo {
   '/api/update/status': typeof ApiUpdateStatusRoute
   '/api/update/workspace': typeof ApiUpdateWorkspaceRoute
   '/api/wechatx/coordinator-status': typeof ApiWechatxCoordinatorStatusRoute
+  '/api/workspace/memory-files': typeof ApiWorkspaceMemoryFilesRoute
+  '/api/workspace/stats': typeof ApiWorkspaceStatsRoute
+  '/api/approvals/$approvalId/$action': typeof ApiApprovalsApprovalIdActionRoute
+  '/api/cli-agents/$pid/kill': typeof ApiCliAgentsPidKillRoute
   '/api/hermesworld/reservations/confirm': typeof ApiHermesworldReservationsConfirmRoute
   '/api/mcp/$name/logs': typeof ApiMcpNameLogsRoute
   '/api/mcp/hub-sources/$id': typeof ApiMcpHubSourcesIdRoute
   '/api/sessions/$sessionKey/active-run': typeof ApiSessionsSessionKeyActiveRunRoute
   '/api/sessions/$sessionKey/status': typeof ApiSessionsSessionKeyStatusRoute
+  '/api/dispatcher/approvals/$approvalId/decide': typeof ApiDispatcherApprovalsApprovalIdDecideRoute
+  '/api/gateway/approvals/$approvalId/$action': typeof ApiGatewayApprovalsApprovalIdActionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1212,6 +1475,7 @@ export interface FileRoutesById {
   '/agora': typeof AgoraRoute
   '/conductor': typeof ConductorRoute
   '/dashboard': typeof DashboardRoute
+  '/dispatcher': typeof DispatcherRoute
   '/early-access': typeof EarlyAccessRoute
   '/files': typeof FilesRoute
   '/hermes-world': typeof HermesWorldRoute
@@ -1230,6 +1494,10 @@ export interface FileRoutesById {
   '/terminal': typeof TerminalRoute
   '/vt-capital': typeof VtCapitalRoute
   '/world': typeof WorldRoute
+  '/api/agent-dispatch': typeof ApiAgentDispatchRoute
+  '/api/agent-kill': typeof ApiAgentKillRoute
+  '/api/agent-pause': typeof ApiAgentPauseRoute
+  '/api/agent-steer': typeof ApiAgentSteerRoute
   '/api/artifacts': typeof ApiArtifactsRouteWithChildren
   '/api/auth': typeof ApiAuthRoute
   '/api/auth-check': typeof ApiAuthCheckRoute
@@ -1239,16 +1507,23 @@ export interface FileRoutesById {
   '/api/claude-tasks': typeof ApiClaudeTasksRouteWithChildren
   '/api/claude-tasks-assignees': typeof ApiClaudeTasksAssigneesRoute
   '/api/claude-update': typeof ApiClaudeUpdateRoute
+  '/api/cli-agents': typeof ApiCliAgentsRouteWithChildren
   '/api/conductor-spawn': typeof ApiConductorSpawnRoute
   '/api/conductor-stop': typeof ApiConductorStopRoute
+  '/api/config-get': typeof ApiConfigGetRoute
+  '/api/config-patch': typeof ApiConfigPatchRoute
   '/api/connection-settings': typeof ApiConnectionSettingsRoute
   '/api/connection-status': typeof ApiConnectionStatusRoute
   '/api/context-usage': typeof ApiContextUsageRoute
   '/api/crew-status': typeof ApiCrewStatusRoute
+  '/api/debug-analyze': typeof ApiDebugAnalyzeRoute
+  '/api/dispatcher-missions': typeof ApiDispatcherMissionsRouteWithChildren
+  '/api/dispatcher-projects': typeof ApiDispatcherProjectsRoute
   '/api/events': typeof ApiEventsRoute
   '/api/files': typeof ApiFilesRoute
   '/api/gateway-reprobe': typeof ApiGatewayReprobeRoute
   '/api/gateway-status': typeof ApiGatewayStatusRoute
+  '/api/hermes-config': typeof ApiHermesConfigRoute
   '/api/hermes-tasks': typeof ApiHermesTasksRouteWithChildren
   '/api/history': typeof ApiHistoryRoute
   '/api/integrations': typeof ApiIntegrationsRoute
@@ -1256,7 +1531,9 @@ export interface FileRoutesById {
   '/api/mcp': typeof ApiMcpRouteWithChildren
   '/api/media': typeof ApiMediaRoute
   '/api/memory': typeof ApiMemoryRouteWithChildren
+  '/api/model-switch': typeof ApiModelSwitchRoute
   '/api/models': typeof ApiModelsRoute
+  '/api/network-url': typeof ApiNetworkUrlRoute
   '/api/paths': typeof ApiPathsRoute
   '/api/ping': typeof ApiPingRoute
   '/api/playground-admin': typeof ApiPlaygroundAdminRoute
@@ -1294,13 +1571,15 @@ export interface FileRoutesById {
   '/api/swarm-tmux-start': typeof ApiSwarmTmuxStartRoute
   '/api/swarm-tmux-stop': typeof ApiSwarmTmuxStopRoute
   '/api/system-metrics': typeof ApiSystemMetricsRoute
+  '/api/tasks': typeof ApiTasksRoute
   '/api/terminal-close': typeof ApiTerminalCloseRoute
   '/api/terminal-input': typeof ApiTerminalInputRoute
   '/api/terminal-resize': typeof ApiTerminalResizeRoute
   '/api/terminal-stream': typeof ApiTerminalStreamRoute
   '/api/transcribe': typeof ApiTranscribeRoute
+  '/api/validate-provider': typeof ApiValidateProviderRoute
   '/api/vt-capital': typeof ApiVtCapitalRoute
-  '/api/workspace': typeof ApiWorkspaceRoute
+  '/api/workspace': typeof ApiWorkspaceRouteWithChildren
   '/chat/$sessionKey': typeof ChatSessionKeyRoute
   '/reserve/confirm': typeof ReserveConfirmRoute
   '/settings/providers': typeof SettingsProvidersRoute
@@ -1311,6 +1590,16 @@ export interface FileRoutesById {
   '/api/claude-proxy/$': typeof ApiClaudeProxySplatRoute
   '/api/claude-tasks/$taskId': typeof ApiClaudeTasksTaskIdRoute
   '/api/dashboard/overview': typeof ApiDashboardOverviewRoute
+  '/api/dispatcher-missions/$missionId': typeof ApiDispatcherMissionsMissionIdRoute
+  '/api/dispatcher/adapters': typeof ApiDispatcherAdaptersRoute
+  '/api/dispatcher/browser-smoke': typeof ApiDispatcherBrowserSmokeRoute
+  '/api/dispatcher/codex-goal': typeof ApiDispatcherCodexGoalRoute
+  '/api/dispatcher/extended-runs': typeof ApiDispatcherExtendedRunsRoute
+  '/api/dispatcher/mvp-runs': typeof ApiDispatcherMvpRunsRoute
+  '/api/dispatcher/trae-results': typeof ApiDispatcherTraeResultsRoute
+  '/api/gateway/agents': typeof ApiGatewayAgentsRoute
+  '/api/gateway/approvals': typeof ApiGatewayApprovalsRouteWithChildren
+  '/api/gateway/sessions': typeof ApiGatewaySessionsRoute
   '/api/hermes-tasks/$taskId': typeof ApiHermesTasksTaskIdRoute
   '/api/hermesworld/reservations': typeof ApiHermesworldReservationsRouteWithChildren
   '/api/knowledge/config': typeof ApiKnowledgeConfigRoute
@@ -1350,11 +1639,17 @@ export interface FileRoutesById {
   '/api/update/status': typeof ApiUpdateStatusRoute
   '/api/update/workspace': typeof ApiUpdateWorkspaceRoute
   '/api/wechatx/coordinator-status': typeof ApiWechatxCoordinatorStatusRoute
+  '/api/workspace/memory-files': typeof ApiWorkspaceMemoryFilesRoute
+  '/api/workspace/stats': typeof ApiWorkspaceStatsRoute
+  '/api/approvals/$approvalId/$action': typeof ApiApprovalsApprovalIdActionRoute
+  '/api/cli-agents/$pid/kill': typeof ApiCliAgentsPidKillRoute
   '/api/hermesworld/reservations/confirm': typeof ApiHermesworldReservationsConfirmRoute
   '/api/mcp/$name/logs': typeof ApiMcpNameLogsRoute
   '/api/mcp/hub-sources/$id': typeof ApiMcpHubSourcesIdRoute
   '/api/sessions/$sessionKey/active-run': typeof ApiSessionsSessionKeyActiveRunRoute
   '/api/sessions/$sessionKey/status': typeof ApiSessionsSessionKeyStatusRoute
+  '/api/dispatcher/approvals/$approvalId/decide': typeof ApiDispatcherApprovalsApprovalIdDecideRoute
+  '/api/gateway/approvals/$approvalId/$action': typeof ApiGatewayApprovalsApprovalIdActionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1364,6 +1659,7 @@ export interface FileRouteTypes {
     | '/agora'
     | '/conductor'
     | '/dashboard'
+    | '/dispatcher'
     | '/early-access'
     | '/files'
     | '/hermes-world'
@@ -1382,6 +1678,10 @@ export interface FileRouteTypes {
     | '/terminal'
     | '/vt-capital'
     | '/world'
+    | '/api/agent-dispatch'
+    | '/api/agent-kill'
+    | '/api/agent-pause'
+    | '/api/agent-steer'
     | '/api/artifacts'
     | '/api/auth'
     | '/api/auth-check'
@@ -1391,16 +1691,23 @@ export interface FileRouteTypes {
     | '/api/claude-tasks'
     | '/api/claude-tasks-assignees'
     | '/api/claude-update'
+    | '/api/cli-agents'
     | '/api/conductor-spawn'
     | '/api/conductor-stop'
+    | '/api/config-get'
+    | '/api/config-patch'
     | '/api/connection-settings'
     | '/api/connection-status'
     | '/api/context-usage'
     | '/api/crew-status'
+    | '/api/debug-analyze'
+    | '/api/dispatcher-missions'
+    | '/api/dispatcher-projects'
     | '/api/events'
     | '/api/files'
     | '/api/gateway-reprobe'
     | '/api/gateway-status'
+    | '/api/hermes-config'
     | '/api/hermes-tasks'
     | '/api/history'
     | '/api/integrations'
@@ -1408,7 +1715,9 @@ export interface FileRouteTypes {
     | '/api/mcp'
     | '/api/media'
     | '/api/memory'
+    | '/api/model-switch'
     | '/api/models'
+    | '/api/network-url'
     | '/api/paths'
     | '/api/ping'
     | '/api/playground-admin'
@@ -1446,11 +1755,13 @@ export interface FileRouteTypes {
     | '/api/swarm-tmux-start'
     | '/api/swarm-tmux-stop'
     | '/api/system-metrics'
+    | '/api/tasks'
     | '/api/terminal-close'
     | '/api/terminal-input'
     | '/api/terminal-resize'
     | '/api/terminal-stream'
     | '/api/transcribe'
+    | '/api/validate-provider'
     | '/api/vt-capital'
     | '/api/workspace'
     | '/chat/$sessionKey'
@@ -1463,6 +1774,16 @@ export interface FileRouteTypes {
     | '/api/claude-proxy/$'
     | '/api/claude-tasks/$taskId'
     | '/api/dashboard/overview'
+    | '/api/dispatcher-missions/$missionId'
+    | '/api/dispatcher/adapters'
+    | '/api/dispatcher/browser-smoke'
+    | '/api/dispatcher/codex-goal'
+    | '/api/dispatcher/extended-runs'
+    | '/api/dispatcher/mvp-runs'
+    | '/api/dispatcher/trae-results'
+    | '/api/gateway/agents'
+    | '/api/gateway/approvals'
+    | '/api/gateway/sessions'
     | '/api/hermes-tasks/$taskId'
     | '/api/hermesworld/reservations'
     | '/api/knowledge/config'
@@ -1502,11 +1823,17 @@ export interface FileRouteTypes {
     | '/api/update/status'
     | '/api/update/workspace'
     | '/api/wechatx/coordinator-status'
+    | '/api/workspace/memory-files'
+    | '/api/workspace/stats'
+    | '/api/approvals/$approvalId/$action'
+    | '/api/cli-agents/$pid/kill'
     | '/api/hermesworld/reservations/confirm'
     | '/api/mcp/$name/logs'
     | '/api/mcp/hub-sources/$id'
     | '/api/sessions/$sessionKey/active-run'
     | '/api/sessions/$sessionKey/status'
+    | '/api/dispatcher/approvals/$approvalId/decide'
+    | '/api/gateway/approvals/$approvalId/$action'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1514,6 +1841,7 @@ export interface FileRouteTypes {
     | '/agora'
     | '/conductor'
     | '/dashboard'
+    | '/dispatcher'
     | '/early-access'
     | '/files'
     | '/hermes-world'
@@ -1531,6 +1859,10 @@ export interface FileRouteTypes {
     | '/terminal'
     | '/vt-capital'
     | '/world'
+    | '/api/agent-dispatch'
+    | '/api/agent-kill'
+    | '/api/agent-pause'
+    | '/api/agent-steer'
     | '/api/artifacts'
     | '/api/auth'
     | '/api/auth-check'
@@ -1540,16 +1872,23 @@ export interface FileRouteTypes {
     | '/api/claude-tasks'
     | '/api/claude-tasks-assignees'
     | '/api/claude-update'
+    | '/api/cli-agents'
     | '/api/conductor-spawn'
     | '/api/conductor-stop'
+    | '/api/config-get'
+    | '/api/config-patch'
     | '/api/connection-settings'
     | '/api/connection-status'
     | '/api/context-usage'
     | '/api/crew-status'
+    | '/api/debug-analyze'
+    | '/api/dispatcher-missions'
+    | '/api/dispatcher-projects'
     | '/api/events'
     | '/api/files'
     | '/api/gateway-reprobe'
     | '/api/gateway-status'
+    | '/api/hermes-config'
     | '/api/hermes-tasks'
     | '/api/history'
     | '/api/integrations'
@@ -1557,7 +1896,9 @@ export interface FileRouteTypes {
     | '/api/mcp'
     | '/api/media'
     | '/api/memory'
+    | '/api/model-switch'
     | '/api/models'
+    | '/api/network-url'
     | '/api/paths'
     | '/api/ping'
     | '/api/playground-admin'
@@ -1595,11 +1936,13 @@ export interface FileRouteTypes {
     | '/api/swarm-tmux-start'
     | '/api/swarm-tmux-stop'
     | '/api/system-metrics'
+    | '/api/tasks'
     | '/api/terminal-close'
     | '/api/terminal-input'
     | '/api/terminal-resize'
     | '/api/terminal-stream'
     | '/api/transcribe'
+    | '/api/validate-provider'
     | '/api/vt-capital'
     | '/api/workspace'
     | '/chat/$sessionKey'
@@ -1612,6 +1955,16 @@ export interface FileRouteTypes {
     | '/api/claude-proxy/$'
     | '/api/claude-tasks/$taskId'
     | '/api/dashboard/overview'
+    | '/api/dispatcher-missions/$missionId'
+    | '/api/dispatcher/adapters'
+    | '/api/dispatcher/browser-smoke'
+    | '/api/dispatcher/codex-goal'
+    | '/api/dispatcher/extended-runs'
+    | '/api/dispatcher/mvp-runs'
+    | '/api/dispatcher/trae-results'
+    | '/api/gateway/agents'
+    | '/api/gateway/approvals'
+    | '/api/gateway/sessions'
     | '/api/hermes-tasks/$taskId'
     | '/api/hermesworld/reservations'
     | '/api/knowledge/config'
@@ -1651,11 +2004,17 @@ export interface FileRouteTypes {
     | '/api/update/status'
     | '/api/update/workspace'
     | '/api/wechatx/coordinator-status'
+    | '/api/workspace/memory-files'
+    | '/api/workspace/stats'
+    | '/api/approvals/$approvalId/$action'
+    | '/api/cli-agents/$pid/kill'
     | '/api/hermesworld/reservations/confirm'
     | '/api/mcp/$name/logs'
     | '/api/mcp/hub-sources/$id'
     | '/api/sessions/$sessionKey/active-run'
     | '/api/sessions/$sessionKey/status'
+    | '/api/dispatcher/approvals/$approvalId/decide'
+    | '/api/gateway/approvals/$approvalId/$action'
   id:
     | '__root__'
     | '/'
@@ -1663,6 +2022,7 @@ export interface FileRouteTypes {
     | '/agora'
     | '/conductor'
     | '/dashboard'
+    | '/dispatcher'
     | '/early-access'
     | '/files'
     | '/hermes-world'
@@ -1681,6 +2041,10 @@ export interface FileRouteTypes {
     | '/terminal'
     | '/vt-capital'
     | '/world'
+    | '/api/agent-dispatch'
+    | '/api/agent-kill'
+    | '/api/agent-pause'
+    | '/api/agent-steer'
     | '/api/artifacts'
     | '/api/auth'
     | '/api/auth-check'
@@ -1690,16 +2054,23 @@ export interface FileRouteTypes {
     | '/api/claude-tasks'
     | '/api/claude-tasks-assignees'
     | '/api/claude-update'
+    | '/api/cli-agents'
     | '/api/conductor-spawn'
     | '/api/conductor-stop'
+    | '/api/config-get'
+    | '/api/config-patch'
     | '/api/connection-settings'
     | '/api/connection-status'
     | '/api/context-usage'
     | '/api/crew-status'
+    | '/api/debug-analyze'
+    | '/api/dispatcher-missions'
+    | '/api/dispatcher-projects'
     | '/api/events'
     | '/api/files'
     | '/api/gateway-reprobe'
     | '/api/gateway-status'
+    | '/api/hermes-config'
     | '/api/hermes-tasks'
     | '/api/history'
     | '/api/integrations'
@@ -1707,7 +2078,9 @@ export interface FileRouteTypes {
     | '/api/mcp'
     | '/api/media'
     | '/api/memory'
+    | '/api/model-switch'
     | '/api/models'
+    | '/api/network-url'
     | '/api/paths'
     | '/api/ping'
     | '/api/playground-admin'
@@ -1745,11 +2118,13 @@ export interface FileRouteTypes {
     | '/api/swarm-tmux-start'
     | '/api/swarm-tmux-stop'
     | '/api/system-metrics'
+    | '/api/tasks'
     | '/api/terminal-close'
     | '/api/terminal-input'
     | '/api/terminal-resize'
     | '/api/terminal-stream'
     | '/api/transcribe'
+    | '/api/validate-provider'
     | '/api/vt-capital'
     | '/api/workspace'
     | '/chat/$sessionKey'
@@ -1762,6 +2137,16 @@ export interface FileRouteTypes {
     | '/api/claude-proxy/$'
     | '/api/claude-tasks/$taskId'
     | '/api/dashboard/overview'
+    | '/api/dispatcher-missions/$missionId'
+    | '/api/dispatcher/adapters'
+    | '/api/dispatcher/browser-smoke'
+    | '/api/dispatcher/codex-goal'
+    | '/api/dispatcher/extended-runs'
+    | '/api/dispatcher/mvp-runs'
+    | '/api/dispatcher/trae-results'
+    | '/api/gateway/agents'
+    | '/api/gateway/approvals'
+    | '/api/gateway/sessions'
     | '/api/hermes-tasks/$taskId'
     | '/api/hermesworld/reservations'
     | '/api/knowledge/config'
@@ -1801,11 +2186,17 @@ export interface FileRouteTypes {
     | '/api/update/status'
     | '/api/update/workspace'
     | '/api/wechatx/coordinator-status'
+    | '/api/workspace/memory-files'
+    | '/api/workspace/stats'
+    | '/api/approvals/$approvalId/$action'
+    | '/api/cli-agents/$pid/kill'
     | '/api/hermesworld/reservations/confirm'
     | '/api/mcp/$name/logs'
     | '/api/mcp/hub-sources/$id'
     | '/api/sessions/$sessionKey/active-run'
     | '/api/sessions/$sessionKey/status'
+    | '/api/dispatcher/approvals/$approvalId/decide'
+    | '/api/gateway/approvals/$approvalId/$action'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1814,6 +2205,7 @@ export interface RootRouteChildren {
   AgoraRoute: typeof AgoraRoute
   ConductorRoute: typeof ConductorRoute
   DashboardRoute: typeof DashboardRoute
+  DispatcherRoute: typeof DispatcherRoute
   EarlyAccessRoute: typeof EarlyAccessRoute
   FilesRoute: typeof FilesRoute
   HermesWorldRoute: typeof HermesWorldRoute
@@ -1832,6 +2224,10 @@ export interface RootRouteChildren {
   TerminalRoute: typeof TerminalRoute
   VtCapitalRoute: typeof VtCapitalRoute
   WorldRoute: typeof WorldRoute
+  ApiAgentDispatchRoute: typeof ApiAgentDispatchRoute
+  ApiAgentKillRoute: typeof ApiAgentKillRoute
+  ApiAgentPauseRoute: typeof ApiAgentPauseRoute
+  ApiAgentSteerRoute: typeof ApiAgentSteerRoute
   ApiArtifactsRoute: typeof ApiArtifactsRouteWithChildren
   ApiAuthRoute: typeof ApiAuthRoute
   ApiAuthCheckRoute: typeof ApiAuthCheckRoute
@@ -1841,16 +2237,23 @@ export interface RootRouteChildren {
   ApiClaudeTasksRoute: typeof ApiClaudeTasksRouteWithChildren
   ApiClaudeTasksAssigneesRoute: typeof ApiClaudeTasksAssigneesRoute
   ApiClaudeUpdateRoute: typeof ApiClaudeUpdateRoute
+  ApiCliAgentsRoute: typeof ApiCliAgentsRouteWithChildren
   ApiConductorSpawnRoute: typeof ApiConductorSpawnRoute
   ApiConductorStopRoute: typeof ApiConductorStopRoute
+  ApiConfigGetRoute: typeof ApiConfigGetRoute
+  ApiConfigPatchRoute: typeof ApiConfigPatchRoute
   ApiConnectionSettingsRoute: typeof ApiConnectionSettingsRoute
   ApiConnectionStatusRoute: typeof ApiConnectionStatusRoute
   ApiContextUsageRoute: typeof ApiContextUsageRoute
   ApiCrewStatusRoute: typeof ApiCrewStatusRoute
+  ApiDebugAnalyzeRoute: typeof ApiDebugAnalyzeRoute
+  ApiDispatcherMissionsRoute: typeof ApiDispatcherMissionsRouteWithChildren
+  ApiDispatcherProjectsRoute: typeof ApiDispatcherProjectsRoute
   ApiEventsRoute: typeof ApiEventsRoute
   ApiFilesRoute: typeof ApiFilesRoute
   ApiGatewayReprobeRoute: typeof ApiGatewayReprobeRoute
   ApiGatewayStatusRoute: typeof ApiGatewayStatusRoute
+  ApiHermesConfigRoute: typeof ApiHermesConfigRoute
   ApiHermesTasksRoute: typeof ApiHermesTasksRouteWithChildren
   ApiHistoryRoute: typeof ApiHistoryRoute
   ApiIntegrationsRoute: typeof ApiIntegrationsRoute
@@ -1858,7 +2261,9 @@ export interface RootRouteChildren {
   ApiMcpRoute: typeof ApiMcpRouteWithChildren
   ApiMediaRoute: typeof ApiMediaRoute
   ApiMemoryRoute: typeof ApiMemoryRouteWithChildren
+  ApiModelSwitchRoute: typeof ApiModelSwitchRoute
   ApiModelsRoute: typeof ApiModelsRoute
+  ApiNetworkUrlRoute: typeof ApiNetworkUrlRoute
   ApiPathsRoute: typeof ApiPathsRoute
   ApiPingRoute: typeof ApiPingRoute
   ApiPlaygroundAdminRoute: typeof ApiPlaygroundAdminRoute
@@ -1896,17 +2301,28 @@ export interface RootRouteChildren {
   ApiSwarmTmuxStartRoute: typeof ApiSwarmTmuxStartRoute
   ApiSwarmTmuxStopRoute: typeof ApiSwarmTmuxStopRoute
   ApiSystemMetricsRoute: typeof ApiSystemMetricsRoute
+  ApiTasksRoute: typeof ApiTasksRoute
   ApiTerminalCloseRoute: typeof ApiTerminalCloseRoute
   ApiTerminalInputRoute: typeof ApiTerminalInputRoute
   ApiTerminalResizeRoute: typeof ApiTerminalResizeRoute
   ApiTerminalStreamRoute: typeof ApiTerminalStreamRoute
   ApiTranscribeRoute: typeof ApiTranscribeRoute
+  ApiValidateProviderRoute: typeof ApiValidateProviderRoute
   ApiVtCapitalRoute: typeof ApiVtCapitalRoute
-  ApiWorkspaceRoute: typeof ApiWorkspaceRoute
+  ApiWorkspaceRoute: typeof ApiWorkspaceRouteWithChildren
   ChatSessionKeyRoute: typeof ChatSessionKeyRoute
   ChatIndexRoute: typeof ChatIndexRoute
   ApiClaudeProxySplatRoute: typeof ApiClaudeProxySplatRoute
   ApiDashboardOverviewRoute: typeof ApiDashboardOverviewRoute
+  ApiDispatcherAdaptersRoute: typeof ApiDispatcherAdaptersRoute
+  ApiDispatcherBrowserSmokeRoute: typeof ApiDispatcherBrowserSmokeRoute
+  ApiDispatcherCodexGoalRoute: typeof ApiDispatcherCodexGoalRoute
+  ApiDispatcherExtendedRunsRoute: typeof ApiDispatcherExtendedRunsRoute
+  ApiDispatcherMvpRunsRoute: typeof ApiDispatcherMvpRunsRoute
+  ApiDispatcherTraeResultsRoute: typeof ApiDispatcherTraeResultsRoute
+  ApiGatewayAgentsRoute: typeof ApiGatewayAgentsRoute
+  ApiGatewayApprovalsRoute: typeof ApiGatewayApprovalsRouteWithChildren
+  ApiGatewaySessionsRoute: typeof ApiGatewaySessionsRoute
   ApiHermesworldReservationsRoute: typeof ApiHermesworldReservationsRouteWithChildren
   ApiKnowledgeConfigRoute: typeof ApiKnowledgeConfigRoute
   ApiKnowledgeGraphRoute: typeof ApiKnowledgeGraphRoute
@@ -1928,6 +2344,8 @@ export interface RootRouteChildren {
   ApiUpdateStatusRoute: typeof ApiUpdateStatusRoute
   ApiUpdateWorkspaceRoute: typeof ApiUpdateWorkspaceRoute
   ApiWechatxCoordinatorStatusRoute: typeof ApiWechatxCoordinatorStatusRoute
+  ApiApprovalsApprovalIdActionRoute: typeof ApiApprovalsApprovalIdActionRoute
+  ApiDispatcherApprovalsApprovalIdDecideRoute: typeof ApiDispatcherApprovalsApprovalIdDecideRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -2058,6 +2476,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EarlyAccessRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dispatcher': {
+      id: '/dispatcher'
+      path: '/dispatcher'
+      fullPath: '/dispatcher'
+      preLoaderRoute: typeof DispatcherRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard': {
       id: '/dashboard'
       path: '/dashboard'
@@ -2142,6 +2567,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiVtCapitalRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/validate-provider': {
+      id: '/api/validate-provider'
+      path: '/api/validate-provider'
+      fullPath: '/api/validate-provider'
+      preLoaderRoute: typeof ApiValidateProviderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/transcribe': {
       id: '/api/transcribe'
       path: '/api/transcribe'
@@ -2175,6 +2607,13 @@ declare module '@tanstack/react-router' {
       path: '/api/terminal-close'
       fullPath: '/api/terminal-close'
       preLoaderRoute: typeof ApiTerminalCloseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/tasks': {
+      id: '/api/tasks'
+      path: '/api/tasks'
+      fullPath: '/api/tasks'
+      preLoaderRoute: typeof ApiTasksRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/system-metrics': {
@@ -2436,11 +2875,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPathsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/network-url': {
+      id: '/api/network-url'
+      path: '/api/network-url'
+      fullPath: '/api/network-url'
+      preLoaderRoute: typeof ApiNetworkUrlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/models': {
       id: '/api/models'
       path: '/api/models'
       fullPath: '/api/models'
       preLoaderRoute: typeof ApiModelsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/model-switch': {
+      id: '/api/model-switch'
+      path: '/api/model-switch'
+      fullPath: '/api/model-switch'
+      preLoaderRoute: typeof ApiModelSwitchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/memory': {
@@ -2492,6 +2945,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHermesTasksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/hermes-config': {
+      id: '/api/hermes-config'
+      path: '/api/hermes-config'
+      fullPath: '/api/hermes-config'
+      preLoaderRoute: typeof ApiHermesConfigRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/gateway-status': {
       id: '/api/gateway-status'
       path: '/api/gateway-status'
@@ -2518,6 +2978,27 @@ declare module '@tanstack/react-router' {
       path: '/api/events'
       fullPath: '/api/events'
       preLoaderRoute: typeof ApiEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/dispatcher-projects': {
+      id: '/api/dispatcher-projects'
+      path: '/api/dispatcher-projects'
+      fullPath: '/api/dispatcher-projects'
+      preLoaderRoute: typeof ApiDispatcherProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/dispatcher-missions': {
+      id: '/api/dispatcher-missions'
+      path: '/api/dispatcher-missions'
+      fullPath: '/api/dispatcher-missions'
+      preLoaderRoute: typeof ApiDispatcherMissionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/debug-analyze': {
+      id: '/api/debug-analyze'
+      path: '/api/debug-analyze'
+      fullPath: '/api/debug-analyze'
+      preLoaderRoute: typeof ApiDebugAnalyzeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/crew-status': {
@@ -2548,6 +3029,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiConnectionSettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/config-patch': {
+      id: '/api/config-patch'
+      path: '/api/config-patch'
+      fullPath: '/api/config-patch'
+      preLoaderRoute: typeof ApiConfigPatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/config-get': {
+      id: '/api/config-get'
+      path: '/api/config-get'
+      fullPath: '/api/config-get'
+      preLoaderRoute: typeof ApiConfigGetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/conductor-stop': {
       id: '/api/conductor-stop'
       path: '/api/conductor-stop'
@@ -2560,6 +3055,13 @@ declare module '@tanstack/react-router' {
       path: '/api/conductor-spawn'
       fullPath: '/api/conductor-spawn'
       preLoaderRoute: typeof ApiConductorSpawnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/cli-agents': {
+      id: '/api/cli-agents'
+      path: '/api/cli-agents'
+      fullPath: '/api/cli-agents'
+      preLoaderRoute: typeof ApiCliAgentsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/claude-update': {
@@ -2624,6 +3126,48 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/artifacts'
       preLoaderRoute: typeof ApiArtifactsRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/agent-steer': {
+      id: '/api/agent-steer'
+      path: '/api/agent-steer'
+      fullPath: '/api/agent-steer'
+      preLoaderRoute: typeof ApiAgentSteerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/agent-pause': {
+      id: '/api/agent-pause'
+      path: '/api/agent-pause'
+      fullPath: '/api/agent-pause'
+      preLoaderRoute: typeof ApiAgentPauseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/agent-kill': {
+      id: '/api/agent-kill'
+      path: '/api/agent-kill'
+      fullPath: '/api/agent-kill'
+      preLoaderRoute: typeof ApiAgentKillRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/agent-dispatch': {
+      id: '/api/agent-dispatch'
+      path: '/api/agent-dispatch'
+      fullPath: '/api/agent-dispatch'
+      preLoaderRoute: typeof ApiAgentDispatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/workspace/stats': {
+      id: '/api/workspace/stats'
+      path: '/stats'
+      fullPath: '/api/workspace/stats'
+      preLoaderRoute: typeof ApiWorkspaceStatsRouteImport
+      parentRoute: typeof ApiWorkspaceRoute
+    }
+    '/api/workspace/memory-files': {
+      id: '/api/workspace/memory-files'
+      path: '/memory-files'
+      fullPath: '/api/workspace/memory-files'
+      preLoaderRoute: typeof ApiWorkspaceMemoryFilesRouteImport
+      parentRoute: typeof ApiWorkspaceRoute
     }
     '/api/wechatx/coordinator-status': {
       id: '/api/wechatx/coordinator-status'
@@ -2898,6 +3442,76 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHermesTasksTaskIdRouteImport
       parentRoute: typeof ApiHermesTasksRoute
     }
+    '/api/gateway/sessions': {
+      id: '/api/gateway/sessions'
+      path: '/api/gateway/sessions'
+      fullPath: '/api/gateway/sessions'
+      preLoaderRoute: typeof ApiGatewaySessionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/gateway/approvals': {
+      id: '/api/gateway/approvals'
+      path: '/api/gateway/approvals'
+      fullPath: '/api/gateway/approvals'
+      preLoaderRoute: typeof ApiGatewayApprovalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/gateway/agents': {
+      id: '/api/gateway/agents'
+      path: '/api/gateway/agents'
+      fullPath: '/api/gateway/agents'
+      preLoaderRoute: typeof ApiGatewayAgentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/dispatcher/trae-results': {
+      id: '/api/dispatcher/trae-results'
+      path: '/api/dispatcher/trae-results'
+      fullPath: '/api/dispatcher/trae-results'
+      preLoaderRoute: typeof ApiDispatcherTraeResultsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/dispatcher/mvp-runs': {
+      id: '/api/dispatcher/mvp-runs'
+      path: '/api/dispatcher/mvp-runs'
+      fullPath: '/api/dispatcher/mvp-runs'
+      preLoaderRoute: typeof ApiDispatcherMvpRunsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/dispatcher/extended-runs': {
+      id: '/api/dispatcher/extended-runs'
+      path: '/api/dispatcher/extended-runs'
+      fullPath: '/api/dispatcher/extended-runs'
+      preLoaderRoute: typeof ApiDispatcherExtendedRunsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/dispatcher/codex-goal': {
+      id: '/api/dispatcher/codex-goal'
+      path: '/api/dispatcher/codex-goal'
+      fullPath: '/api/dispatcher/codex-goal'
+      preLoaderRoute: typeof ApiDispatcherCodexGoalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/dispatcher/browser-smoke': {
+      id: '/api/dispatcher/browser-smoke'
+      path: '/api/dispatcher/browser-smoke'
+      fullPath: '/api/dispatcher/browser-smoke'
+      preLoaderRoute: typeof ApiDispatcherBrowserSmokeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/dispatcher/adapters': {
+      id: '/api/dispatcher/adapters'
+      path: '/api/dispatcher/adapters'
+      fullPath: '/api/dispatcher/adapters'
+      preLoaderRoute: typeof ApiDispatcherAdaptersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/dispatcher-missions/$missionId': {
+      id: '/api/dispatcher-missions/$missionId'
+      path: '/$missionId'
+      fullPath: '/api/dispatcher-missions/$missionId'
+      preLoaderRoute: typeof ApiDispatcherMissionsMissionIdRouteImport
+      parentRoute: typeof ApiDispatcherMissionsRoute
+    }
     '/api/dashboard/overview': {
       id: '/api/dashboard/overview'
       path: '/api/dashboard/overview'
@@ -2968,6 +3582,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHermesworldReservationsConfirmRouteImport
       parentRoute: typeof ApiHermesworldReservationsRoute
     }
+    '/api/cli-agents/$pid/kill': {
+      id: '/api/cli-agents/$pid/kill'
+      path: '/$pid/kill'
+      fullPath: '/api/cli-agents/$pid/kill'
+      preLoaderRoute: typeof ApiCliAgentsPidKillRouteImport
+      parentRoute: typeof ApiCliAgentsRoute
+    }
+    '/api/approvals/$approvalId/$action': {
+      id: '/api/approvals/$approvalId/$action'
+      path: '/api/approvals/$approvalId/$action'
+      fullPath: '/api/approvals/$approvalId/$action'
+      preLoaderRoute: typeof ApiApprovalsApprovalIdActionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/gateway/approvals/$approvalId/$action': {
+      id: '/api/gateway/approvals/$approvalId/$action'
+      path: '/$approvalId/$action'
+      fullPath: '/api/gateway/approvals/$approvalId/$action'
+      preLoaderRoute: typeof ApiGatewayApprovalsApprovalIdActionRouteImport
+      parentRoute: typeof ApiGatewayApprovalsRoute
+    }
+    '/api/dispatcher/approvals/$approvalId/decide': {
+      id: '/api/dispatcher/approvals/$approvalId/decide'
+      path: '/api/dispatcher/approvals/$approvalId/decide'
+      fullPath: '/api/dispatcher/approvals/$approvalId/decide'
+      preLoaderRoute: typeof ApiDispatcherApprovalsApprovalIdDecideRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -3031,6 +3673,31 @@ const ApiClaudeTasksRouteChildren: ApiClaudeTasksRouteChildren = {
 const ApiClaudeTasksRouteWithChildren = ApiClaudeTasksRoute._addFileChildren(
   ApiClaudeTasksRouteChildren,
 )
+
+interface ApiCliAgentsRouteChildren {
+  ApiCliAgentsPidKillRoute: typeof ApiCliAgentsPidKillRoute
+}
+
+const ApiCliAgentsRouteChildren: ApiCliAgentsRouteChildren = {
+  ApiCliAgentsPidKillRoute: ApiCliAgentsPidKillRoute,
+}
+
+const ApiCliAgentsRouteWithChildren = ApiCliAgentsRoute._addFileChildren(
+  ApiCliAgentsRouteChildren,
+)
+
+interface ApiDispatcherMissionsRouteChildren {
+  ApiDispatcherMissionsMissionIdRoute: typeof ApiDispatcherMissionsMissionIdRoute
+}
+
+const ApiDispatcherMissionsRouteChildren: ApiDispatcherMissionsRouteChildren = {
+  ApiDispatcherMissionsMissionIdRoute: ApiDispatcherMissionsMissionIdRoute,
+}
+
+const ApiDispatcherMissionsRouteWithChildren =
+  ApiDispatcherMissionsRoute._addFileChildren(
+    ApiDispatcherMissionsRouteChildren,
+  )
 
 interface ApiHermesTasksRouteChildren {
   ApiHermesTasksTaskIdRoute: typeof ApiHermesTasksTaskIdRoute
@@ -3154,6 +3821,32 @@ const ApiSwarmMemoryRouteWithChildren = ApiSwarmMemoryRoute._addFileChildren(
   ApiSwarmMemoryRouteChildren,
 )
 
+interface ApiWorkspaceRouteChildren {
+  ApiWorkspaceMemoryFilesRoute: typeof ApiWorkspaceMemoryFilesRoute
+  ApiWorkspaceStatsRoute: typeof ApiWorkspaceStatsRoute
+}
+
+const ApiWorkspaceRouteChildren: ApiWorkspaceRouteChildren = {
+  ApiWorkspaceMemoryFilesRoute: ApiWorkspaceMemoryFilesRoute,
+  ApiWorkspaceStatsRoute: ApiWorkspaceStatsRoute,
+}
+
+const ApiWorkspaceRouteWithChildren = ApiWorkspaceRoute._addFileChildren(
+  ApiWorkspaceRouteChildren,
+)
+
+interface ApiGatewayApprovalsRouteChildren {
+  ApiGatewayApprovalsApprovalIdActionRoute: typeof ApiGatewayApprovalsApprovalIdActionRoute
+}
+
+const ApiGatewayApprovalsRouteChildren: ApiGatewayApprovalsRouteChildren = {
+  ApiGatewayApprovalsApprovalIdActionRoute:
+    ApiGatewayApprovalsApprovalIdActionRoute,
+}
+
+const ApiGatewayApprovalsRouteWithChildren =
+  ApiGatewayApprovalsRoute._addFileChildren(ApiGatewayApprovalsRouteChildren)
+
 interface ApiHermesworldReservationsRouteChildren {
   ApiHermesworldReservationsConfirmRoute: typeof ApiHermesworldReservationsConfirmRoute
 }
@@ -3175,6 +3868,7 @@ const rootRouteChildren: RootRouteChildren = {
   AgoraRoute: AgoraRoute,
   ConductorRoute: ConductorRoute,
   DashboardRoute: DashboardRoute,
+  DispatcherRoute: DispatcherRoute,
   EarlyAccessRoute: EarlyAccessRoute,
   FilesRoute: FilesRoute,
   HermesWorldRoute: HermesWorldRoute,
@@ -3193,6 +3887,10 @@ const rootRouteChildren: RootRouteChildren = {
   TerminalRoute: TerminalRoute,
   VtCapitalRoute: VtCapitalRoute,
   WorldRoute: WorldRoute,
+  ApiAgentDispatchRoute: ApiAgentDispatchRoute,
+  ApiAgentKillRoute: ApiAgentKillRoute,
+  ApiAgentPauseRoute: ApiAgentPauseRoute,
+  ApiAgentSteerRoute: ApiAgentSteerRoute,
   ApiArtifactsRoute: ApiArtifactsRouteWithChildren,
   ApiAuthRoute: ApiAuthRoute,
   ApiAuthCheckRoute: ApiAuthCheckRoute,
@@ -3202,16 +3900,23 @@ const rootRouteChildren: RootRouteChildren = {
   ApiClaudeTasksRoute: ApiClaudeTasksRouteWithChildren,
   ApiClaudeTasksAssigneesRoute: ApiClaudeTasksAssigneesRoute,
   ApiClaudeUpdateRoute: ApiClaudeUpdateRoute,
+  ApiCliAgentsRoute: ApiCliAgentsRouteWithChildren,
   ApiConductorSpawnRoute: ApiConductorSpawnRoute,
   ApiConductorStopRoute: ApiConductorStopRoute,
+  ApiConfigGetRoute: ApiConfigGetRoute,
+  ApiConfigPatchRoute: ApiConfigPatchRoute,
   ApiConnectionSettingsRoute: ApiConnectionSettingsRoute,
   ApiConnectionStatusRoute: ApiConnectionStatusRoute,
   ApiContextUsageRoute: ApiContextUsageRoute,
   ApiCrewStatusRoute: ApiCrewStatusRoute,
+  ApiDebugAnalyzeRoute: ApiDebugAnalyzeRoute,
+  ApiDispatcherMissionsRoute: ApiDispatcherMissionsRouteWithChildren,
+  ApiDispatcherProjectsRoute: ApiDispatcherProjectsRoute,
   ApiEventsRoute: ApiEventsRoute,
   ApiFilesRoute: ApiFilesRoute,
   ApiGatewayReprobeRoute: ApiGatewayReprobeRoute,
   ApiGatewayStatusRoute: ApiGatewayStatusRoute,
+  ApiHermesConfigRoute: ApiHermesConfigRoute,
   ApiHermesTasksRoute: ApiHermesTasksRouteWithChildren,
   ApiHistoryRoute: ApiHistoryRoute,
   ApiIntegrationsRoute: ApiIntegrationsRoute,
@@ -3219,7 +3924,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMcpRoute: ApiMcpRouteWithChildren,
   ApiMediaRoute: ApiMediaRoute,
   ApiMemoryRoute: ApiMemoryRouteWithChildren,
+  ApiModelSwitchRoute: ApiModelSwitchRoute,
   ApiModelsRoute: ApiModelsRoute,
+  ApiNetworkUrlRoute: ApiNetworkUrlRoute,
   ApiPathsRoute: ApiPathsRoute,
   ApiPingRoute: ApiPingRoute,
   ApiPlaygroundAdminRoute: ApiPlaygroundAdminRoute,
@@ -3257,17 +3964,28 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSwarmTmuxStartRoute: ApiSwarmTmuxStartRoute,
   ApiSwarmTmuxStopRoute: ApiSwarmTmuxStopRoute,
   ApiSystemMetricsRoute: ApiSystemMetricsRoute,
+  ApiTasksRoute: ApiTasksRoute,
   ApiTerminalCloseRoute: ApiTerminalCloseRoute,
   ApiTerminalInputRoute: ApiTerminalInputRoute,
   ApiTerminalResizeRoute: ApiTerminalResizeRoute,
   ApiTerminalStreamRoute: ApiTerminalStreamRoute,
   ApiTranscribeRoute: ApiTranscribeRoute,
+  ApiValidateProviderRoute: ApiValidateProviderRoute,
   ApiVtCapitalRoute: ApiVtCapitalRoute,
-  ApiWorkspaceRoute: ApiWorkspaceRoute,
+  ApiWorkspaceRoute: ApiWorkspaceRouteWithChildren,
   ChatSessionKeyRoute: ChatSessionKeyRoute,
   ChatIndexRoute: ChatIndexRoute,
   ApiClaudeProxySplatRoute: ApiClaudeProxySplatRoute,
   ApiDashboardOverviewRoute: ApiDashboardOverviewRoute,
+  ApiDispatcherAdaptersRoute: ApiDispatcherAdaptersRoute,
+  ApiDispatcherBrowserSmokeRoute: ApiDispatcherBrowserSmokeRoute,
+  ApiDispatcherCodexGoalRoute: ApiDispatcherCodexGoalRoute,
+  ApiDispatcherExtendedRunsRoute: ApiDispatcherExtendedRunsRoute,
+  ApiDispatcherMvpRunsRoute: ApiDispatcherMvpRunsRoute,
+  ApiDispatcherTraeResultsRoute: ApiDispatcherTraeResultsRoute,
+  ApiGatewayAgentsRoute: ApiGatewayAgentsRoute,
+  ApiGatewayApprovalsRoute: ApiGatewayApprovalsRouteWithChildren,
+  ApiGatewaySessionsRoute: ApiGatewaySessionsRoute,
   ApiHermesworldReservationsRoute: ApiHermesworldReservationsRouteWithChildren,
   ApiKnowledgeConfigRoute: ApiKnowledgeConfigRoute,
   ApiKnowledgeGraphRoute: ApiKnowledgeGraphRoute,
@@ -3289,6 +4007,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiUpdateStatusRoute: ApiUpdateStatusRoute,
   ApiUpdateWorkspaceRoute: ApiUpdateWorkspaceRoute,
   ApiWechatxCoordinatorStatusRoute: ApiWechatxCoordinatorStatusRoute,
+  ApiApprovalsApprovalIdActionRoute: ApiApprovalsApprovalIdActionRoute,
+  ApiDispatcherApprovalsApprovalIdDecideRoute:
+    ApiDispatcherApprovalsApprovalIdDecideRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

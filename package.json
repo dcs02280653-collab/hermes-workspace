@@ -37,7 +37,11 @@
     "lint:debt:app": "eslint --quiet src/routes src/components src/screens src/hooks src/lib src/stores",
     "lint:debt:server": "eslint --quiet src/server src/routes/api",
     "lint:debt:all": "eslint --quiet .",
-    "smoke:desktop-shell": "node scripts/desktop-shell-smoke.mjs"
+    "smoke:desktop-shell": "node scripts/desktop-shell-smoke.mjs",
+    "smoke:dispatcher": "node scripts/dispatcher-ui-smoke.mjs",
+    "smoke:dispatcher:dispatch": "node scripts/dispatcher-ui-smoke.mjs --dispatch",
+    "check:mainline:browser": "node scripts/mainline-regression-gate.mjs --live --browser-smoke",
+    "check:mainline:dispatch": "node scripts/mainline-regression-gate.mjs --live --dispatch-smoke"
   },
   "dependencies": {
     "@base-ui/react": "^1.1.0",

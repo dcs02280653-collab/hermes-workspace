@@ -19,6 +19,7 @@ export type LocaleId =
 const EN = {
   // Nav
   'nav.dashboard': 'Dashboard',
+  'nav.dispatcher': 'Dispatcher',
   'nav.chat': 'Chat',
   'nav.files': 'Files',
   'nav.terminal': 'Terminal',
@@ -114,6 +115,7 @@ type LocaleTranslations = Record<TranslationKey, string>
 
 const ES: LocaleTranslations = {
   'nav.dashboard': 'Panel',
+  'nav.dispatcher': 'Dispatcher',
   'nav.chat': 'Chat',
   'nav.files': 'Archivos',
   'nav.terminal': 'Terminal',
@@ -201,6 +203,7 @@ const ES: LocaleTranslations = {
 
 const FR: LocaleTranslations = {
   'nav.dashboard': 'Tableau de bord',
+  'nav.dispatcher': 'Dispatcher',
   'nav.chat': 'Chat',
   'nav.files': 'Fichiers',
   'nav.terminal': 'Terminal',
@@ -288,6 +291,7 @@ const FR: LocaleTranslations = {
 
 const ZH: LocaleTranslations = {
   'nav.dashboard': '总览',
+  'nav.dispatcher': '调度台',
   'nav.chat': '对话',
   'nav.files': '文件',
   'nav.terminal': '终端',
@@ -371,6 +375,7 @@ const ZH: LocaleTranslations = {
 
 const RU: LocaleTranslations = {
   'nav.dashboard': 'Панель',
+  'nav.dispatcher': 'Dispatcher',
   'nav.chat': 'Чат',
   'nav.files': 'Файлы',
   'nav.terminal': 'Терминал',
@@ -457,6 +462,7 @@ const RU: LocaleTranslations = {
 
 const ZH_TW: LocaleTranslations = {
   'nav.dashboard': '儀表板',
+  'nav.dispatcher': '調度台',
   'nav.chat': '聊天',
   'nav.files': '檔案',
   'nav.terminal': '終端機',
@@ -543,6 +549,7 @@ const ZH_TW: LocaleTranslations = {
 
 const JA: LocaleTranslations = {
   'nav.dashboard': 'ダッシュボード',
+  'nav.dispatcher': 'Dispatcher',
   'nav.chat': 'チャット',
   'nav.files': 'ファイル',
   'nav.terminal': 'ターミナル',

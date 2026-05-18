@@ -110,6 +110,7 @@ export async function handleHermesConfigGet({
     config: files.config,
     env: files.env,
     authProfiles: files.authProfiles,
+    authStore: files.authStore,
     localProviders: getDiscoveryStatus(),
     localModels: getDiscoveredModels(),
   })
