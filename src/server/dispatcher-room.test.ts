@@ -116,6 +116,54 @@ describe('dispatcher room projection', () => {
     expect(room.transcript.every((item) => item.refs.length > 0)).toBe(true)
   })
 
+  it('projects kanban task references from event and evidence metadata', () => {
+    const room = projectDispatcherMissionRecordToAgentRoom({
+      summary: {
+        id: 'mission-room-kanban',
+        projectId: 'project-a',
+        projectName: 'Project A',
+        projectPath: '/tmp/project-a',
+        title: 'Mission · Kanban',
+        objective: 'link kanban task',
+        status: 'running',
+        currentRound: 1,
+        createdAt: iso(0),
+        updatedAt: iso(1),
+        plan: [],
+        agentCount: 0,
+        runCount: 0,
+        evidenceCount: 1,
+      },
+      events: [
+        {
+          id: 'evt-kanban',
+          at: iso(0),
+          type: 'note',
+          title: 'Kanban link',
+          detail: 'Linked task',
+          data: { kanbanTaskId: 'KB-42' },
+        },
+      ],
+      runs: [],
+      evidence: [
+        {
+          id: 'ev-kanban',
+          kind: 'log',
+          title: 'Kanban task reference',
+          summary: 'Linked task',
+          createdAt: iso(1),
+          metadata: { kanbanTaskId: 'KB-42' },
+        },
+      ],
+    })
+
+    expect(
+      room.transcript.some((item) =>
+        item.refs.some((ref) => ref.kind === 'task' && ref.id === 'KB-42'),
+      ),
+    ).toBe(true)
+  })
+
   it('keeps a calm room when the mission is done and no blockers remain', () => {
     const room = projectDispatcherMissionRecordToAgentRoom({
       summary: {

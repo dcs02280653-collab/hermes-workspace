@@ -103,5 +103,26 @@ describe('/api/dispatcher-missions', () => {
     expect(detailBody.room.transcript.map((item: { id: string }) => item.id)).toEqual(
       expect.arrayContaining(['event-evt-api-1', 'run-run-api-1']),
     )
+
+    const actionRes = await routeHandlers(detailRoute.Route).POST({
+      request: new Request('http://localhost/api/dispatcher-missions/mission-api-1', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          kind: 'kanban-ref',
+          text: 'Link Kanban task',
+          kanbanTaskId: 'KB-API-1',
+        }),
+      }),
+      params: { missionId: 'mission-api-1' },
+    })
+    const actionBody = await actionRes.json()
+    expect(actionBody.ok).toBe(true)
+    expect(actionBody.record.evidence.some((item: { metadata?: Record<string, unknown> }) => item.metadata?.kanbanTaskId === 'KB-API-1')).toBe(true)
+    expect(
+      actionBody.room.transcript.some((item: { refs: Array<{ kind: string; id?: string }> }) =>
+        item.refs.some((ref) => ref.kind === 'task' && ref.id === 'KB-API-1'),
+      ),
+    ).toBe(true)
   })
 })

@@ -151,17 +151,19 @@ flowchart TD
 
 ## 7. Release Gate
 
-在把 Dispatcher 设为默认入口前，必须通过：
+当前 Dispatcher 已设为默认入口；后续每个主线切片进入“可发布”前必须通过：
 
-- [ ] 文档 M0 完成。
-- [ ] M1 v0.1 稳定测试完成。
-- [ ] 全量 typecheck 恢复。
-- [ ] 项目列表误报可控。
+- [x] 文档 M0 完成。
+- [x] M1 v0.1 稳定测试完成。
+- [x] 项目列表误报可控。
 - [x] Mission 持久化完成。
-- [ ] 至少 Swarm/Codex/Terminal adapters 可审计。
-- [ ] Risk gate 覆盖 high-risk actions。
-- [ ] Desktop/mobile shell parity 通过。
-- [ ] 用户确认默认入口切换。
+- [x] 至少 Swarm/Codex/Terminal adapters 可审计。
+- [x] Risk gate 覆盖 high-risk actions。
+- [x] Desktop/mobile shell parity 通过。
+- [x] 用户确认默认入口切换。
+- [ ] 本切片 targeted eslint/vitest 通过。
+- [ ] `python3 scripts/hermes_plan_artifact_guard.py` 通过。
+- [ ] 涉及 UI/route/runtime 时，按影响面补 typecheck/build/browser smoke；不把计划或 startup log 当完成证据。
 
 ## 8. 回滚策略
 

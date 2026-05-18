@@ -420,3 +420,30 @@ node scripts/dispatcher-ui-smoke.mjs --base-url http://127.0.0.1:3101 --dispatch
 - P4 没绕过风险门禁，按钮只触发安全 draft/check/smoke/reveal evidence。
 - P5 没迁移 Slate 后端；Automation/Cron 只作为 adapter 和高级入口摘要，不把 cron 管理后台提升为第一入口。
 - Production 入口已 build/restart/smoke，`/api/update/status` 返回不再悬挂。
+
+## 17. Agent Team Room R1-R4 收口记录
+
+完成时间：2026-05-18
+
+### 已完成范围
+
+- [x] **R1 — Room projection/API/UI**：Mission detail API 返回 `room` projection，右侧 Inspector 显示 roster、transcript、floor、open questions、decisions。
+- [x] **R2 — Human note / decision**：Room 中可添加 note / decision，写回 Mission events/evidence，刷新后可恢复。
+- [x] **R3 — Review / QA objection loop**：Reviewer/QA objection 结构化为 blocked run；未解决 objection 时 Mission 不允许标记 done；Human resolution 写回 decision evidence。
+- [x] **R4 — Kanban / Cron references**：Room message 可引用 Kanban task id；Cron schedule draft 作为 Automation blocked run + schedule evidence 写回 Mission。
+- [x] **Trae CN result sync**：`/api/dispatcher/trae-results` 可把外部慢代理结果回收到 Mission run/evidence。
+
+### 验证
+
+```bash
+pnpm exec eslint --quiet src/server/dispatcher-missions.ts src/server/dispatcher-room.ts src/server/dispatcher-room-actions.ts src/server/dispatcher-room.test.ts src/server/dispatcher-room-actions.test.ts 'src/routes/api/dispatcher-missions.$missionId.ts' src/routes/api/-dispatcher-missions.test.ts src/screens/dispatcher/dispatcher-types.ts src/screens/dispatcher/dispatcher-screen.tsx src/screens/dispatcher/dispatcher-components.tsx
+pnpm exec vitest run src/server/dispatcher-room-actions.test.ts src/server/dispatcher-room.test.ts src/server/dispatcher-missions.test.ts src/routes/api/-dispatcher-missions.test.ts src/server/dispatcher/adapters/trae-results.test.ts src/routes/api/dispatcher/-trae-results.test.ts src/server/dispatcher/adapters/registry.test.ts src/routes/api/dispatcher/-adapters.test.ts
+python3 scripts/hermes_plan_artifact_guard.py
+```
+
+### 自审计
+
+- 没有新增独立 Room 存储或平行 agent brain；所有 Room 写动作仍落在 Mission event/run/evidence。
+- Cron 当前只生成 draft 和 evidence，不直接创建/删除计划任务。
+- Objection gate 只阻止 unresolved Reviewer/QA objection 被标记 done，不扩大到普通 blocked run。
+- UI 保持 Dispatcher 唯一入口；技术细节仍下沉到 Inspector/evidence。

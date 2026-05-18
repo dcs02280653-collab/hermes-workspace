@@ -1,7 +1,7 @@
 # Agent Team Room MVP 设计
 
 更新时间：2026-05-18  
-状态：R1 只读 Room projection、详情 API 与右侧 Team Room UI 已接入
+状态：R1-R4 MVP 已接入：Room 可见、Human note/decision、Reviewer/QA objection gate、Kanban/Cron 引用均写回 Mission record
 
 ## 1. 背景判断
 
@@ -97,8 +97,8 @@ type RoomFloorState = {
 
 持久化策略：
 
-1. 第一阶段只读投影：从 Mission record 生成 Room projection。
-2. 第二阶段允许用户添加 Human note / decision，这些仍写回 Mission event/evidence。
+1. 第一阶段只读投影：从 Mission record 生成 Room projection。✅
+2. 第二阶段允许用户添加 Human note / decision，这些仍写回 Mission event/evidence。✅
 3. 第三阶段再考虑独立 room transcript 存储，前提是 projection 不够用。
 
 ## 6. UI 布局建议
@@ -196,23 +196,26 @@ python3 scripts/hermes_plan_artifact_guard.py
 - [x] 新增单元测试：`src/server/dispatcher-room.test.ts`，覆盖 roster / transcript / floor / openQuestions / decisions。
 - [x] Mission detail API 返回 `room` projection：`/api/dispatcher-missions/$missionId` 可从同一 Mission record 恢复 Room。
 - [x] 前端 response 类型允许读取 `room`。
-- [x] 右侧 Inspector 接入 Team Room 只读面板：显示 roster、transcript、floor、open questions、decisions 摘要。
-- [x] 不新增写接口。
+- [x] 右侧 Inspector 接入 Team Room 面板：显示 roster、transcript、floor、open questions、decisions 摘要。
+- [x] 不新增独立 Room 存储；Room 写动作仍落在 Mission event/evidence/run 主干。
 
 ### R2：Human note / decision
 
-- 允许用户在 Room 中添加 note、approval rationale、decision。
-- 写回 Mission events/evidence。
+- [x] 允许用户在 Room 中添加 note、approval rationale、decision。
+- [x] 写回 Mission events/evidence。
+- [x] 刷新后从 Mission record 重新投影 Room。
 
 ### R3：Review / QA objection loop
 
-- Reviewer/QA 的 objection、requested evidence、resolution 结构化。
-- 未解决 objection 时，Mission 不允许标记 done。
+- [x] Reviewer/QA 的 objection、requested evidence、resolution 结构化为 blocked run + evidence。
+- [x] 未解决 objection 时，Mission 不允许标记 done。
+- [x] Human resolution 可把 objection run 标记 done 并写入 decision evidence。
 
 ### R4：Kanban task 引用
 
-- Room message 引用 Hermes Kanban task id / run id。
+- [x] Room message 引用 Hermes Kanban task id / run id。
 - 仍由 Kanban 管生命周期，Room 管协作可见性。
+- [x] Cron schedule draft 作为 Automation adapter blocked run + schedule evidence 写回 Mission，真正创建仍需审批/高级自动化流。
 
 ## 12. Keep / Absorb / Downgrade / Reject
 

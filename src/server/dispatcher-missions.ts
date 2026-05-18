@@ -47,7 +47,18 @@ export type DispatcherMissionRun = {
 
 export type DispatcherMissionEvidence = {
   id: string
-  kind: 'file' | 'command' | 'http' | 'browser' | 'screenshot' | 'log' | 'test' | 'memory' | 'decision' | 'approval'
+  kind:
+    | 'file'
+    | 'command'
+    | 'http'
+    | 'browser'
+    | 'screenshot'
+    | 'log'
+    | 'test'
+    | 'memory'
+    | 'decision'
+    | 'approval'
+    | 'schedule'
   title: string
   summary: string
   uri?: string
@@ -304,6 +315,20 @@ function mergeEvidence(existing: Array<DispatcherMissionEvidence>, incoming: Arr
   return Array.from(map.values())
 }
 
+function hasUnresolvedReviewObjection(
+  runs: Array<DispatcherMissionRun>,
+): boolean {
+  return runs.some((run) => {
+    if (run.status !== 'blocked') return false
+    const owner = `${run.adapterId} ${run.label}`.toLowerCase()
+    const task = `${run.id} ${run.task} ${run.rationale ?? ''}`.toLowerCase()
+    return (
+      (owner.includes('review') || owner.includes('qa')) &&
+      task.includes('objection')
+    )
+  })
+}
+
 export async function persistDispatcherMissionSnapshot(snapshot: DispatcherMissionSnapshot): Promise<DispatcherMissionRecord> {
   const summary = normalizeSummary(snapshot.summary)
   const dir = missionDir(summary.id)
@@ -329,6 +354,10 @@ export async function persistDispatcherMissionSnapshot(snapshot: DispatcherMissi
 
   const nextSummary: DispatcherMissionSummary = {
     ...summary,
+    status:
+      summary.status === 'done' && hasUnresolvedReviewObjection(nextRuns)
+        ? 'blocked'
+        : summary.status,
     agentCount: nextSummaryAgentCount(snapshot, existing, nextRuns),
     runCount: nextRuns.length,
     evidenceCount: nextEvidence.length,

@@ -25,7 +25,7 @@ export type DispatcherAgentRoomParticipant = {
 }
 
 export type DispatcherAgentRoomRef = {
-  kind: 'run' | 'evidence' | 'event'
+  kind: 'run' | 'evidence' | 'event' | 'task' | 'file'
   id?: string
   uri?: string
 }
@@ -167,11 +167,18 @@ function refsFromRun(run: DispatcherMissionRun): Array<DispatcherAgentRoomRef> {
 function refsFromEvidence(evidence: DispatcherMissionEvidence): Array<DispatcherAgentRoomRef> {
   const refs: Array<DispatcherAgentRoomRef> = [{ kind: 'evidence', id: evidence.id }]
   if (evidence.uri) refs.push({ kind: 'evidence', uri: evidence.uri })
+  const taskId = readString(evidence.metadata?.kanbanTaskId) || readString(evidence.metadata?.taskId)
+  if (taskId) refs.push({ kind: 'task', id: taskId })
+  const filePath = readString(evidence.metadata?.filePath)
+  if (filePath) refs.push({ kind: 'file', uri: filePath })
   return refs
 }
 
 function refsFromEvent(event: DispatcherMissionEvent): Array<DispatcherAgentRoomRef> {
-  return [{ kind: 'event', id: event.id }]
+  const refs: Array<DispatcherAgentRoomRef> = [{ kind: 'event', id: event.id }]
+  const taskId = readString(event.data?.kanbanTaskId) || readString(event.data?.taskId)
+  if (taskId) refs.push({ kind: 'task', id: taskId })
+  return refs
 }
 
 function participantForRun(run: DispatcherMissionRun): DispatcherAgentRoomParticipant {

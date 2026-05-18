@@ -48,6 +48,7 @@ import type {
   DispatcherProjectsResponse,
   DispatcherSingleRunResponse,
   MissionState,
+  RoomActionPayload,
 } from './dispatcher-types'
 
 export function DispatcherScreen() {
@@ -64,6 +65,7 @@ export function DispatcherScreen() {
     useState(false)
   const [approvalMessage, setApprovalMessage] = useState('')
   const [adapterActionMessage, setAdapterActionMessage] = useState('')
+  const [roomActionMessage, setRoomActionMessage] = useState('')
   const projectsQuery = useQuery({
     queryKey: ['dispatcher', 'projects'],
     queryFn: async (): Promise<DispatcherProjectsResponse> => {
@@ -322,6 +324,41 @@ export function DispatcherScreen() {
     },
     onError: (error) => {
       setApprovalMessage(error instanceof Error ? error.message : String(error))
+    },
+  })
+
+  const roomActionMutation = useMutation({
+    mutationFn: async (payload: RoomActionPayload) => {
+      if (!mission) throw new Error('请先开始或恢复一个 Mission')
+      const res = await fetch(
+        `/api/dispatcher-missions/${encodeURIComponent(mission.id)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        },
+      )
+      const body = (await res.json().catch(() => ({}))) as DispatcherMissionDetailResponse
+      if (!res.ok || !body.ok || !body.record) {
+        throw new Error(body.error || `room action ${res.status}`)
+      }
+      return body
+    },
+    onSuccess: async (body) => {
+      const record = body.record
+      if (!record) return
+      setMission(recordToMissionState(record))
+      setSelectedMissionId(record.summary.id)
+      setRoomActionMessage('Room action 已写回 Mission evidence')
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['dispatcher', 'missions'] }),
+        queryClient.invalidateQueries({
+          queryKey: ['dispatcher', 'mission', record.summary.id],
+        }),
+      ])
+    },
+    onError: (error) => {
+      setRoomActionMessage(error instanceof Error ? error.message : String(error))
     },
   })
 
@@ -828,6 +865,8 @@ export function DispatcherScreen() {
           missionProjectPathLabel={missionProjectPathLabel}
           interventionNeeded={interventionNeeded}
           room={missionRoom}
+          roomActionMessage={roomActionMessage}
+          roomActionPending={roomActionMutation.isPending}
           approvalRequests={approvalRequests}
           approvalPending={approvalDecisionMutation.isPending}
           approvalMessage={approvalMessage}
@@ -837,6 +876,7 @@ export function DispatcherScreen() {
           onApprovalDecision={(request, decision) =>
             approvalDecisionMutation.mutate({ request, decision })
           }
+          onRoomAction={(payload) => roomActionMutation.mutate(payload)}
           onSelectMission={setSelectedMissionId}
         />
       </div>

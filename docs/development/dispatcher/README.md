@@ -39,7 +39,7 @@
 | 动态项目发现         | `src/server/dispatcher-projects.ts`                                                                                              | v0.1 已有               |
 | 项目发现 API         | `src/routes/api/dispatcher-projects.ts`                                                                                          | v0.1 已有               |
 | Mission/Run/Evidence | `src/server/dispatcher-missions.ts`, `src/routes/api/dispatcher-missions.ts`, `src/routes/api/dispatcher-missions.$missionId.ts` | M3 已有                 |
-| Agent Team Room projection | `src/server/dispatcher-room.ts`, `src/server/dispatcher-room.test.ts`, `src/routes/api/dispatcher-missions.$missionId.ts`, `src/screens/dispatcher/dispatcher-components.tsx` | R1 只读 API/UI 已接入 |
+| Agent Team Room | `src/server/dispatcher-room.ts`, `src/server/dispatcher-room-actions.ts`, `src/routes/api/dispatcher-missions.$missionId.ts`, `src/screens/dispatcher/dispatcher-components.tsx` | R1-R4 MVP 已接入 |
 | Adapter Registry     | `src/server/dispatcher/adapters/registry.ts`, `src/routes/api/dispatcher/adapters.ts`                                            | M4 已有                 |
 | 路由树               | `src/routeTree.gen.ts`                                                                                                           | 已包含 `/dispatcher`    |
 | 桌面导航             | `src/screens/chat/components/chat-sidebar.tsx`                                                                                   | 已接入                  |
@@ -68,7 +68,7 @@
 - [x] 项目发现偏好：固定、隐藏、分组字段、评分。
 - [x] 默认入口切换：`/` 默认进入 `/dispatcher`。
 - [x] 全量 typecheck 恢复：历史 JSX/类型债已清理，app 与 worker typecheck 已通过。
-- [ ] Trae CN 结果回收与状态同步。
+- [x] Trae CN 结果回收与状态同步：`/api/dispatcher/trae-results` 写回 Mission evidence/run。
 - [x] Risk Gate / Approval 审批闭环。
 - [x] Adapter in-product action buttons。
 - [x] `dispatcher-screen.tsx` 组件拆分与稳定化。
@@ -76,14 +76,15 @@
 - [x] Agent Team Room MVP proposal-only 设计锚点：Mission projection + room transcript + human gate。
 - [x] Agent Team Room R1 只读投影 helper：Mission record → roster/transcript/floor/questions/decisions。
 - [x] Agent Team Room R1 API/UI：`/api/dispatcher-missions/$missionId` 返回 `room` projection，右侧 Inspector 显示只读 Team Room 面板。
+- [x] Agent Team Room R2-R4：Human note/decision、Reviewer/QA objection gate、Kanban task refs、Cron schedule draft 均写回 Mission record。
 
 ## 5. 后续建议
 
 P1-P5 已完成当前最小闭环。后续不再继续堆第一入口，而是只做能提高真实使用稳定性和调度能力的增强：
 
-1. **Trae CN 结果回收与状态同步**：把外部慢代理结果回收到 Mission evidence。
-2. **Cron builder 与 Mission 联动**：把 `/jobs` 的每天/工作日/每周/自定义 cron 创建体验进一步接入 Dispatcher 的 Automation adapter，但仍保留审批。
-3. **Adapter action 执行深度**：把更多 draft/evidence 能力推进到安全、可审批、可回放的 in-product action。
+1. **Room evidence 体验精修**：把当前右侧 Room panel 继续压缩成更清晰的 transcript / evidence 反查体验；保持不新增平行控制面。
+2. **Cron 真创建闭环**：当前 Dispatcher 生成 schedule draft；真正创建仍进入审批和 `/jobs` 高级自动化流。
+3. **Adapter action 执行深度**：继续把更多 draft/evidence 能力推进到安全、可审批、可回放的 in-product action。
 4. **真实项目回归套件**：保持 production smoke、artifact guard、typecheck/build 作为主线验证。
 
 ## 6. 当前验证摘要
@@ -103,13 +104,16 @@ pnpm exec vitest run src/server/dispatcher-missions.test.ts src/routes/api/-disp
 pnpm exec vitest run src/server/dispatcher/adapters/registry.test.ts src/routes/api/dispatcher/-adapters.test.ts
 pnpm exec vitest run src/server/dispatcher/adapters/mvp-runs.test.ts src/routes/api/dispatcher/-mvp-runs.test.ts
 pnpm exec vitest run src/server/dispatcher/adapters/extended-runs.test.ts src/routes/api/dispatcher/-extended-runs.test.ts
+pnpm exec vitest run src/server/dispatcher-room-actions.test.ts src/server/dispatcher-room.test.ts src/routes/api/-dispatcher-missions.test.ts
+pnpm exec tsc --noEmit --pretty false
+pnpm build
+node scripts/dispatcher-ui-smoke.mjs --base-url http://127.0.0.1:3345 --json
 ```
 
 未验证/阻塞：
 
-- 未 build，遵守“不明确要求不 build”。
-- 当前 3000 端口 `node server-entry.js` 需要 build/restart 后才能看到新 source route。
-- 全量 `tsc --noEmit` 被既有 `src/screens/playground/components/playground-hud.tsx` JSX 语法错误阻断。
+- 本轮未重启 production server；使用临时 dev server `127.0.0.1:3345` 做 Dispatcher browser smoke。
+- Build 有既有 chunk/dynamic-import warning，但 exit code 为 0。
 
 ## 7. 文档包自审计
 

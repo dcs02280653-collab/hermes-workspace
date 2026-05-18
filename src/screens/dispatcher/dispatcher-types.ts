@@ -119,7 +119,7 @@ export type DispatcherAgentRoomParticipant = {
 }
 
 export type DispatcherAgentRoomRef = {
-  kind: 'run' | 'evidence' | 'event'
+  kind: 'run' | 'evidence' | 'event' | 'task' | 'file'
   id?: string
   uri?: string
 }
@@ -229,6 +229,7 @@ export type DispatcherMissionDetailResponse = {
   ok?: boolean
   record?: DispatcherMissionRecord
   room?: DispatcherAgentRoomProjection
+  error?: string
 }
 
 export type DispatcherMissionPersistResponse = {
@@ -284,6 +285,24 @@ export type AdapterActionKind =
   | 'terminal-readonly-check'
   | 'browser-smoke'
   | 'finder-reveal'
+
+export type RoomActionKind =
+  | 'human-note'
+  | 'decision'
+  | 'objection'
+  | 'resolve-objection'
+  | 'kanban-ref'
+  | 'cron-draft'
+
+export type RoomActionPayload = {
+  kind: RoomActionKind
+  text: string
+  title?: string
+  adapterId?: string
+  runId?: string
+  kanbanTaskId?: string
+  cronSchedule?: string
+}
 
 export type DispatcherApprovalDecisionResponse = {
   ok?: boolean

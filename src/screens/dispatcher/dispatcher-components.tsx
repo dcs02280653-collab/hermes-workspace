@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
   Alert02Icon,
@@ -29,6 +30,7 @@ import type {
   DispatcherProject,
   MissionAgent,
   MissionState,
+  RoomActionPayload,
 } from './dispatcher-types'
 
 import { Button } from '@/components/ui/button'
@@ -708,6 +710,8 @@ export function MissionInspector(props: {
   missionProjectPathLabel: string
   interventionNeeded: boolean
   room: DispatcherAgentRoomProjection | null
+  roomActionPending: boolean
+  roomActionMessage: string
   approvalRequests: Array<ApprovalRequest>
   approvalPending: boolean
   approvalMessage: string
@@ -718,6 +722,7 @@ export function MissionInspector(props: {
     request: ApprovalRequest,
     decision: 'approved' | 'denied',
   ) => void
+  onRoomAction: (payload: RoomActionPayload) => void
   onSelectMission: (missionId: string) => void
 }) {
   return (
@@ -733,7 +738,12 @@ export function MissionInspector(props: {
         </div>
         <div className="min-h-0 flex-1 overflow-auto">
           <div className="space-y-3 p-4">
-            <TeamRoomPanel room={props.room} />
+            <TeamRoomPanel
+              room={props.room}
+              roomActionMessage={props.roomActionMessage}
+              roomActionPending={props.roomActionPending}
+              onRoomAction={props.onRoomAction}
+            />
 
             <div className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-card2)] px-4 py-4">
               <div className="flex items-center gap-2">
@@ -915,12 +925,33 @@ export function MissionInspector(props: {
 }
 
 function TeamRoomPanel({
+  onRoomAction,
   room,
+  roomActionMessage,
+  roomActionPending,
 }: {
+  onRoomAction: (payload: RoomActionPayload) => void
   room: DispatcherAgentRoomProjection | null
+  roomActionMessage: string
+  roomActionPending: boolean
 }) {
+  const [noteText, setNoteText] = useState('')
+  const [kanbanTaskId, setKanbanTaskId] = useState('')
+  const [cronSchedule, setCronSchedule] = useState('')
   const rosterPreview = room?.roster.slice(0, 5) ?? []
   const recentTranscript = room?.transcript.slice(-4) ?? []
+  const firstObjectionRunId =
+    room?.openQuestions
+      .flatMap((question) => question.refs)
+      .find((ref) => ref.kind === 'run')?.id ?? ''
+  const submitRoomAction = (
+    payload: Omit<RoomActionPayload, 'text'> & { text?: string },
+  ) => {
+    const text = (payload.text ?? noteText).trim()
+    if (!text) return
+    onRoomAction({ ...payload, text })
+    if (!payload.text) setNoteText('')
+  }
   return (
     <section className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-card2)] px-4 py-4">
       <div className="flex items-center gap-2">
@@ -1022,6 +1053,136 @@ function TeamRoomPanel({
                 个决策
               </p>
             ) : null}
+          </div>
+
+          <div className="mt-3 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg)] px-3 py-3">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--theme-muted)]">
+              Human gate
+            </p>
+            <textarea
+              value={noteText}
+              onChange={(event) => setNoteText(event.target.value)}
+              placeholder="补充 note、decision 或 objection，写回 Mission evidence…"
+              className="mt-2 min-h-20 w-full resize-y rounded-xl border border-[var(--theme-border)] bg-[var(--theme-card)] px-3 py-2 text-sm text-[var(--theme-text)] outline-none focus:border-[var(--theme-accent)]"
+            />
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={roomActionPending || !noteText.trim()}
+                onClick={() => submitRoomAction({ kind: 'human-note' })}
+                className="h-8 text-xs"
+              >
+                Add note
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                disabled={roomActionPending || !noteText.trim()}
+                onClick={() => submitRoomAction({ kind: 'decision' })}
+                className="h-8 text-xs"
+              >
+                Save decision
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={roomActionPending || !noteText.trim()}
+                onClick={() =>
+                  submitRoomAction({ adapterId: 'reviewer', kind: 'objection' })
+                }
+                className="h-8 text-xs"
+              >
+                Reviewer objection
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={
+                  roomActionPending || !noteText.trim() || !firstObjectionRunId
+                }
+                onClick={() =>
+                  submitRoomAction({
+                    kind: 'resolve-objection',
+                    runId: firstObjectionRunId,
+                  })
+                }
+                className="h-8 text-xs"
+              >
+                Resolve objection
+              </Button>
+            </div>
+            {roomActionMessage ? (
+              <p className="mt-2 rounded-lg border border-[var(--theme-border)] px-2 py-1 text-xs text-[var(--theme-muted-2)]">
+                {roomActionMessage}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="mt-3 grid gap-2">
+            <div className="rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg)] px-3 py-3">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--theme-muted)]">
+                Kanban reference
+              </p>
+              <div className="mt-2 flex gap-2">
+                <Input
+                  value={kanbanTaskId}
+                  onChange={(event) => setKanbanTaskId(event.target.value)}
+                  placeholder="Kanban task id"
+                  className="h-8"
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={roomActionPending || !kanbanTaskId.trim()}
+                  onClick={() => {
+                    onRoomAction({
+                      kind: 'kanban-ref',
+                      kanbanTaskId,
+                      text: `Linked Kanban task ${kanbanTaskId}`,
+                    })
+                    setKanbanTaskId('')
+                  }}
+                  className="h-8 shrink-0 text-xs"
+                >
+                  Link
+                </Button>
+              </div>
+            </div>
+            <div className="rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg)] px-3 py-3">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--theme-muted)]">
+                Cron draft
+              </p>
+              <div className="mt-2 flex gap-2">
+                <Input
+                  value={cronSchedule}
+                  onChange={(event) => setCronSchedule(event.target.value)}
+                  placeholder="每天 09:00 / 工作日 / RRULE draft"
+                  className="h-8"
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={roomActionPending || !cronSchedule.trim()}
+                  onClick={() => {
+                    onRoomAction({
+                      kind: 'cron-draft',
+                      cronSchedule,
+                      text: `Create schedule draft for mission: ${room.title}`,
+                    })
+                    setCronSchedule('')
+                  }}
+                  className="h-8 shrink-0 text-xs"
+                >
+                  Draft
+                </Button>
+              </div>
+            </div>
           </div>
         </>
       ) : (
