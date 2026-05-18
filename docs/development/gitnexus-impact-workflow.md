@@ -24,9 +24,19 @@ npm run check:impact
 
 如果 GitNexus 报 stale 或 CLI 不可用：
 
-1. 优先使用已缓存 CLI 或 `GITNEXUS_CLI=/path/to/index.js`
+1. 优先确认项目门禁是否仍委托到 `/Users/songsong/.codex/scripts/gitnexus-on-demand.sh`
 2. 必要时再运行重新索引
 3. 不要把 `.gitnexus/`、`.claude/` 或本地工具生成物提交进产品仓库
+
+### 便捷查询
+
+```bash
+npm run impact -- send-stream
+npm run impact -- impact "Function:src/screens/chat/hooks/use-streaming-message.ts:startStreaming" --depth 2
+npm run impact:changes
+```
+
+默认用中文语义里的“影响面扫描”工作流：先 `query` 找候选，再用精确 UID 跑 `impact`。如果目标名有歧义，wrapper 会输出候选 UID 和可复制的下一条命令。
 
 ### Step 2 — 定义切片
 
@@ -108,10 +118,27 @@ npm run check:mainline:model
 npm error Cannot destructure property 'package' of 'node.target' as it is null.
 ```
 
-因此主线脚本不会把 `npx gitnexus` 作为唯一可靠路径，而是优先寻找缓存 CLI：
+因此主线脚本不会把 `npx gitnexus` 或某个 npm 缓存目录作为唯一可靠路径，而是委托给统一 wrapper：
 
 ```text
-~/.npm/_npx/*/node_modules/gitnexus/dist/cli/index.js
+/Users/songsong/.codex/scripts/gitnexus-on-demand.sh
+```
+
+这个 wrapper 负责版本 pin、隔离缓存、timeout、lock、load guard、报告归档和歧义提示。更新 GitNexus 或相关 skill 后，必须同时跑：
+
+```bash
+/Users/songsong/.codex/scripts/gitnexus-on-demand.sh status /Users/songsong/Documents/Projects/hermes-workspace
+npm run impact:guard
+npm run check:impact
+```
+
+wrapper、入口守卫、项目门禁都通过后，才能宣称 GitNexus 更新完成。
+
+最新报告指针：
+
+```text
+/Users/songsong/.codex/reports/gitnexus/latest.md
+/Users/songsong/.codex/reports/gitnexus/latest-summary.json
 ```
 
 ## 5. 不提交的本地工具产物

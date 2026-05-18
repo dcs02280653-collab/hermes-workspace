@@ -149,3 +149,8 @@ skills-bundle/
 pr-triage-20260505-*/
 # Local verification evidence (screenshots, Playwright scans, audit JSON)
 reports/
+
+# Local browser/debug artifacts
+.playwright-cli/
+logs/
+verification/build-smoke/

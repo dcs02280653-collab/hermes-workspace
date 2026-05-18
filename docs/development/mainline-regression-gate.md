@@ -60,13 +60,22 @@ node scripts/mainline-regression-gate.mjs --live --json
 npm run check:impact
 ```
 
-该命令在默认主线门禁基础上额外检查 GitNexus 索引状态。当前 Node/npm 组合上 `npx gitnexus` 可能触发 npm/arborist 错误；脚本会优先复用 `~/.npm/_npx/*/node_modules/gitnexus/dist/cli/index.js` 中已缓存的 GitNexus CLI。
+该命令在默认主线门禁基础上额外检查 GitNexus 索引状态。当前 Node/npm 组合上 `npx gitnexus` 可能触发 npm/arborist 错误；脚本必须委托给 hardened wrapper，避免直接扫描某个 npm 缓存目录。
 
-如需指定 CLI：
+当前项目门禁必须委托到统一 wrapper，而不是直接扫描 npm 缓存：
 
 ```bash
-GITNEXUS_CLI=/path/to/gitnexus/dist/cli/index.js node scripts/mainline-regression-gate.mjs --gitnexus
+/Users/songsong/.codex/scripts/gitnexus-on-demand.sh status /Users/songsong/Documents/Projects/hermes-workspace
+npm run impact:guard
 ```
+
+如需指定 wrapper：
+
+```bash
+GITNEXUS_WRAPPER=/path/to/gitnexus-on-demand.sh node scripts/mainline-regression-gate.mjs --gitnexus
+```
+
+这可以避免手动扫描已升级，但 `npm run check:impact` 仍使用旧 GitNexus 缓存的入口漂移问题。
 
 ## 退出标准
 

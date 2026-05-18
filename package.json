@@ -24,6 +24,9 @@
     "check:mainline": "node scripts/mainline-regression-gate.mjs",
     "check:mainline:live": "node scripts/mainline-regression-gate.mjs --live",
     "check:mainline:model": "node scripts/mainline-regression-gate.mjs --live --model-smoke",
+    "impact": "node scripts/gitnexus-impact.mjs",
+    "impact:changes": "node scripts/gitnexus-impact.mjs changes",
+    "impact:guard": "node scripts/gitnexus-entrypoint-guard.mjs",
     "electron:dev": "NODE_ENV=development electron .",
     "electron:build": "pnpm build && pnpm electron:bundle-server && electron-builder --config electron-builder.config.cjs",
     "electron:build:mac": "pnpm build && pnpm electron:bundle-server && electron-builder --mac --config electron-builder.config.cjs",
@@ -97,12 +100,14 @@
     "zustand": "^5.0.11"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260518.1",
     "@tanstack/eslint-config": "0.3.4",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/react": "^16.2.0",
     "@types/node": "^22.10.2",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.184.1",
     "@vitejs/plugin-react": "^5.0.4",
     "concurrently": "^8.2.2",
     "electron": "^40.8.2",
@@ -116,5 +121,10 @@
     "vite": "^7.3.2",
     "vitest": "^3.0.5",
     "web-vitals": "^5.1.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "@types/three": "0.184.1"
+    }
   }
 }

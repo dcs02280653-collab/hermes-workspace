@@ -1,8 +1,6 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
-import os from 'node:os'
-import path from 'node:path'
 
 const args = new Set(process.argv.slice(2))
 const outputJson = args.has('--json')
@@ -12,6 +10,8 @@ const includeBrowserSmoke = args.has('--browser-smoke')
 const includeDispatchSmoke = args.has('--dispatch-smoke')
 const includeGitNexus = args.has('--gitnexus')
 const baseUrl = readFlag('--base-url') || 'http://127.0.0.1:3000'
+const gitNexusWrapper =
+  process.env.GITNEXUS_WRAPPER || '/Users/songsong/.codex/scripts/gitnexus-on-demand.sh'
 
 const results = []
 
@@ -126,32 +126,16 @@ async function sendStreamSmoke() {
   }
 }
 
-function findGitNexusCli() {
-  if (process.env.GITNEXUS_CLI) {
-    return ['node', [process.env.GITNEXUS_CLI]]
-  }
-  const npxRoot = path.join(os.homedir(), '.npm', '_npx')
-  try {
-    const candidates = fs
-      .readdirSync(npxRoot)
-      .map((entry) =>
-        path.join(npxRoot, entry, 'node_modules', 'gitnexus', 'dist', 'cli', 'index.js'),
-      )
-      .filter((candidate) => fs.existsSync(candidate))
-      .sort()
-    const latest = candidates.at(-1)
-    if (latest) return ['node', [latest]]
-  } catch {}
-  return ['npx', ['--yes', 'gitnexus']]
-}
-
 async function gitNexusStatus() {
-  const [command, commandArgs] = findGitNexusCli()
+  if (!fs.existsSync(gitNexusWrapper)) {
+    record('GitNexus wrapper', 'fail', `missing: ${gitNexusWrapper}`)
+    return false
+  }
   return runCommand(
     'GitNexus status',
-    command,
-    [...commandArgs, 'status'],
-    { timeoutMs: 60_000 },
+    gitNexusWrapper,
+    ['status', process.cwd()],
+    { timeoutMs: 90_000 },
   )
 }
 
@@ -229,6 +213,10 @@ if (includeBrowserSmoke || includeDispatchSmoke) {
 }
 
 if (includeGitNexus) {
+  failed =
+    !(await runCommand('GitNexus entrypoint guard', 'node', [
+      'scripts/gitnexus-entrypoint-guard.mjs',
+    ])) || failed
   failed = !(await gitNexusStatus()) || failed
 }
 
