@@ -17,7 +17,15 @@ describe('/api/dispatcher/adapters', () => {
     })
     const body = await res.json()
     expect(body.ok).toBe(true)
-    expect(body.adapters.map((entry: any) => entry.manifest.id)).toContain('swarm')
-    expect(body.adapters.find((entry: any) => entry.manifest.id === 'cloud-code').health.status).toBe('unavailable')
+    expect(body.adapters.map((entry: any) => entry.manifest.id)).toContain(
+      'swarm',
+    )
+    expect(body.adapters.map((entry: any) => entry.manifest.id)).toContain(
+      'automation',
+    )
+    expect(
+      body.adapters.find((entry: any) => entry.manifest.id === 'cloud-code')
+        .health.status,
+    ).toBe('unavailable')
   })
 })

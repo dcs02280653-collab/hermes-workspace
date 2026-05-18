@@ -375,11 +375,11 @@ curl -X POST http://127.0.0.1:3344/api/dispatcher/extended-runs
 2. **P2 — Risk Gate / Approval 闭环**：把现有 `riskPolicy`、`blocked`、`requiresApprovalFor` 从展示信息推进为可点击审批动作链，保存 approval evidence；高风险 Browser/Finder/Terminal/Codex goal 动作必须先确认、后执行、可回放。
 3. **P3 — Dispatcher UI 拆分与稳定化**：`dispatcher-screen.tsx` 后续拆成 `ProjectRail`、`MissionInput`、`ExecutionTrace`、`AgentActivity`、`MissionInspector`、`AdapterHealthPanel`，降低 1500 行级别页面组件继续膨胀的风险，并保持 typecheck、artifact guard、真实浏览器 smoke。
 4. **P4 — Adapter in-product action buttons**：把 draft/evidence/blocked 文本推进到安全的一层按钮，例如运行只读检查、打开浏览器 smoke、定位 Finder 路径、生成 Codex goal draft/approval request；主路径不要求用户复制命令。
-5. **P5/后续 — Slate 产品形态吸收**：只在主线稳定后吸收 Slate 的 UI/UX 和操作逻辑，包括简洁三栏桌面密度、低噪声卡片、状态 + 操作按钮、Cron 可视化创建器（每天/工作日/每周/自定义 cron，作为 Automation adapter）、Notebook/Skills/Channels/Model Config 的高级工具信息架构。Slate 不是当前 P1/P2 主线。
+5. **P5 — Slate 产品形态吸收**：只吸收 Slate 的 UI/UX 和操作逻辑，不迁移后端。已加入 Automation/Cron adapter 摘要，并把 Jobs/Memory/Skills/Model Config 作为右侧高级工具入口下沉展示；Cron builder 真实创建仍复用现有 `/jobs` 对话框。
 
 ### Slate 参考的当前判断更新
 
-- **保留/吸收**：简洁界面、第一入口信息筛选逻辑、状态 + 操作按钮、Cron builder 的调度体验、工具页信息密度、三栏桌面感。
+- **保留/吸收**：简洁界面、第一入口信息筛选逻辑、状态 + 操作按钮、Cron builder 的调度体验、工具页信息密度、三栏桌面感。当前已落地 Automation/Cron adapter 摘要和高级工具入口；第一入口仍只保留项目、目标、Agent、审批、证据。
 - **降级**：`AgentCollaborationPage`、`TaskStepTrackerUI`、`ToolActivityPanel` 只作为后续视觉/信息架构素材，不再放在 P1 抢占真实 E2E 与审批闭环。
 - **替换/不采用**：Slate 后端执行总线、Tauri command 单体、dashboard token scraping/env reveal/write 不进入 Workspace 主线。
 - **继续强化**：Workspace Dispatcher 的 Mission / Run / Evidence / Adapter Registry / Risk Gate 控制面模型。
@@ -389,3 +389,34 @@ curl -X POST http://127.0.0.1:3344/api/dispatcher/extended-runs
 - 不迁移 Hermes-Slate-Desk 的 Tauri `legacy.rs` 后端单体。
 - 不迁移 Dashboard token scraping、env reveal/write、渠道凭证写入逻辑。
 - 不把 Slate 的多工具页重新提升为 Workspace 的日常第一入口。
+
+## 16. P3-P5 收口记录
+
+完成时间：2026-05-18
+
+### 已完成范围
+
+- [x] **P3 — Dispatcher UI 拆分与稳定化**：`dispatcher-screen.tsx` 拆分为 `dispatcher-types.ts`、`dispatcher-utils.ts`、`dispatcher-components.tsx`，保留原有主流程。
+- [x] **P4 — Adapter in-product action buttons**：在 Agent Activity 中提供 Codex goal draft、Terminal 只读检查、Browser smoke、Finder 定位等安全按钮，结果写回 Mission runs/evidence。
+- [x] **P5 — Slate 产品形态吸收**：新增 Automation/Cron adapter 摘要；右侧 inspector 增加“高级工具入口”，把 Automation、Notebook/Memory、Skills、Model Config 下沉到高级入口。
+- [x] 修复 production smoke 卡住根因：`/api/update/status` 不再在 status read path 执行 blocking `git fetch`。
+
+### 验证
+
+```bash
+pnpm exec eslint --quiet src/server/update-system.ts src/screens/dispatcher/dispatcher-screen.test.ts src/screens/dispatcher/dispatcher-screen.tsx src/screens/dispatcher/dispatcher-components.tsx src/screens/dispatcher/dispatcher-utils.ts src/screens/dispatcher/dispatcher-types.ts src/server/dispatcher/adapters/types.ts src/server/dispatcher/adapters/registry.ts src/server/dispatcher/adapters/registry.test.ts src/routes/api/dispatcher/-adapters.test.ts
+pnpm exec tsc --noEmit --pretty false
+pnpm exec vitest run src/screens/dispatcher/dispatcher-screen.test.ts src/server/dispatcher/adapters/registry.test.ts src/routes/api/dispatcher/-adapters.test.ts
+python3 scripts/hermes_plan_artifact_guard.py
+pnpm build
+launchctl kickstart -k gui/$(id -u)/com.songsong.hermes-workspace-3101
+curl -m 5 -fsS http://127.0.0.1:3101/api/update/status
+node scripts/dispatcher-ui-smoke.mjs --base-url http://127.0.0.1:3101 --dispatch --json
+```
+
+### 自审计
+
+- P3 没改变用户主路径，只降低组件膨胀风险。
+- P4 没绕过风险门禁，按钮只触发安全 draft/check/smoke/reveal evidence。
+- P5 没迁移 Slate 后端；Automation/Cron 只作为 adapter 和高级入口摘要，不把 cron 管理后台提升为第一入口。
+- Production 入口已 build/restart/smoke，`/api/update/status` 返回不再悬挂。

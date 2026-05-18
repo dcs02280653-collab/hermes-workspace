@@ -60,27 +60,25 @@
 - [x] Browser/Finder/Memory/Trae CN boundary runs/evidence。
 - [x] 默认入口收敛：`/` 默认进入 `/dispatcher`。
 
-### 未完成 / 下一阶段主线
+### 当前状态 / 后续增强
 
 - [x] 项目发现偏好：固定、隐藏、分组字段、评分。
 - [x] 默认入口切换：`/` 默认进入 `/dispatcher`。
 - [x] 全量 typecheck 恢复：历史 JSX/类型债已清理，app 与 worker typecheck 已通过。
 - [ ] Trae CN 结果回收与状态同步。
-- [ ] Risk Gate / Approval 审批闭环。
-- [ ] Adapter in-product action buttons。
-- [ ] `dispatcher-screen.tsx` 组件拆分与稳定化。
+- [x] Risk Gate / Approval 审批闭环。
+- [x] Adapter in-product action buttons。
+- [x] `dispatcher-screen.tsx` 组件拆分与稳定化。
+- [x] Slate 产品形态最小吸收：Automation/Cron adapter 摘要 + 高级工具入口。
 
-## 5. 下一轮建议
+## 5. 后续建议
 
-M7 默认入口收敛已完成第一版。结合 Slate 源码级参考后的新判断：**保持当前 Workspace Dispatcher 主线，不转向 Slate；先补控制面短板，后吸收产品形态**。
+P1-P5 已完成当前最小闭环。后续不再继续堆第一入口，而是只做能提高真实使用稳定性和调度能力的增强：
 
-优先级：
-
-1. **真实项目 E2E smoke 与收口**：用 Hermes Workspace 自身覆盖 `/dispatcher` 项目列表、Mission 创建/恢复、adapter runs/evidence、API/UI smoke。
-2. **Risk Gate / Approval 闭环**：把 `riskPolicy` 与 blocked 状态变成可点击、可审计、可回放的审批动作链。
-3. **拆分 `dispatcher-screen.tsx`**：拆成 ProjectRail、MissionInput、ExecutionTrace、AgentActivity、MissionInspector、AdapterHealthPanel。
-4. **Adapter in-product action buttons**：提供只读检查、浏览器 smoke、Finder 定位、Codex goal draft/approval request 等安全按钮，避免让用户复制命令作为主路径。
-5. **后续吸收 Slate 产品形态**：简洁界面、第一入口信息筛选逻辑、状态 + 操作按钮、Cron builder、Notebook/Skills/Channels/Model Config 的高级工具信息架构、三栏桌面视觉密度。
+1. **Trae CN 结果回收与状态同步**：把外部慢代理结果回收到 Mission evidence。
+2. **Cron builder 与 Mission 联动**：把 `/jobs` 的每天/工作日/每周/自定义 cron 创建体验进一步接入 Dispatcher 的 Automation adapter，但仍保留审批。
+3. **Adapter action 执行深度**：把更多 draft/evidence 能力推进到安全、可审批、可回放的 in-product action。
+4. **真实项目回归套件**：保持 production smoke、artifact guard、typecheck/build 作为主线验证。
 
 ## 6. 当前验证摘要
 
@@ -123,7 +121,7 @@ pnpm exec vitest run src/server/dispatcher/adapters/extended-runs.test.ts src/ro
 2026-05-18 对 `https://gitee.com/8187735/Hermes-Slate-Desk` 做过源码级只读分析。结论：
 
 - 保留为**后续产品形态参考**，不是当前 P1/P2 主线。
-- 可参考：简洁界面、第一入口展示哪些内容的筛选逻辑、状态 + 操作按钮的操作使用逻辑、Cron 可视化创建器（每天/工作日/每周/自定义 cron，未来作为 Automation adapter）、Notebook / Skills / Channels / Model Config 的高级工具信息架构、三栏桌面密度。
+- 已吸收：简洁界面、第一入口展示筛选逻辑、状态 + 操作按钮、Automation/Cron adapter 摘要、Notebook / Skills / Model Config 高级入口、三栏桌面密度。
 - 降级参考：`AgentCollaborationPage`、`TaskStepTrackerUI`、`ToolActivityPanel` 只作为后续视觉/信息架构素材，不抢占真实 E2E、Risk Gate、组件拆分这些控制面短板。
 - 不吸收：Tauri 后端命令层、`src-tauri/src/commands/legacy.rs` 单体结构、Dashboard token scraping、env reveal/write、渠道凭证写入、把多工具页重新提升为日常第一入口。
 - 当前 Workspace Dispatcher 继续作为主线：Mission / Run / Evidence / Adapter Registry / Risk Gate 优先。

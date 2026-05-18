@@ -6,6 +6,7 @@ export type DispatcherAdapterKind =
   | 'memory'
   | 'swarm'
   | 'external'
+  | 'automation'
 
 export type DispatcherRiskLevel = 'low' | 'medium' | 'high'
 
@@ -18,6 +19,9 @@ export type DispatcherApprovalAction =
   | 'payment'
   | 'credential-access'
   | 'permission-change'
+  | 'schedule-create'
+  | 'schedule-run'
+  | 'schedule-delete'
 
 export type DispatcherEvidenceKind =
   | 'file'
@@ -30,6 +34,7 @@ export type DispatcherEvidenceKind =
   | 'memory'
   | 'decision'
   | 'approval'
+  | 'schedule'
 
 export type DispatcherAdapterCapability = {
   id: string
@@ -46,7 +51,10 @@ export type DispatcherAdapterRiskPolicy = {
   secretRedaction: 'required'
 }
 
-export type DispatcherAdapterHealthStatus = 'available' | 'degraded' | 'unavailable'
+export type DispatcherAdapterHealthStatus =
+  | 'available'
+  | 'degraded'
+  | 'unavailable'
 
 export type DispatcherAdapterHealth = {
   status: DispatcherAdapterHealthStatus

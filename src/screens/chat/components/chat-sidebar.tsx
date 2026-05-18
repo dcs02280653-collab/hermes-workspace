@@ -257,7 +257,7 @@ function NavItem({
               render={
                 <Link
                   to={item.to}
-                  search={item.search}
+                  search={item.search as never}
                   hash={item.hash}
                   onClick={handleSelect}
                   className={cls}
@@ -275,7 +275,7 @@ function NavItem({
     return (
       <Link
         to={item.to}
-        search={item.search}
+        search={item.search as never}
         hash={item.hash}
         onClick={handleSelect}
         className={cls}
@@ -607,7 +607,18 @@ function ChatSidebarComponent({
   const isConductorActive = pathname === '/conductor'
   const isOperationsActive = pathname === '/operations'
   const isSwarmActive = pathname === '/swarm' || pathname === '/swarm2'
-  const mainRoutes = ['/chat', '/new', '/files', '/terminal']
+  const isAdvancedRoute =
+    isJobsActive ||
+    isTasksActive ||
+    isConductorActive ||
+    isOperationsActive ||
+    isSwarmActive ||
+    isMemoryActive ||
+    isSkillsActive ||
+    isMcpActive ||
+    pathname === '/profiles' ||
+    isPlaygroundActive
+  const mainRoutes = ['/dispatcher', '/chat', '/new', '/files', '/terminal']
   const knowledgeRoutes = ['/memory', '/skills']
   const systemRoutes = ['/settings', '/logs']
 
@@ -617,9 +628,8 @@ function ChatSidebarComponent({
     if (systemRoutes.includes(pathname)) setLastRoute('system', pathname)
   }, [pathname])
 
-  const mainNav = getLastRoute('main') || '/chat'
+  const mainNav = getLastRoute('main') || '/dispatcher'
   const knowledgeNav = getLastRoute('knowledge') || '/memory'
-  const _systemNav = getLastRoute('system') || '/settings'
 
   const transition = {
     duration: 0.15,
@@ -635,9 +645,9 @@ function ChatSidebarComponent({
     'claude-sidebar-knowledge-expanded',
     true,
   )
-  const [_systemExpanded, _toggleSystem] = usePersistedBool(
-    'claude-sidebar-system-expanded',
-    false,
+  const [advancedExpanded, toggleAdvanced] = usePersistedBool(
+    'claude-sidebar-advanced-expanded',
+    isAdvancedRoute,
   )
 
   const [renameDialogOpen, setRenameDialogOpen] = useState(false)
@@ -799,8 +809,40 @@ function ChatSidebarComponent({
   }
 
   const isDashboardActive = pathname === '/dashboard'
+  const isDispatcherActive = pathname === '/dispatcher'
 
   const mainItems: Array<NavItemDef> = [
+    {
+      kind: 'link',
+      to: '/dispatcher',
+      icon: Rocket01Icon,
+      label: t('nav.dispatcher'),
+      active: isDispatcherActive,
+    },
+    {
+      kind: 'link',
+      to: '/chat',
+      icon: MessageMultiple01Icon,
+      label: t('nav.chat'),
+      active: isChatActive,
+    },
+    {
+      kind: 'link',
+      to: '/terminal',
+      icon: ComputerTerminal01Icon,
+      label: t('nav.terminal'),
+      active: isTerminalActive,
+    },
+    {
+      kind: 'link',
+      to: '/files',
+      icon: File01Icon,
+      label: t('nav.files'),
+      active: isFilesActive,
+    },
+  ]
+
+  const advancedItems: Array<NavItemDef> = [
     {
       kind: 'link',
       to: '/dashboard',
@@ -810,25 +852,24 @@ function ChatSidebarComponent({
     },
     {
       kind: 'link',
-      to: '/chat',
-      icon: MessageMultiple01Icon,
-      label: t('nav.chat'),
-      active: isChatActive,
-    },
-
-    {
-      kind: 'link',
-      to: '/files',
-      icon: File01Icon,
-      label: t('nav.files'),
-      active: isFilesActive,
+      to: '/conductor',
+      icon: Rocket01Icon,
+      label: t('nav.conductor'),
+      active: isConductorActive,
     },
     {
       kind: 'link',
-      to: '/terminal',
-      icon: ComputerTerminal01Icon,
-      label: t('nav.terminal'),
-      active: isTerminalActive,
+      to: '/swarm',
+      icon: UserGroupIcon,
+      label: t('nav.swarm'),
+      active: isSwarmActive,
+    },
+    {
+      kind: 'link',
+      to: '/operations',
+      icon: UserMultipleIcon,
+      label: t('nav.operations'),
+      active: isOperationsActive,
     },
     {
       kind: 'link',
@@ -846,24 +887,10 @@ function ChatSidebarComponent({
     },
     {
       kind: 'link',
-      to: '/conductor',
-      icon: Rocket01Icon,
-      label: t('nav.conductor'),
-      active: isConductorActive,
-    },
-    {
-      kind: 'link',
-      to: '/operations',
-      icon: UserMultipleIcon,
-      label: t('nav.operations'),
-      active: isOperationsActive,
-    },
-    {
-      kind: 'link',
-      to: '/swarm',
-      icon: UserGroupIcon,
-      label: t('nav.swarm'),
-      active: isSwarmActive,
+      to: '/playground',
+      icon: Castle02Icon,
+      label: 'HermesWorld',
+      active: isPlaygroundActive,
     },
   ]
 
@@ -898,8 +925,6 @@ function ChatSidebarComponent({
       active: pathname === '/profiles',
     },
   ]
-
-  const systemItems: Array<NavItemDef> = []
 
   return (
     <motion.aside
@@ -949,7 +974,7 @@ function ChatSidebarComponent({
               transition={transition}
             >
               <Link
-                to="/chat"
+                to="/dispatcher"
                 className={cn(
                   buttonVariants({ variant: 'ghost', size: 'sm' }),
                   'w-full pl-1.5 justify-start gap-2',
@@ -1061,46 +1086,6 @@ function ChatSidebarComponent({
         </div>
       )}
 
-      {/* ── HermesWorld featured link (gold castle, NEW badge) ────── */}
-      {/* Hide when VITE_HERMESWORLD_ENABLED is explicitly '0' */}
-      {!isVisuallyCollapsed &&
-        (import.meta as any).env?.VITE_HERMESWORLD_ENABLED !== '0' && (
-          <div className="px-2 pb-2">
-            <Link
-              to="/playground"
-              onClick={() => onSelectSession?.()}
-              className={cn(
-                buttonVariants({ variant: 'ghost', size: 'sm' }),
-                'group w-full justify-start gap-2.5 px-3 py-2 text-primary-900 hover:bg-primary-200 dark:hover:bg-primary-800',
-                isPlaygroundActive &&
-                  'bg-accent-500/10 text-accent-500 hover:bg-accent-50 dark:hover:bg-accent-900/300/15',
-              )}
-              data-tour="hermesworld"
-            >
-              <HugeiconsIcon
-                icon={Castle02Icon}
-                size={20}
-                strokeWidth={1.5}
-                className="size-5 shrink-0"
-                style={{ color: '#facc15' }}
-              />
-              <span>HermesWorld</span>
-              <span
-                className="ml-auto inline-flex min-w-6 items-center justify-center rounded-full px-2 py-0.5 text-[10px] font-bold leading-none"
-                style={{
-                  background:
-                    'linear-gradient(180deg, #fde68a 0%, #fbbf24 50%, #d4a017 100%)',
-                  color: '#0b1320',
-                  boxShadow: '0 0 8px rgba(250,204,21,0.4)',
-                  letterSpacing: '0.08em',
-                }}
-              >
-                NEW
-              </span>
-            </Link>
-          </div>
-        )}
-
       {/* ── Scrollable body: nav + sessions ─────────────────────────── */}
       <div className="flex-1 min-h-0 overflow-y-auto scrollbar-thin flex flex-col">
         {/* Navigation sections */}
@@ -1123,6 +1108,22 @@ function ChatSidebarComponent({
           />
 
           <SectionLabel
+            label="高级"
+            isCollapsed={isVisuallyCollapsed}
+            transition={transition}
+            collapsible
+            expanded={advancedExpanded}
+            onToggle={toggleAdvanced}
+          />
+          <CollapsibleSection
+            expanded={advancedExpanded || isCollapsed}
+            items={advancedItems}
+            isCollapsed={isVisuallyCollapsed}
+            transition={transition}
+            onSelectSession={onSelectSession}
+          />
+
+          <SectionLabel
             label={t('nav.knowledgeSection')}
             isCollapsed={isVisuallyCollapsed}
             transition={transition}
@@ -1134,15 +1135,6 @@ function ChatSidebarComponent({
           <CollapsibleSection
             expanded={knowledgeExpanded || isCollapsed}
             items={knowledgeItems}
-            isCollapsed={isVisuallyCollapsed}
-            transition={transition}
-            onSelectSession={onSelectSession}
-          />
-
-          {/* System */}
-          <CollapsibleSection
-            expanded={true}
-            items={systemItems}
             isCollapsed={isVisuallyCollapsed}
             transition={transition}
             onSelectSession={onSelectSession}

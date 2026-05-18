@@ -132,7 +132,7 @@ Slate 的价值是产品形态与操作逻辑，不是后端执行层。吸收�
 - **简洁界面**：借鉴 Slate 的低噪声卡片、三栏桌面密度、紧凑状态条，但保留 Dispatcher 的唯一输入与项目主线。
 - **操作逻辑**：借鉴 Slate “列表项 + 状态 + 操作按钮”的直觉，例如 pause/resume/trigger/review；在 Dispatcher 中转化为 start / approve / resume / stop / view evidence。
 - **信息密度**：Notebook / Skills / Channels / Model Config 的组织方式只作为高级工具页参考；第一入口只显示摘要和入口，不显示配置细节。
-- **调度体验**：Cron 的每天/工作日/每周/自定义 cron 适合未来 Automation adapter；在第一入口中只出现“已计划/下次运行/暂停”摘要。
+- **调度体验**：Cron 的每天/工作日/每周/自定义 cron 已作为 Automation adapter 摘要进入 Dispatcher；第一入口只出现计划摘要/高级入口，真实创建仍进入 `/jobs` 对话框。
 - **过程可见**：可参考任务步骤计数、工具活动面板、协作流视觉，但必须展示可审计状态和证据，不展示原始思维链。
 
 ## 6. 成功标准
@@ -161,13 +161,13 @@ Slate 的价值是产品形态与操作逻辑，不是后端执行层。吸收�
 
 ## 7. 非目标与风险
 
-| 风险 | 说明 | 约束 |
-| --- | --- | --- |
-| 黑箱自动化 | 用户不知道 Agent 在做什么 | 必须有 visible trace 和 evidence |
-| UI 复杂度回潮 | 又变成多个入口并列 | Dispatcher 是主入口，其他页面降级为详情/高级 |
-| 误动本地环境 | Chrome/Finder/Terminal 有风险 | 需要 Adapter risk policy |
-| Provider 混淆 | Hermes 官方 OAuth 与 Codex LinkAI 边界混淆 | 文档和配置必须区分 Hermes 与 Codex |
-| 项目误报 | 动态扫描把普通目录当项目 | v0.2 增加评分、隐藏、收藏 |
+| 风险          | 说明                                       | 约束                                         |
+| ------------- | ------------------------------------------ | -------------------------------------------- |
+| 黑箱自动化    | 用户不知道 Agent 在做什么                  | 必须有 visible trace 和 evidence             |
+| UI 复杂度回潮 | 又变成多个入口并列                         | Dispatcher 是主入口，其他页面降级为详情/高级 |
+| 误动本地环境  | Chrome/Finder/Terminal 有风险              | 需要 Adapter risk policy                     |
+| Provider 混淆 | Hermes 官方 OAuth 与 Codex LinkAI 边界混淆 | 文档和配置必须区分 Hermes 与 Codex           |
+| 项目误报      | 动态扫描把普通目录当项目                   | v0.2 增加评分、隐藏、收藏                    |
 
 ## 8. 本轮自审计
 
