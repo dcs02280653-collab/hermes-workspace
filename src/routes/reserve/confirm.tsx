@@ -9,7 +9,7 @@ export const Route = createFileRoute('/reserve/confirm')({
 
 function ReserveConfirmRoute() {
   usePageTitle('Confirm HermesWorld reservation')
-  const token = Route.useSearch({ strict: false }).token || ''
+  const token = ((Route.useSearch() as { token?: string }).token || '').trim()
   const [state, setState] = useState<{
     status: 'loading' | 'success' | 'error'
     message: string
@@ -33,13 +33,16 @@ function ReserveConfirmRoute() {
       body: JSON.stringify({ token }),
     })
       .then(async (response) => {
-        const payload = await response.json()
+        const payload = (await response.json()) as {
+          error?: string
+          reservation?: { desiredName?: string }
+        }
         if (!response.ok) {
           throw new Error(payload.error || 'Confirmation failed')
         }
         setState({
           status: 'success',
-          message: `${payload.reservation.desiredName} is now confirmed for launch.`,
+          message: `${payload.reservation?.desiredName || 'Your reservation'} is now confirmed for launch.`,
         })
       })
       .catch((error: Error) => {

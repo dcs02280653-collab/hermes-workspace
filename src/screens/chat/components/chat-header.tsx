@@ -64,7 +64,7 @@ function formatMobileSessionTitle(rawTitle: string): string {
   return title
 }
 
-type ThinkingLevel = 'off' | 'low' | 'adaptive'
+type ThinkingLevel = 'off' | 'low' | 'medium' | 'high'
 
 type ChatHeaderProps = {
   activeTitle: string
@@ -169,7 +169,7 @@ function ChatHeaderComponent({
   void activeToolName
   void isFocusMode
   void onToggleFocusMode // kept for prop compat
-  const showThinkingIndicator = thinkingLevel === 'adaptive'
+  const showThinkingIndicator = thinkingLevel !== 'off'
 
   const handleRefresh = useCallback(() => {
     if (!onRefresh) return

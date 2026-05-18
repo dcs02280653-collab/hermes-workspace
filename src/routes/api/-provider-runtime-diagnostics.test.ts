@@ -65,7 +65,7 @@ vi.mock('../../server/gateway-capabilities', () => ({
 
 const ensureDiscovery = vi.fn(async () => {})
 const forceDiscovery = vi.fn(async () => {})
-const getDiscoveryStatus = vi.fn(() => [])
+const getDiscoveryStatus = vi.fn<() => Array<Record<string, unknown>>>(() => [])
 const isProviderConfigured = vi.fn(() => false)
 
 vi.mock('../../server/local-provider-discovery', () => ({

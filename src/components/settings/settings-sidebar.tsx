@@ -5,6 +5,7 @@ export type SettingsNavId =
   | 'connection'
   | 'claude'
   | 'agent'
+  | 'routing'
   | 'voice'
   | 'display'
   | 'appearance'
@@ -18,6 +19,7 @@ export const SETTINGS_NAV_ITEMS: Array<NavItem> = [
   { id: 'connection', label: '连接' },
   { id: 'claude', label: '模型与供应商' },
   { id: 'agent', label: '智能体行为' },
+  { id: 'routing', label: '智能路由' },
   { id: 'voice', label: '语音' },
   { id: 'display', label: '显示' },
   { id: 'appearance', label: '外观' },

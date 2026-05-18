@@ -2275,7 +2275,7 @@ function ClaudeConfigSection({
                       style={{ color: 'var(--theme-muted)' }}
                     >
                       {customApiKeyConfigured
-                        ? customProviderCatalogEntry.maskedKeys[
+                        ? customProviderCatalogEntry?.maskedKeys[
                             'CUSTOM_API_KEY'
                           ] || 'Set'
                         : 'Not set'}

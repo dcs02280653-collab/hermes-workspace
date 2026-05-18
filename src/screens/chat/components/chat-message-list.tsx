@@ -511,14 +511,48 @@ export function buildDisplayEntries(
     entries.push(entry)
   })
 
-  if (pendingAssistantToolMessages.length > 0) {
-    const previousEntry = entries[entries.length - 1]
-    if (previousEntry?.message.role === 'assistant') {
-      previousEntry.attachedToolMessages.push(...pendingAssistantToolMessages)
+  return entries
+}
+
+export function getTrailingToolOnlyTurnSummary(
+  displayMessages: Array<ChatMessage>,
+): { count: number; toolNames: Array<string>; hasFinalAssistantText: boolean } | null {
+  let lastTextAssistantIndex = -1
+  for (let index = displayMessages.length - 1; index >= 0; index -= 1) {
+    const message = displayMessages[index]
+    if (message.role === 'assistant' && textFromMessage(message).trim().length > 0) {
+      lastTextAssistantIndex = index
+      break
+    }
+  }
+  if (lastTextAssistantIndex < 0 || lastTextAssistantIndex === displayMessages.length - 1) {
+    return null
+  }
+
+  const trailing = displayMessages.slice(lastTextAssistantIndex + 1)
+  const toolNames = new Set<string>()
+  let count = 0
+  for (const message of trailing) {
+    if (isAssistantToolCallOnlyMessage(message)) {
+      for (const toolCall of getToolCallsFromMessage(message)) {
+        if (toolCall.name) toolNames.add(toolCall.name)
+      }
+      count += 1
+      continue
+    }
+    if (message.role === 'tool' || message.role === 'toolResult') {
+      const toolName = (message.toolName || '').trim()
+      if (toolName) toolNames.add(toolName)
+      count += 1
     }
   }
 
-  return entries
+  if (count === 0) return null
+  return {
+    count,
+    toolNames: Array.from(toolNames),
+    hasFinalAssistantText: true,
+  }
 }
 
 function escapeAttributeSelector(value: string): string {

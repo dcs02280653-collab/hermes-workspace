@@ -203,6 +203,18 @@ function normalizeClaudeErrorMessage(error: unknown): string {
   return message.replace(/\bserver\b/gi, 'Claude')
 }
 
+function isLikelyAuthFailureMessage(message: string): boolean {
+  return /token_invalidated|token_revoked|invalidated oauth token|authentication token|re-authenticate|oauth auth status|empty assistant response|401|unauthorized/i.test(
+    message,
+  )
+}
+
+function createEmptyAssistantResponseError(): Error {
+  return new Error(
+    'Hermes gateway returned an empty assistant response. This often means the upstream provider failed without a visible stream error. Please check OpenAI/Codex OAuth auth status and re-authenticate if needed.',
+  )
+}
+
 function readRecord(value: unknown): Record<string, unknown> | undefined {
   return value && typeof value === 'object'
     ? (value as Record<string, unknown>)
@@ -683,6 +695,9 @@ export const Route = createFileRoute('/api/send-stream')({
                           throw new Error(ev.error)
                         }
                       }
+                      if (!accumulated.trim() && !thinking.trim()) {
+                        throw createEmptyAssistantResponseError()
+                      }
                       appendLocalMessage(portableSessionKey, {
                         id: crypto.randomUUID(),
                         role: 'assistant',
@@ -796,6 +811,10 @@ export const Route = createFileRoute('/api/send-stream')({
                     }
                   }
 
+                  if (!accumulated.trim() && !thinking.trim()) {
+                    throw createEmptyAssistantResponseError()
+                  }
+
                   // Persist assistant response to local session store
                   appendLocalMessage(portableSessionKey, {
                     id: crypto.randomUUID(),
@@ -824,11 +843,14 @@ export const Route = createFileRoute('/api/send-stream')({
                 } catch (err) {
                   if (!streamClosed) {
                     const errorMessage = normalizeClaudeErrorMessage(err)
+                    const reauthRequired =
+                      isLikelyAuthFailureMessage(errorMessage)
                     persistActiveRun((runSessionKey, activeId) =>
                       markRunStatus(runSessionKey, activeId, 'error', errorMessage),
                     )
                     sendEvent('error', {
                       message: errorMessage,
+                      reauthRequired,
                       sessionKey: portableSessionKey,
                       runId,
                     })

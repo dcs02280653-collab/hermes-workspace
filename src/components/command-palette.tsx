@@ -45,7 +45,7 @@ type CommandPaletteProps = {
 
 type CommandAction = {
   id: string
-  group: '页面' | '最近会话' | '斜杠命令'
+  group: (typeof SCREEN_GROUP_ORDER)[number]
   label: string
   keywords: string
   shortcut?: string
