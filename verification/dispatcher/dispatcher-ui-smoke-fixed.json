@@ -1,7 +1,7 @@
 {
   "state": {
     "dispatch": false,
-    "href": "http://127.0.0.1:3345/dispatcher",
+    "href": "http://127.0.0.1:3101/dispatcher",
     "title": "调度台 — Hermes Workspace",
     "bodyPrefix": "Hermes Workspace\nSearch\nNew Session\nMAIN\nDispatcher\nChat\nTerminal\nFiles\n高级\nKNOWLEDGE\nMemory\nSkills\nMCP\nProfiles\n会话\nLocal Chat\nMay 17 • ID a4c1950c\n<workspace_context active=\"true\" name=\"Home\" path=\"/Users/so...\nMay 17 • api-fe7b73720c0d0101\nReply exactly OK\nMay 17 • api-e1fc2ad2b74fbeff\nLocal Chat\nMay 17 • codex-smoke-final-1779028657\n<workspace_context active=\"true\" name=\"Home\" path=\"/Users/so...\nMay 17 • api-806b43fd9c0403e4\nReply exactly OK.\nMay 17 • api-1c614bc98eaadad6\nLocal Chat\nMay 17 • codex-smoke-prune-1779028519\nLocal Chat\nMay 17 • codex-smoke-1779028449\nLocal Chat\nMay 17 • main\nSession api-3c60\nMay 17 • api-3c604fab168e1015\nLocal Chat\nMay 17 • root-cause-now\n<workspace_context active=\"true\" name=\"Home\" path=\"/Users/so...\nMay 17 • api-ce6b4d1af4de33ed\nAvailable swarm workers: - builder — role=Scoped Implementat...\nMay 17 • api-f0d3bb9535561eb7\n只回复 OK 两个字母。\nMay 17 • 20260517_210047_b85d23\nLocal Chat\nMay 17 • codex-production-smoke-2\n只回复 OK 两个字母。\nMay 17 • 20260517_205653_4a86c5\nLocal Chat\nMay 17 • codex-production-smoke\n<workspace_context active=\"true\" name=\"Home\" path=\"/Users/so...\nMay 17 • api-f19f03f2d9ccba07\nLocal Chat\nMay 17 • codex-final-smoke\nLocal Chat\nMay 17 • ID a72fe4c4\n<workspace_context active=\"true\" name=\"Home\" path=\"/Users/so...\nMay 17 • api-eecab86156892f3f\n只回复 OK 两个字母。\nMay 17 • 20260517_190650_a69437\nLocal Chat\nMay 17 • ID 37a664cc\n只回复 OK 两个字母。\nMay 17 • 20260517_190414_a3be48\nLocal Chat\nMay 17 • ID 175bfa0c\n只回复 OK 两个字母。\nMay 17 • 20260517_144145_164e8f\nLocal Chat\nMay 17 • ID 31e5151a\n只回复 OK 两个字母。\nMay 17 • 20260517_141454_8c0977\nLocal Chat\nMay 17 • ID",
     "hasStartupOverlay": false,
@@ -60,7 +60,7 @@
         "status": 200,
         "body": {
           "ok": true,
-          "updatedAt": 1779099167424,
+          "updatedAt": 1779100372107,
           "providers": [
             {
               "provider": "claude",
@@ -68,7 +68,7 @@
               "status": "missing_credentials",
               "message": "No Claude credentials found. Run `claude` to authenticate.",
               "lines": [],
-              "updatedAt": 1779099167424
+              "updatedAt": 1779100372108
             },
             {
               "provider": "codex",
@@ -76,15 +76,15 @@
               "status": "missing_credentials",
               "message": "No Codex credentials found. Run `codex` to authenticate.",
               "lines": [],
-              "updatedAt": 1779099167459
+              "updatedAt": 1779100372147
             },
             {
               "provider": "openai",
               "displayName": "OpenAI",
-              "status": "error",
-              "message": "Usage request timed out after 3500ms",
+              "status": "missing_credentials",
+              "message": "Missing OPENAI_API_KEY",
               "lines": [],
-              "updatedAt": 1779099167424
+              "updatedAt": 1779100372147
             },
             {
               "provider": "openrouter",
@@ -92,7 +92,7 @@
               "status": "missing_credentials",
               "message": "Missing OPENROUTER_API_KEY",
               "lines": [],
-              "updatedAt": 1779099167478
+              "updatedAt": 1779100372147
             }
           ]
         }
@@ -102,7 +102,7 @@
         "status": 200,
         "body": {
           "ok": true,
-          "checkedAt": 1779099170962,
+          "checkedAt": 1779100372178,
           "activePath": "/Users/songsong/workspace",
           "projects": [
             {
@@ -239,7 +239,7 @@
               },
               "health": {
                 "status": "available",
-                "checkedAt": "2026-05-18T10:12:50.965Z",
+                "checkedAt": "2026-05-18T10:32:52.181Z",
                 "message": "swarm.yaml 可读，Swarm bridge 可作为默认调度后端。",
                 "evidence": "swarm.yaml"
               }
@@ -278,7 +278,7 @@
               },
               "health": {
                 "status": "available",
-                "checkedAt": "2026-05-18T10:12:50.965Z",
+                "checkedAt": "2026-05-18T10:32:52.181Z",
                 "message": "检测到 Codex 配置；Dispatcher 仅生成/派发任务，不改代理配置。",
                 "evidence": "~/.codex/config.toml"
               }
@@ -317,7 +317,7 @@
               },
               "health": {
                 "status": "available",
-                "checkedAt": "2026-05-18T10:12:50.965Z",
+                "checkedAt": "2026-05-18T10:32:52.181Z",
                 "message": "Node server 可访问本地 shell；执行仍需风险策略约束。"
               }
             },
@@ -356,7 +356,7 @@
               },
               "health": {
                 "status": "degraded",
-                "checkedAt": "2026-05-18T10:12:50.965Z",
+                "checkedAt": "2026-05-18T10:32:52.181Z",
                 "message": "M4 仅登记能力；实际浏览器控制在 M6 接入授权边界。"
               }
             },
@@ -391,7 +391,7 @@
               },
               "health": {
                 "status": "available",
-                "checkedAt": "2026-05-18T10:12:50.965Z",
+                "checkedAt": "2026-05-18T10:32:52.181Z",
                 "message": "Finder 能力依赖 macOS；非 macOS 仅保留文件路径 evidence。"
               }
             },
@@ -425,7 +425,7 @@
               },
               "health": {
                 "status": "degraded",
-                "checkedAt": "2026-05-18T10:12:50.965Z",
+                "checkedAt": "2026-05-18T10:32:52.181Z",
                 "message": "M4 只登记 Memory adapter；实际 Engram/Research KB 调用由 M6 接入。"
               }
             },
@@ -461,7 +461,7 @@
               },
               "health": {
                 "status": "degraded",
-                "checkedAt": "2026-05-18T10:12:50.965Z",
+                "checkedAt": "2026-05-18T10:32:52.181Z",
                 "message": "M4 只登记 Trae CN handoff 能力；结果回收在 M6 接入。"
               }
             },
@@ -510,7 +510,7 @@
               },
               "health": {
                 "status": "available",
-                "checkedAt": "2026-05-18T10:12:50.965Z",
+                "checkedAt": "2026-05-18T10:32:52.181Z",
                 "message": "1 个计划任务，1 个启用；第一入口仅展示摘要。",
                 "evidence": "/jobs"
               }
@@ -546,7 +546,7 @@
               },
               "health": {
                 "status": "unavailable",
-                "checkedAt": "2026-05-18T10:12:50.965Z",
+                "checkedAt": "2026-05-18T10:32:52.181Z",
                 "message": "预留 adapter，尚未配置实际 Cloud Code 后端。"
               }
             }
@@ -557,193 +557,98 @@
   },
   "events": [
     {
-      "type": "console",
-      "level": "debug",
-      "text": "[vite] connecting...",
-      "location": {
-        "url": "http://127.0.0.1:3345/@vite/client",
-        "lineNumber": 732,
-        "columnNumber": 8
-      }
-    },
-    {
-      "type": "console",
-      "level": "debug",
-      "text": "[vite] connected.",
-      "location": {
-        "url": "http://127.0.0.1:3345/@vite/client",
-        "lineNumber": 826,
-        "columnNumber": 11
-      }
-    },
-    {
-      "type": "console",
-      "level": "info",
-      "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold",
-      "location": {
-        "url": "http://127.0.0.1:3345/node_modules/.vite/deps/react-dom_client.js?v=f4c4cd9c",
-        "lineNumber": 20102,
-        "columnNumber": 53
-      }
-    },
-    {
       "type": "response",
-      "url": "http://127.0.0.1:3345/api/connection-status",
+      "url": "http://127.0.0.1:3101/api/connection-status",
       "status": 200
     },
     {
       "type": "response",
-      "url": "http://127.0.0.1:3345/api/auth-check",
+      "url": "http://127.0.0.1:3101/api/auth-check",
       "status": 200
     },
     {
       "type": "response",
-      "url": "http://127.0.0.1:3345/api/connection-status",
+      "url": "http://127.0.0.1:3101/api/connection-status",
       "status": 200
     },
     {
       "type": "response",
-      "url": "http://127.0.0.1:3345/api/connection-status",
+      "url": "http://127.0.0.1:3101/api/connection-status",
       "status": 200
     },
     {
       "type": "response",
-      "url": "http://127.0.0.1:3345/api/connection-status",
+      "url": "http://127.0.0.1:3101/api/sessions",
       "status": 200
     },
     {
       "type": "response",
-      "url": "http://127.0.0.1:3345/api/auth-check",
+      "url": "http://127.0.0.1:3101/api/connection-status",
       "status": 200
     },
     {
       "type": "response",
-      "url": "http://127.0.0.1:3345/api/dispatcher/adapters",
+      "url": "http://127.0.0.1:3101/api/dispatcher/adapters",
       "status": 200
     },
     {
       "type": "response",
-      "url": "http://127.0.0.1:3345/api/connection-status",
+      "url": "http://127.0.0.1:3101/api/dispatcher-missions?limit=30",
       "status": 200
     },
     {
       "type": "response",
-      "url": "http://127.0.0.1:3345/api/dispatcher-missions?limit=30",
+      "url": "http://127.0.0.1:3101/api/dispatcher-missions/mission-1779094609730-1xlnrn1",
       "status": 200
     },
     {
       "type": "response",
-      "url": "http://127.0.0.1:3345/api/sessions",
+      "url": "http://127.0.0.1:3101/api/dispatcher-projects",
       "status": 200
     },
     {
       "type": "response",
-      "url": "http://127.0.0.1:3345/api/dispatcher-missions/mission-1779094609730-1xlnrn1",
+      "url": "http://127.0.0.1:3101/api/conductor-spawn?missionId=conductor-1779094609742&lines=60",
       "status": 200
     },
     {
       "type": "response",
-      "url": "http://127.0.0.1:3345/api/dispatcher-projects",
+      "url": "http://127.0.0.1:3101/api/dispatcher-missions",
       "status": 200
     },
     {
       "type": "response",
-      "url": "http://127.0.0.1:3345/api/conductor-spawn?missionId=conductor-1779094609742&lines=60",
+      "url": "http://127.0.0.1:3101/api/dispatcher-missions?limit=30",
       "status": 200
     },
     {
       "type": "response",
-      "url": "http://127.0.0.1:3345/api/dispatcher-missions",
+      "url": "http://127.0.0.1:3101/api/dispatcher-missions/mission-1779094609730-1xlnrn1",
       "status": 200
     },
     {
       "type": "response",
-      "url": "http://127.0.0.1:3345/api/dispatcher-missions",
+      "url": "http://127.0.0.1:3101/api/auth-check",
       "status": 200
     },
     {
       "type": "response",
-      "url": "http://127.0.0.1:3345/api/dispatcher-missions?limit=30",
+      "url": "http://127.0.0.1:3101/api/connection-status",
       "status": 200
     },
     {
       "type": "response",
-      "url": "http://127.0.0.1:3345/api/dispatcher-missions?limit=30",
+      "url": "http://127.0.0.1:3101/api/provider-usage",
       "status": 200
     },
     {
       "type": "response",
-      "url": "http://127.0.0.1:3345/api/dispatcher-missions/mission-1779094609730-1xlnrn1",
+      "url": "http://127.0.0.1:3101/api/dispatcher-projects",
       "status": 200
     },
     {
       "type": "response",
-      "url": "http://127.0.0.1:3345/api/dispatcher-missions/mission-1779094609730-1xlnrn1",
-      "status": 200
-    },
-    {
-      "type": "response",
-      "url": "http://127.0.0.1:3345/api/auth-check",
-      "status": 200
-    },
-    {
-      "type": "response",
-      "url": "http://127.0.0.1:3345/api/connection-status",
-      "status": 200
-    },
-    {
-      "type": "response",
-      "url": "http://127.0.0.1:3345/api/conductor-spawn?missionId=conductor-1779094609742&lines=60",
-      "status": 200
-    },
-    {
-      "type": "response",
-      "url": "http://127.0.0.1:3345/api/dispatcher-missions",
-      "status": 200
-    },
-    {
-      "type": "response",
-      "url": "http://127.0.0.1:3345/api/dispatcher-missions",
-      "status": 200
-    },
-    {
-      "type": "response",
-      "url": "http://127.0.0.1:3345/api/dispatcher-missions?limit=30",
-      "status": 200
-    },
-    {
-      "type": "response",
-      "url": "http://127.0.0.1:3345/api/dispatcher-missions?limit=30",
-      "status": 200
-    },
-    {
-      "type": "response",
-      "url": "http://127.0.0.1:3345/api/dispatcher-missions/mission-1779094609730-1xlnrn1",
-      "status": 200
-    },
-    {
-      "type": "response",
-      "url": "http://127.0.0.1:3345/api/dispatcher-missions/mission-1779094609730-1xlnrn1",
-      "status": 200
-    },
-    {
-      "type": "response",
-      "url": "http://127.0.0.1:3345/api/sessions",
-      "status": 200
-    },
-    {
-      "type": "response",
-      "url": "http://127.0.0.1:3345/api/provider-usage",
-      "status": 200
-    },
-    {
-      "type": "response",
-      "url": "http://127.0.0.1:3345/api/dispatcher-projects",
-      "status": 200
-    },
-    {
-      "type": "response",
-      "url": "http://127.0.0.1:3345/api/dispatcher/adapters",
+      "url": "http://127.0.0.1:3101/api/dispatcher/adapters",
       "status": 200
     }
   ]
