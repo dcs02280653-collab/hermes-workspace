@@ -24,6 +24,7 @@ import type {
   AdapterActionKind,
   ApprovalRequest,
   DispatcherAdapterProjection,
+  DispatcherAgentRoomProjection,
   DispatcherMissionSummary,
   DispatcherProject,
   MissionAgent,
@@ -706,6 +707,7 @@ export function MissionInspector(props: {
   missionProjectLabel: string
   missionProjectPathLabel: string
   interventionNeeded: boolean
+  room: DispatcherAgentRoomProjection | null
   approvalRequests: Array<ApprovalRequest>
   approvalPending: boolean
   approvalMessage: string
@@ -731,6 +733,8 @@ export function MissionInspector(props: {
         </div>
         <div className="min-h-0 flex-1 overflow-auto">
           <div className="space-y-3 p-4">
+            <TeamRoomPanel room={props.room} />
+
             <div className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-card2)] px-4 py-4">
               <div className="flex items-center gap-2">
                 <HugeiconsIcon
@@ -907,6 +911,125 @@ export function MissionInspector(props: {
         </div>
       </div>
     </aside>
+  )
+}
+
+function TeamRoomPanel({
+  room,
+}: {
+  room: DispatcherAgentRoomProjection | null
+}) {
+  const rosterPreview = room?.roster.slice(0, 5) ?? []
+  const recentTranscript = room?.transcript.slice(-4) ?? []
+  return (
+    <section className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-card2)] px-4 py-4">
+      <div className="flex items-center gap-2">
+        <HugeiconsIcon
+          icon={UserGroupIcon}
+          className="h-4 w-4 text-[var(--theme-accent)]"
+        />
+        <p className="text-sm font-medium text-[var(--theme-text)]">
+          Team Room · R1
+        </p>
+        <span className="ml-auto text-xs text-[var(--theme-muted)]">
+          {room ? room.status : '只读投影'}
+        </span>
+      </div>
+      <p className="mt-2 text-sm text-[var(--theme-muted-2)]">
+        Mission record 投影成 roster / transcript / floor / decision 视图。
+        这是只读协作视图，不新增写接口。
+      </p>
+      {room ? (
+        <>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {rosterPreview.map((participant) => (
+              <span
+                key={participant.id}
+                className="rounded-full border border-[var(--theme-border)] bg-[var(--theme-bg)] px-2 py-1 text-[10px] uppercase tracking-[0.14em] text-[var(--theme-muted)]"
+              >
+                {participant.label} · {participant.status}
+              </span>
+            ))}
+            {room.roster.length > rosterPreview.length ? (
+              <span className="rounded-full border border-[var(--theme-border)] bg-[var(--theme-bg)] px-2 py-1 text-[10px] uppercase tracking-[0.14em] text-[var(--theme-muted)]">
+                +{room.roster.length - rosterPreview.length}
+              </span>
+            ) : null}
+          </div>
+
+          <div className="mt-3 grid grid-cols-3 gap-2 text-xs text-[var(--theme-muted-2)]">
+            <div className="rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg)] px-3 py-2">
+              <p className="text-[10px] uppercase tracking-[0.14em] text-[var(--theme-muted)]">
+                roster
+              </p>
+              <p className="mt-1 text-sm text-[var(--theme-text)]">
+                {room.roster.length}
+              </p>
+            </div>
+            <div className="rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg)] px-3 py-2">
+              <p className="text-[10px] uppercase tracking-[0.14em] text-[var(--theme-muted)]">
+                transcript
+              </p>
+              <p className="mt-1 text-sm text-[var(--theme-text)]">
+                {room.transcript.length}
+              </p>
+            </div>
+            <div className="rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg)] px-3 py-2">
+              <p className="text-[10px] uppercase tracking-[0.14em] text-[var(--theme-muted)]">
+                floor
+              </p>
+              <p className="mt-1 truncate text-sm text-[var(--theme-text)]">
+                {room.floor.waitingFor || 'clear'}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-3 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg)] px-3 py-3">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--theme-muted)]">
+              Current floor
+            </p>
+            <p className="mt-1 text-sm text-[var(--theme-text)]">
+              发言：{room.floor.currentSpeakerId || 'coordinator'}
+            </p>
+            <p className="mt-1 text-sm text-[var(--theme-muted-2)]">
+              等待：{room.floor.waitingFor || 'none'} ·{' '}
+              {room.floor.nextSuggestedAction}
+            </p>
+          </div>
+
+          <div className="mt-3 space-y-2">
+            {recentTranscript.map((item) => (
+              <article
+                key={item.id}
+                className="rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg)] px-3 py-2"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="truncate text-sm font-medium text-[var(--theme-text)]">
+                    {item.speakerId} · {item.kind}
+                  </p>
+                  <span className="shrink-0 text-[10px] uppercase tracking-[0.14em] text-[var(--theme-muted)]">
+                    {formatEventTime(item.at)}
+                  </span>
+                </div>
+                <p className="mt-1 line-clamp-2 text-xs text-[var(--theme-muted-2)]">
+                  {item.text}
+                </p>
+              </article>
+            ))}
+            {room.openQuestions.length ? (
+              <p className="rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg)] px-3 py-2 text-xs text-[var(--theme-muted-2)]">
+                {room.openQuestions.length} 个待答问题 · {room.decisions.length}{' '}
+                个决策
+              </p>
+            ) : null}
+          </div>
+        </>
+      ) : (
+        <div className="mt-3 rounded-xl border border-dashed border-[var(--theme-border)] px-3 py-4 text-sm text-[var(--theme-muted)]">
+          选中 Mission 后，这里会显示只读的 Team Room 投影。
+        </div>
+      )}
+    </section>
   )
 }
 

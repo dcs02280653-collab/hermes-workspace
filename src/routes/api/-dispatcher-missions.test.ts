@@ -96,5 +96,12 @@ describe('/api/dispatcher-missions', () => {
     const detailBody = await detailRes.json()
     expect(detailBody.ok).toBe(true)
     expect(detailBody.record.runs[0].adapterId).toBe('codex')
+    expect(detailBody.room.missionId).toBe('mission-api-1')
+    expect(detailBody.room.roster.map((item: { id: string }) => item.id)).toEqual(
+      expect.arrayContaining(['coordinator', 'codex']),
+    )
+    expect(detailBody.room.transcript.map((item: { id: string }) => item.id)).toEqual(
+      expect.arrayContaining(['event-evt-api-1', 'run-run-api-1']),
+    )
   })
 })

@@ -88,7 +88,7 @@ export function DispatcherScreen() {
 
   const missionDetailQuery = useQuery({
     queryKey: ['dispatcher', 'mission', selectedMissionId],
-    enabled: Boolean(selectedMissionId) && selectedMissionId !== mission?.id,
+    enabled: Boolean(selectedMissionId),
     queryFn: async (): Promise<DispatcherMissionDetailResponse> => {
       const res = await fetch(
         `/api/dispatcher-missions/${encodeURIComponent(selectedMissionId)}`,
@@ -213,6 +213,10 @@ export function DispatcherScreen() {
   const runCount = mission?.runs?.length ?? mission?.agents.length ?? 0
   const interventionNeeded = needsUserIntervention(mission)
   const approvalRequests = useMemo(() => buildApprovalRequests(mission), [mission])
+  const missionRoom =
+    missionDetailQuery.data?.record?.summary.id === mission?.id
+      ? missionDetailQuery.data?.room ?? null
+      : null
 
   const projectPreferenceMutation = useMutation({
     mutationFn: async (input: {
@@ -266,7 +270,12 @@ export function DispatcherScreen() {
     storeMissionId(next.id)
     void persistMissionState(next)
       .then(() =>
-        queryClient.invalidateQueries({ queryKey: ['dispatcher', 'missions'] }),
+        Promise.all([
+          queryClient.invalidateQueries({ queryKey: ['dispatcher', 'missions'] }),
+          queryClient.invalidateQueries({
+            queryKey: ['dispatcher', 'mission', next.id],
+          }),
+        ]),
       )
       .catch(() => {
         // Mission persistence is recovery support; do not block the live dispatch UI on transient write errors.
@@ -299,12 +308,17 @@ export function DispatcherScreen() {
       return body
     },
     onSuccess: async (body) => {
-      if (body.record) {
-        setMission(recordToMissionState(body.record))
-        setSelectedMissionId(body.record.summary.id)
-      }
+      const record = body.record
+      if (!record) return
+      setMission(recordToMissionState(record))
+      setSelectedMissionId(record.summary.id)
       setApprovalMessage(body.approval?.summary || '审批已记录')
-      await queryClient.invalidateQueries({ queryKey: ['dispatcher', 'missions'] })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['dispatcher', 'missions'] }),
+        queryClient.invalidateQueries({
+          queryKey: ['dispatcher', 'mission', record.summary.id],
+        }),
+      ])
     },
     onError: (error) => {
       setApprovalMessage(error instanceof Error ? error.message : String(error))
@@ -424,7 +438,12 @@ export function DispatcherScreen() {
       }
       setMission(nextMission)
       await persistMissionState(nextMission)
-      await queryClient.invalidateQueries({ queryKey: ['dispatcher', 'missions'] })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['dispatcher', 'missions'] }),
+        queryClient.invalidateQueries({
+          queryKey: ['dispatcher', 'mission', nextMission.id],
+        }),
+      ])
     },
     onError: (error) => {
       setAdapterActionMessage(error instanceof Error ? error.message : String(error))
@@ -600,9 +619,14 @@ export function DispatcherScreen() {
             }
         void persistMissionState(next)
           .then(() =>
-            queryClient.invalidateQueries({
-              queryKey: ['dispatcher', 'missions'],
-            }),
+            Promise.all([
+              queryClient.invalidateQueries({
+                queryKey: ['dispatcher', 'missions'],
+              }),
+              queryClient.invalidateQueries({
+                queryKey: ['dispatcher', 'mission', next.id],
+              }),
+            ]),
           )
           .catch(() => {})
         return next
@@ -672,9 +696,14 @@ export function DispatcherScreen() {
           }
           void persistMissionState(next)
             .then(() =>
-              queryClient.invalidateQueries({
-                queryKey: ['dispatcher', 'missions'],
-              }),
+              Promise.all([
+                queryClient.invalidateQueries({
+                  queryKey: ['dispatcher', 'missions'],
+                }),
+                queryClient.invalidateQueries({
+                  queryKey: ['dispatcher', 'mission', next.id],
+                }),
+              ]),
             )
             .catch(() => {})
           return next
@@ -798,6 +827,7 @@ export function DispatcherScreen() {
           missionProjectLabel={missionProjectLabel}
           missionProjectPathLabel={missionProjectPathLabel}
           interventionNeeded={interventionNeeded}
+          room={missionRoom}
           approvalRequests={approvalRequests}
           approvalPending={approvalDecisionMutation.isPending}
           approvalMessage={approvalMessage}

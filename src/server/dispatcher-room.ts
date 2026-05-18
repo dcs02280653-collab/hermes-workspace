@@ -194,17 +194,18 @@ function addParticipant(
     map.set(participant.id, participant)
     return
   }
+  const nextStatus =
+    participant.status === 'speaking' || existing.status === 'speaking'
+      ? 'speaking'
+      : participant.status === 'blocked' || existing.status === 'blocked'
+        ? 'blocked'
+        : participant.status === 'done'
+          ? 'done'
+          : participant.status
   map.set(participant.id, {
     ...existing,
     ...participant,
-    status:
-      participant.status === 'speaking' || existing.status === 'speaking'
-        ? 'speaking'
-        : participant.status === 'blocked' || existing.status === 'blocked'
-          ? 'blocked'
-          : participant.status === 'done' && existing.status !== 'speaking'
-            ? 'done'
-            : participant.status,
+    status: nextStatus,
   })
 }
 

@@ -1,7 +1,7 @@
 # Agent Team Room MVP 设计
 
 更新时间：2026-05-18  
-状态：proposal-only，尚未实现
+状态：R1 只读 Room projection、详情 API 与右侧 Team Room UI 已接入
 
 ## 1. 背景判断
 
@@ -192,9 +192,12 @@ python3 scripts/hermes_plan_artifact_guard.py
 
 ### R1：只读 Room projection
 
-- 新增 projection helper：Mission → AgentRoomProjection。
-- UI 中把 Agent Activity 改造成 Room transcript 的第一版。
-- 不新增写接口。
+- [x] 新增 projection helper：`src/server/dispatcher-room.ts`，将 Mission record 投影为 `AgentRoomProjection`。
+- [x] 新增单元测试：`src/server/dispatcher-room.test.ts`，覆盖 roster / transcript / floor / openQuestions / decisions。
+- [x] Mission detail API 返回 `room` projection：`/api/dispatcher-missions/$missionId` 可从同一 Mission record 恢复 Room。
+- [x] 前端 response 类型允许读取 `room`。
+- [x] 右侧 Inspector 接入 Team Room 只读面板：显示 roster、transcript、floor、open questions、decisions 摘要。
+- [x] 不新增写接口。
 
 ### R2：Human note / decision
 

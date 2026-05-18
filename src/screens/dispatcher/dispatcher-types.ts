@@ -110,6 +110,69 @@ export type DispatcherMissionRecord = {
   evidence: Array<DispatcherMissionEvidence>
 }
 
+export type DispatcherAgentRoomParticipant = {
+  id: string
+  label: string
+  role: string
+  source: 'worker' | 'adapter' | 'human' | 'system'
+  status: 'idle' | 'speaking' | 'waiting' | 'blocked' | 'done'
+}
+
+export type DispatcherAgentRoomRef = {
+  kind: 'run' | 'evidence' | 'event'
+  id?: string
+  uri?: string
+}
+
+export type DispatcherAgentRoomMessage = {
+  id: string
+  at: string
+  speakerId: string
+  kind:
+    | 'proposal'
+    | 'evidence'
+    | 'question'
+    | 'objection'
+    | 'approval'
+    | 'decision'
+    | 'status'
+  text: string
+  refs: Array<DispatcherAgentRoomRef>
+}
+
+export type DispatcherAgentRoomOpenQuestion = {
+  id: string
+  at: string
+  text: string
+  refs: Array<DispatcherAgentRoomRef>
+}
+
+export type DispatcherAgentRoomDecision = {
+  id: string
+  at: string
+  summary: string
+  refs: Array<DispatcherAgentRoomRef>
+}
+
+export type DispatcherAgentRoomFloorState = {
+  currentSpeakerId?: string
+  waitingFor?: 'human' | 'adapter' | 'worker' | 'review' | 'qa'
+  nextSuggestedAction: string
+}
+
+export type DispatcherAgentRoomProjection = {
+  missionId: string
+  title: string
+  objective: string
+  status: DispatcherMissionSummary['status']
+  summary: DispatcherMissionSummary
+  roster: Array<DispatcherAgentRoomParticipant>
+  floor: DispatcherAgentRoomFloorState
+  transcript: Array<DispatcherAgentRoomMessage>
+  openQuestions: Array<DispatcherAgentRoomOpenQuestion>
+  decisions: Array<DispatcherAgentRoomDecision>
+}
+
 export type MissionAgent = {
   id: string
   name: string
@@ -165,6 +228,7 @@ export type DispatcherMissionsResponse = {
 export type DispatcherMissionDetailResponse = {
   ok?: boolean
   record?: DispatcherMissionRecord
+  room?: DispatcherAgentRoomProjection
 }
 
 export type DispatcherMissionPersistResponse = {

@@ -39,6 +39,7 @@
 | 动态项目发现         | `src/server/dispatcher-projects.ts`                                                                                              | v0.1 已有               |
 | 项目发现 API         | `src/routes/api/dispatcher-projects.ts`                                                                                          | v0.1 已有               |
 | Mission/Run/Evidence | `src/server/dispatcher-missions.ts`, `src/routes/api/dispatcher-missions.ts`, `src/routes/api/dispatcher-missions.$missionId.ts` | M3 已有                 |
+| Agent Team Room projection | `src/server/dispatcher-room.ts`, `src/server/dispatcher-room.test.ts`, `src/routes/api/dispatcher-missions.$missionId.ts`, `src/screens/dispatcher/dispatcher-components.tsx` | R1 只读 API/UI 已接入 |
 | Adapter Registry     | `src/server/dispatcher/adapters/registry.ts`, `src/routes/api/dispatcher/adapters.ts`                                            | M4 已有                 |
 | 路由树               | `src/routeTree.gen.ts`                                                                                                           | 已包含 `/dispatcher`    |
 | 桌面导航             | `src/screens/chat/components/chat-sidebar.tsx`                                                                                   | 已接入                  |
@@ -73,6 +74,8 @@
 - [x] `dispatcher-screen.tsx` 组件拆分与稳定化。
 - [x] Slate 产品形态最小吸收：Automation/Cron adapter 摘要 + 高级工具入口。
 - [x] Agent Team Room MVP proposal-only 设计锚点：Mission projection + room transcript + human gate。
+- [x] Agent Team Room R1 只读投影 helper：Mission record → roster/transcript/floor/questions/decisions。
+- [x] Agent Team Room R1 API/UI：`/api/dispatcher-missions/$missionId` 返回 `room` projection，右侧 Inspector 显示只读 Team Room 面板。
 
 ## 5. 后续建议
 
