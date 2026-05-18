@@ -27,6 +27,8 @@
    - 说明验证分层、当前基线、风险等级、secret-safe 规范、release gate 和回滚。
 5. [`04-user-guide.md`](./04-user-guide.md)
    - 说明 M7 后的精简使用方式、adapter 边界和日常流程。
+6. [`05-agent-team-room-mvp.md`](./05-agent-team-room-mvp.md)
+   - 说明下一阶段 Agent Team Room MVP：把 Mission 投影成可审计协作房间，而不是新增平行控制面。
 
 ## 3. 当前代码对应关系
 
@@ -70,6 +72,7 @@
 - [x] Adapter in-product action buttons。
 - [x] `dispatcher-screen.tsx` 组件拆分与稳定化。
 - [x] Slate 产品形态最小吸收：Automation/Cron adapter 摘要 + 高级工具入口。
+- [x] Agent Team Room MVP proposal-only 设计锚点：Mission projection + room transcript + human gate。
 
 ## 5. 后续建议
 
